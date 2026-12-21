@@ -418,12 +418,14 @@
       </div>
     </div>
 
-    <!-- LEADERBOARD SCREEN (STEP 5A SHELL — BACKEND IS A SEPARATE STEP) -->
+    <!-- LEADERBOARD SCREEN (STEP 5A SHELL — FILLED BY THE MOCK FRONTEND; REAL BACKEND IS OMKUMAR'S STEP) -->
     <div id="screenLeaderboard" class="menu-screen" style="display: none;">
       <div class="shell-panel">
         <h2>📊 Global Leaderboard</h2>
-        <p class="shell-empty">Leaderboard coming soon.</p>
-        <p class="shell-note">The global leaderboard needs its backend service (a separate step) before any real scores can appear here — so this board is honestly empty for now. Your local best score still shows in the HUD after a race.</p>
+        <div id="leaderboardMockBanner" class="lb-mock-banner" style="display: none;">MOCK DATA — this board runs on a local demo service in your browser. Real global scores appear once the backend service launches; mock entries are labelled MOCK.</div>
+        <div id="leaderboardRows" class="podium-rows lb-rows"></div>
+        <p id="leaderboardEmpty" class="shell-empty" style="display: none;">No scores on the board yet — finish a solo endless run to post the first one.</p>
+        <p class="shell-note">Solo endless runs only. Every submission carries a bonus ledger and is checked against the game's own scoring limits before it counts. Your local best score still shows in the HUD after a race.</p>
       </div>
     </div>
 
@@ -466,6 +468,15 @@
         <button class="react-btn" data-emoji="🔥" data-text="NICE DRIVE!" type="button">🔥 NICE!</button>
         <button class="react-btn" data-emoji="👏" data-text="WELL PLAYED!" type="button">👏 WP!</button>
       </div>
+    </div>
+    <div id="lbPanel" class="lb-panel" style="display: none;">
+      <div class="lb-panel-title">📊 LEADERBOARD — SOLO ENDLESS</div>
+      <div id="lbPersonalBest" class="lb-pb"></div>
+      <div class="lb-name-row">
+        <input id="lbNameInput" type="text" maxlength="20" placeholder="Your name (1–20 chars)" autocomplete="off" />
+        <button id="lbSubmitBtn" class="secondary-btn" type="button">Submit Score</button>
+      </div>
+      <div id="lbSubmitStatus" class="lb-status"></div>
     </div>
     <div class="gameover-actions">
       <button id="restartRaceBtn" type="button">Race Again</button>
