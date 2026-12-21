@@ -17,6 +17,17 @@ import { MultiplayerClient, computeStartDelayMs } from './src/core/multiplayer.j
 import { createFixedStepClock, FIXED_STEP_SEC } from './src/core/fixedStep.js';
 import { sortStandings } from './src/core/standings.js';
 import { createTouchControls } from './src/game/input.js';
+import {
+  createRunTracker,
+  buildSubmission,
+  checkPlausibility,
+  validatePlayerName,
+  envModeIdFromName,
+  generateRunId,
+  createLeaderboardApi,
+  LEADERBOARD_API_CONFIG,
+  PLAYER_NAME_STORAGE_KEY,
+} from './src/game/leaderboard.js';
 import { resolveMenuScreen, modeCardAction } from './src/game/menuNav.js';
 import { drawMinimap as drawMinimapRadar } from './src/game/minimap.js';
 import {
@@ -157,6 +168,14 @@ const pauseOverlayUI = document.getElementById('pauseOverlay');
 const gameOverUI = document.getElementById('gameOver');
 const gameOverTitleUI = document.getElementById('gameOverTitle');
 const finalStatsUI = document.getElementById('finalStats');
+const lbPanelUI = document.getElementById('lbPanel');
+const lbPersonalBestUI = document.getElementById('lbPersonalBest');
+const lbNameInputUI = document.getElementById('lbNameInput');
+const lbSubmitBtnUI = document.getElementById('lbSubmitBtn');
+const lbSubmitStatusUI = document.getElementById('lbSubmitStatus');
+const leaderboardRowsUI = document.getElementById('leaderboardRows');
+const leaderboardEmptyUI = document.getElementById('leaderboardEmpty');
+const leaderboardMockBannerUI = document.getElementById('leaderboardMockBanner');
 const restartHintUI = document.getElementById('restartHint');
 const restartRaceBtn = document.getElementById('restartRaceBtn');
 const backToGarageBtn = document.getElementById('backToGarageBtn');
@@ -234,6 +253,7 @@ function showMenuScreen(target) {
   }
   navBtns.forEach((b) => b.classList.toggle('active', b.dataset.screen === currentMenuScreen));
   refreshProfileStrip();
+  if (currentMenuScreen === 'leaderboard') refreshLeaderboardBoard();
 }
 
 function refreshProfileStrip() {
@@ -745,6 +765,16 @@ const rewardCooldowns = new Map();
 let speed = 0;
 let distance = 0;
 let score = 0;
+// Leaderboard (contract v1): the tracker decomposes every single-player
+// score into continuousScore + bonus ledger as it accrues, so a finished
+// run can be submitted with an auditable breakdown. Fed at the scoring
+// sites below; reset per race in startRaceNow.
+const runTracker = createRunTracker();
+const leaderboardApi = createLeaderboardApi({ storage: localStorage });
+let currentClientRunId = null;
+let runStartedAtMs = 0;
+let pendingRunSubmission = null;
+let scoreSubmittedForRun = false;
 let nitroFuel = 100;
 let grassTimer = 0;
 let lastTime = performance.now();
@@ -772,7 +802,12 @@ function grantNitroReward(key, label, amountPct, cooldownSec = 2.0, countTowards
 
   const gained = Math.min(24, Math.max(4, amountPct));
   nitroFuel = Math.min(100, nitroFuel + gained);
-  score += Math.round(gained * 22);
+  // Skill-reward points trickle in continuously (cooldown-gated), so they
+  // are folded into the leaderboard's continuousScore — the six discrete
+  // event bonuses are what the bonus ledger itemises.
+  const rewardPoints = Math.round(gained * 22);
+  score += rewardPoints;
+  runTracker.addContinuous(rewardPoints);
 
   if (rewardToastStackUI) {
     while (rewardToastStackUI.children.length >= 3) {
@@ -1705,6 +1740,11 @@ function startRaceNow({ multiplayer, seed, sprintKm, settings = null, withCountd
   speed = withCountdown ? 0 : 0.14;
   distance = 0;
   score = 0;
+  runTracker.reset();
+  currentClientRunId = generateRunId();
+  runStartedAtMs = performance.now();
+  pendingRunSubmission = null;
+  scoreSubmittedForRun = false;
   nitroFuel = isMultiplayer && activeMpSettings.nitroMode === 'off' ? 0 : 100;
   grassTimer = 0;
   currentSteerAngle = 0;
@@ -1834,6 +1874,114 @@ function finishRace(title, subtitle) {
     if (podiumSectionUI) podiumSectionUI.style.display = 'none';
     updateRematchAvailability();
   }
+
+  // Leaderboard submission is single-player endless only (contract v1):
+  // freeze this run's auditable breakdown and offer name entry + submit.
+  if (!isMultiplayer && sprintGoalKm === 0) {
+    pendingRunSubmission = {
+      score: Math.floor(score),
+      distanceKm: distance,
+      durationMs: Math.max(0, Math.round(performance.now() - runStartedAtMs)),
+      carId: selectedCar.id,
+      envMode: envModeIdFromName(ENVIRONMENT_MODES[envModeIdx].name),
+      trackerSnapshot: runTracker.snapshot(),
+      clientRunId: currentClientRunId,
+      finishedAt: new Date().toISOString(),
+    };
+    setupLeaderboardPanel();
+  } else if (lbPanelUI) {
+    lbPanelUI.style.display = 'none';
+    pendingRunSubmission = null;
+  }
+}
+
+function setupLeaderboardPanel() {
+  if (!lbPanelUI) return;
+  lbPanelUI.style.display = 'block';
+  if (lbPersonalBestUI) {
+    lbPersonalBestUI.innerText = `This run: ${Math.floor(score).toLocaleString()} pts · Your best: ${bestScore.toLocaleString()} pts${leaderboardApi.isMock ? ' · Board: local mock' : ''}`;
+  }
+  if (lbNameInputUI && !lbNameInputUI.value) {
+    lbNameInputUI.value = localStorage.getItem(PLAYER_NAME_STORAGE_KEY) || getLocalName();
+  }
+  if (lbSubmitBtnUI) lbSubmitBtnUI.disabled = scoreSubmittedForRun;
+  if (lbSubmitStatusUI) {
+    lbSubmitStatusUI.innerText = scoreSubmittedForRun ? 'Score submitted for this run.' : '';
+  }
+}
+
+async function submitPendingRunScore() {
+  if (!pendingRunSubmission || scoreSubmittedForRun) return;
+  const nameCheck = validatePlayerName(lbNameInputUI ? lbNameInputUI.value : '');
+  if (!nameCheck.ok) {
+    if (lbSubmitStatusUI) lbSubmitStatusUI.innerText = '⚠ Enter a name (1–20 characters) to submit.';
+    return;
+  }
+  localStorage.setItem(PLAYER_NAME_STORAGE_KEY, nameCheck.value);
+  const payload = buildSubmission({ ...pendingRunSubmission, playerName: nameCheck.value });
+  // Client-side mirror of the server guardrails: an honest run never
+  // reaches the board service with a score it would reject.
+  const mirror = checkPlausibility(payload);
+  if (!mirror.ok) {
+    if (lbSubmitStatusUI) lbSubmitStatusUI.innerText = "⚠ This score couldn't be verified, so it wasn't submitted.";
+    return;
+  }
+  if (lbSubmitBtnUI) lbSubmitBtnUI.disabled = true;
+  try {
+    const res = await leaderboardApi.submitScore(payload);
+    if (res.status === 201 || res.status === 200) {
+      scoreSubmittedForRun = true;
+      if (lbSubmitStatusUI) {
+        lbSubmitStatusUI.innerText = res.body && res.body.rank
+          ? `🏆 Ranked #${res.body.rank} on the ${leaderboardApi.isMock ? 'mock ' : ''}board!`
+          : '🏆 Score submitted!';
+      }
+    } else {
+      // 422 from the service: show the generic message, never the reason.
+      if (lbSubmitStatusUI) lbSubmitStatusUI.innerText = "⚠ This score couldn't be verified, so it wasn't submitted.";
+      if (lbSubmitBtnUI) lbSubmitBtnUI.disabled = false;
+    }
+  } catch {
+    if (lbSubmitStatusUI) lbSubmitStatusUI.innerText = '⚠ Submission failed — the board service is unreachable.';
+    if (lbSubmitBtnUI) lbSubmitBtnUI.disabled = false;
+  }
+}
+
+if (lbSubmitBtnUI) {
+  lbSubmitBtnUI.addEventListener('click', () => {
+    sound.playUIClick();
+    submitPendingRunScore();
+  });
+}
+
+async function refreshLeaderboardBoard() {
+  if (!leaderboardRowsUI) return;
+  if (leaderboardMockBannerUI) {
+    leaderboardMockBannerUI.style.display = leaderboardApi.isMock ? 'block' : 'none';
+  }
+  let entries = [];
+  try {
+    const res = await leaderboardApi.fetchScores({ limit: 50, carId: 'all' });
+    entries = (res.body && res.body.entries) || [];
+  } catch {
+    entries = [];
+  }
+  if (leaderboardEmptyUI) leaderboardEmptyUI.style.display = entries.length ? 'none' : 'block';
+  leaderboardRowsUI.innerHTML = entries
+    .map((e, idx) => {
+      const rank = e.rank || idx + 1;
+      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+      const rankClass = rank <= 3 ? `rank-${rank}` : '';
+      const carName = (getCarById(e.carId) || {}).name || e.carId;
+      return `
+        <div class="podium-row lb-row-static ${rankClass}" style="--rank-idx:${idx}">
+          <span class="podium-rank-pill">${medal}</span>
+          <span class="podium-row-main">${escapeHtml(e.playerName)}${e.mock ? ' <span class="lb-mock-tag">MOCK</span>' : ''}</span>
+          <span class="podium-row-stats">${Math.floor(e.score).toLocaleString()} pts · ${Number(e.distanceKm).toFixed(2)} km · ${escapeHtml(carName)}</span>
+        </div>
+      `;
+    })
+    .join('');
 }
 
 function returnToGarage() {
@@ -2596,6 +2744,7 @@ function stepSimulation(isLastStep) {
     boostPadTimer = 2.2;
     speed = Math.min(carBoostMaxSpeed, Math.max(speed + 0.36, carBoostMaxSpeed * 0.94));
     score += 600;
+    runTracker.recordBonus('boostPad');
     sound.playBoostPad();
     showStuntBanner('⚡ SPEED BOOST PAD! +600', 1.4);
   }
@@ -2603,6 +2752,7 @@ function stepSimulation(isLastStep) {
   if (rampEval.nitroPickup) {
     nitroFuel = Math.min(100, nitroFuel + 50);
     score += 350;
+    runTracker.recordBonus('nitroPickup');
     sound.playNitroPickup();
     showStuntBanner('🔋 N₂O CYLINDER! +50% NITRO', 1.4);
     const fn = getRoadFrameInto(_frameTmp, roadDistance, 0);
@@ -2627,6 +2777,7 @@ function stepSimulation(isLastStep) {
     crashTrauma = Math.max(crashTrauma, 0.52);
     speed = Math.max(0.18, speed * 0.76);
     score += 300;
+    runTracker.recordBonus('barrel');
     sound.playCrash();
     showStuntBanner('💥 EXPLOSIVE BARREL SMASH! +300', 1.2);
     const fb = getRoadFrameInto(_frameTmp, roadDistance, 0);
@@ -2637,6 +2788,7 @@ function stepSimulation(isLastStep) {
     crashTrauma = Math.max(crashTrauma, 0.35);
     speed = Math.max(0.2, speed * 0.84);
     score += 200;
+    runTracker.recordBonus('barrier');
     sound.playLandingThud(0.95);
     showStuntBanner('🚧 BARRIER SHATTERED! +200', 1.1);
     const fs = getRoadFrameInto(_frameTmp, roadDistance, 0);
@@ -2676,6 +2828,7 @@ function stepSimulation(isLastStep) {
       if (airTime > 0.35) {
         const airBonus = Math.floor(airTime * 1400);
         score += airBonus;
+        runTracker.recordBonus('airTime', airBonus);
         showStuntBanner(`🚀 AIR TIME ${airTime.toFixed(1)}s! +${airBonus}`, 1.7);
         const airBoostPct = Math.min(22, Math.round(airTime * 14));
         grantNitroReward('airtime', '🛫 AIRTIME', airBoostPct, 2.2);
@@ -2783,6 +2936,7 @@ function stepSimulation(isLastStep) {
       if (driftPoints >= 60) {
         const banked = Math.floor(driftPoints);
         score += banked;
+        runTracker.recordBonus('drift', banked);
         showStuntBanner(`🔥 DRIFT BANKED +${banked}!`, 1.4);
         if (driftPoints >= 140) {
           grantNitroReward('drift_bank', '💨 DRIFT BONUS', Math.min(18, Math.round(driftPoints / 35)), 2.5);
@@ -3494,7 +3648,10 @@ function stepSimulation(isLastStep) {
 
   // Update Distance, Score, Gear, Hybrid SVG Speedometer & Live Navigation Radar
   distance += speed * DIST_PER_SPEED_STEP * step;
-  score += speed * (nitroPressed || boostPadActive ? 12 : 6.5) * step;
+  const continuousGain = speed * (nitroPressed || boostPadActive ? 12 : 6.5) * step;
+  score += continuousGain;
+  runTracker.addContinuous(continuousGain);
+  runTracker.observeSpeedKmh(speed * BASE_SPEED_KMH_UNIT);
   if (!isMultiplayer && score > bestScore) {
     bestScore = Math.floor(score);
     bestScoreUI.innerText = 'Best : ' + bestScore;
