@@ -1,0 +1,1855 @@
+{
+  "runs": {
+    "legacyPanel": {
+      "physics": {
+        "mode": "legacy",
+        "rulesetId": "legacy-v1",
+        "leaderboardEligible": true
+      },
+      "buttons": [
+        "PHYSICS: LEGACY ▴",
+        "Switch to NVDE",
+        "NVDE Authentic",
+        "NVDE Sport",
+        "NVDE NitroX",
+        "Acceptance checklist"
+      ],
+      "errors": []
+    },
+    "accel_authentic": {
+      "panelLabel": "PHYSICS: NVDE AUTHENTIC (PH.2) ▾",
+      "samples": [
+        {
+          "speedKmh": 32.6,
+          "simTime": 1,
+          "dynamics": {
+            "handling": {
+              "profile": "authentic",
+              "wheelModel": "nvde-ph2",
+              "steering": "direct",
+              "steeringLateralLimitG": null,
+              "peakPowerKw": 515,
+              "drivelineEfficiency": 0.8,
+              "maxDriveForceN": 16500,
+              "maxBrakeForceN": 22000,
+              "topSpeedKmh": 350,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.15,
+              "clA": 0.25,
+              "cdA": 0.68,
+              "comHeightM": 0.46,
+              "rideFrequencyHz": 2,
+              "antiRollFrontNm": 32000,
+              "antiRollRearNm": 22000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 1.008,
+            "limiter": 0,
+            "steering": {
+              "mode": "direct",
+              "input": -0.0016341133241020477,
+              "request": -0.0000660576708494425,
+              "wheelAngleDeg": -0.002,
+              "lockDeg": 30.089,
+              "assistCapped": false
+            },
+            "availableTractionN": 17544,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2642,
+                "travelFromStaticMm": -24.9,
+                "springN": 1928,
+                "damperN": 156,
+                "bumpStopN": 0,
+                "antiRollN": 3,
+                "loadN": 2087,
+                "tractionN": 2400,
+                "frictionUse": 0.952,
+                "slipAngleDeg": 0.02
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.2643,
+                "travelFromStaticMm": -25,
+                "springN": 1924,
+                "damperN": 156,
+                "bumpStopN": 0,
+                "antiRollN": -3,
+                "loadN": 2077,
+                "tractionN": 2389,
+                "frictionUse": 0.962,
+                "slipAngleDeg": 0.02
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2275,
+                "travelFromStaticMm": 11.9,
+                "springN": 5321,
+                "damperN": 220,
+                "bumpStopN": 0,
+                "antiRollN": -1,
+                "loadN": 5539,
+                "tractionN": 6370,
+                "frictionUse": 0.936,
+                "slipAngleDeg": 0.01
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.2274,
+                "travelFromStaticMm": 12,
+                "springN": 5326,
+                "damperN": 225,
+                "bumpStopN": 0,
+                "antiRollN": 1,
+                "loadN": 5552,
+                "tractionN": 6385,
+                "frictionUse": 0.934,
+                "slipAngleDeg": 0.01
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 240,
+              "rayCasts": 0,
+              "fallbacks": 0,
+              "misses": 0
+            }
+          },
+          "pitchDeg": 2.82,
+          "rollDeg": -0.14
+        },
+        {
+          "speedKmh": 70,
+          "simTime": 2.05,
+          "dynamics": {
+            "handling": {
+              "profile": "authentic",
+              "wheelModel": "nvde-ph2",
+              "steering": "direct",
+              "steeringLateralLimitG": null,
+              "peakPowerKw": 515,
+              "drivelineEfficiency": 0.8,
+              "maxDriveForceN": 16500,
+              "maxBrakeForceN": 22000,
+              "topSpeedKmh": 350,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.15,
+              "clA": 0.25,
+              "cdA": 0.68,
+              "comHeightM": 0.46,
+              "rideFrequencyHz": 2,
+              "antiRollFrontNm": 32000,
+              "antiRollRearNm": 22000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 1.007,
+            "limiter": 0,
+            "steering": {
+              "mode": "direct",
+              "input": -0.005349215358341969,
+              "request": -0.0003912326796975549,
+              "wheelAngleDeg": -0.009,
+              "lockDeg": 22.412,
+              "assistCapped": false
+            },
+            "availableTractionN": 17802,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2636,
+                "travelFromStaticMm": -24.2,
+                "springN": 1964,
+                "damperN": 168,
+                "bumpStopN": 0,
+                "antiRollN": -3,
+                "loadN": 2129,
+                "tractionN": 2449,
+                "frictionUse": 0.957,
+                "slipAngleDeg": 0.02
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.2635,
+                "travelFromStaticMm": -24.2,
+                "springN": 1968,
+                "damperN": 168,
+                "bumpStopN": 0,
+                "antiRollN": 3,
+                "loadN": 2139,
+                "tractionN": 2459,
+                "frictionUse": 0.959,
+                "slipAngleDeg": 0.02
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2268,
+                "travelFromStaticMm": 12.6,
+                "springN": 5377,
+                "damperN": 220,
+                "bumpStopN": 0,
+                "antiRollN": -6,
+                "loadN": 5591,
+                "tractionN": 6429,
+                "frictionUse": 0.928,
+                "slipAngleDeg": 0.01
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.2265,
+                "travelFromStaticMm": 12.9,
+                "springN": 5398,
+                "damperN": 218,
+                "bumpStopN": 0,
+                "antiRollN": 6,
+                "loadN": 5622,
+                "tractionN": 6465,
+                "frictionUse": 0.924,
+                "slipAngleDeg": 0.01
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 492,
+              "rayCasts": 0,
+              "fallbacks": 0,
+              "misses": 0
+            }
+          },
+          "pitchDeg": 2.8,
+          "rollDeg": -0.14
+        },
+        {
+          "speedKmh": 131.6,
+          "simTime": 4.1,
+          "dynamics": {
+            "handling": {
+              "profile": "authentic",
+              "wheelModel": "nvde-ph2",
+              "steering": "direct",
+              "steeringLateralLimitG": null,
+              "peakPowerKw": 515,
+              "drivelineEfficiency": 0.8,
+              "maxDriveForceN": 16500,
+              "maxBrakeForceN": 22000,
+              "topSpeedKmh": 350,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.15,
+              "clA": 0.25,
+              "cdA": 0.68,
+              "comHeightM": 0.46,
+              "rideFrequencyHz": 2,
+              "antiRollFrontNm": 32000,
+              "antiRollRearNm": 22000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 0.656,
+            "limiter": 0,
+            "steering": {
+              "mode": "direct",
+              "input": -0.01500917836323658,
+              "request": -0.0018388037379948206,
+              "wheelAngleDeg": -0.023,
+              "lockDeg": 12.284,
+              "assistCapped": false
+            },
+            "availableTractionN": 17889,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2553,
+                "travelFromStaticMm": -16,
+                "springN": 2421,
+                "damperN": 165,
+                "bumpStopN": 0,
+                "antiRollN": -10,
+                "loadN": 2575,
+                "tractionN": 2962,
+                "frictionUse": 0.557,
+                "slipAngleDeg": 0.04
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.255,
+                "travelFromStaticMm": -15.6,
+                "springN": 2439,
+                "damperN": 164,
+                "bumpStopN": 0,
+                "antiRollN": 10,
+                "loadN": 2614,
+                "tractionN": 3006,
+                "frictionUse": 0.55,
+                "slipAngleDeg": 0.04
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2322,
+                "travelFromStaticMm": 7.1,
+                "springN": 4951,
+                "damperN": 217,
+                "bumpStopN": 0,
+                "antiRollN": -9,
+                "loadN": 5159,
+                "tractionN": 5933,
+                "frictionUse": 0.681,
+                "slipAngleDeg": 0.02
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.2318,
+                "travelFromStaticMm": 7.6,
+                "springN": 4983,
+                "damperN": 214,
+                "bumpStopN": 0,
+                "antiRollN": 9,
+                "loadN": 5207,
+                "tractionN": 5988,
+                "frictionUse": 0.675,
+                "slipAngleDeg": 0.02
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 984,
+              "rayCasts": 0,
+              "fallbacks": 0,
+              "misses": 0
+            }
+          },
+          "pitchDeg": 2.42,
+          "rollDeg": -0.14
+        }
+      ],
+      "braking": {
+        "speedKmh": 122.1,
+        "simTime": 5.25,
+        "dynamics": {
+          "handling": {
+            "profile": "authentic",
+            "wheelModel": "nvde-ph2",
+            "steering": "direct",
+            "steeringLateralLimitG": null,
+            "peakPowerKw": 515,
+            "drivelineEfficiency": 0.8,
+            "maxDriveForceN": 16500,
+            "maxBrakeForceN": 22000,
+            "topSpeedKmh": 350,
+            "boostTopSpeedKmh": 420,
+            "tyreMu": 1.15,
+            "clA": 0.25,
+            "cdA": 0.68,
+            "comHeightM": 0.46,
+            "rideFrequencyHz": 2,
+            "antiRollFrontNm": 32000,
+            "antiRollRearNm": 22000
+          },
+          "throttleRequest": 0,
+          "brakeRequest": 1,
+          "cruiseAssist": false,
+          "longitudinalAccelG": -1.206,
+          "limiter": 0,
+          "steering": {
+            "mode": "direct",
+            "input": -0.02622268771459174,
+            "request": -0.0042463501662083035,
+            "wheelAngleDeg": -0.057,
+            "lockDeg": 13.466,
+            "assistCapped": false
+          },
+          "availableTractionN": 17649,
+          "wheels": [
+            {
+              "id": "FL",
+              "contact": "shape",
+              "lengthM": 0.217,
+              "travelFromStaticMm": 22.3,
+              "springN": 4641,
+              "damperN": 218,
+              "bumpStopN": 0,
+              "antiRollN": 2,
+              "loadN": 4860,
+              "tractionN": 5589,
+              "frictionUse": 1.046,
+              "slipAngleDeg": 0.07
+            },
+            {
+              "id": "FR",
+              "contact": "shape",
+              "lengthM": 0.2171,
+              "travelFromStaticMm": 22.3,
+              "springN": 4637,
+              "damperN": 216,
+              "bumpStopN": 0,
+              "antiRollN": -2,
+              "loadN": 4852,
+              "tractionN": 5579,
+              "frictionUse": 1.049,
+              "slipAngleDeg": 0.07
+            },
+            {
+              "id": "RL",
+              "contact": "shape",
+              "lengthM": 0.2638,
+              "travelFromStaticMm": -24.4,
+              "springN": 2589,
+              "damperN": 233,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 2822,
+              "tractionN": 3245,
+              "frictionUse": 0.963,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "RR",
+              "contact": "shape",
+              "lengthM": 0.2638,
+              "travelFromStaticMm": -24.4,
+              "springN": 2588,
+              "damperN": 226,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 2814,
+              "tractionN": 3236,
+              "frictionUse": 0.96,
+              "slipAngleDeg": 0
+            }
+          ],
+          "contactStats": {
+            "shapeCasts": 1260,
+            "rayCasts": 0,
+            "fallbacks": 0,
+            "misses": 0
+          }
+        },
+        "pitchDeg": 0.83,
+        "rollDeg": -0.12
+      },
+      "overlay": "NVDE nvde-0.2.0-ph1 · nvde-ph1-experimental\nFPS now 3.8 · avg 0.5 (60 s) · run avg 0.5\nframe ms p50 2058.2 p95 5128.6 p99 6270.5 max 6614.9\nphysics step ms p50 0.500 p95 2.400 p99 5.100 max 8.800\nstreaming ms mean 0.035 · dropped 0 steps (0.00 s)\nquality LOW · governor auto rung 4/4 · timer 0.1 ms · ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0\nload: page 5.1 s · 144 files 32.0 MB · physics ready 1.50 s\nspeed 94.7 km/h · ground 94.7 km/h\ndistance 0.141 km (road s 140.5 m)\nwheels grounded 4/4 · susp 0.61 0.61 0.28 0.28\npitch 0.7° yaw -3.9° roll -0.1°\nv m/s 1.8 0.8 -26.2\nω rad/s p -0.00 y 0.00 r 0.00\nair no 0.00 s · longest 0.00 s\ncolliders 61 (road segs 8, obstacles 1)\nbodies 11 active 1 · traffic phys 0/10\norigin s 0 m · rebases 0 · surface asphalt\nheap 17.4 MB · wasm 1.4 MB · Rapier init 1504 ms\nrecoveries 0 (auto 0) · NaN 0\nassist: none\nprofile AUTHENTIC · steering direct · wheels nvde-ph2\nthrottle req 0.00 · brake 1.00 · long accel -1.22 g · limiter 0.00 · traction 17.8k N\nsteer in -0.04 → req -0.01 → wheel -0.12° (lock 17.65°)\nFL shape 27 mm · spr 4.9k dmp 186 bump 0 arb -5 · load 5.1k · μ use 1.07 · slip 0.1°\nFR shape 27 mm · spr 4.9k dmp 189 bump 0 arb 5 · load 5.1k · μ use 1.06 · slip 0.1°\nRL shape -26 mm · spr 2.5k dmp 199 bump 0 arb -1 · load 2.7k · μ use 0.96 · slip -0.0°\nRR shape -26 mm · spr 2.5k dmp 202 bump 0 arb 1 · load 2.7k · μ use 0.95 · slip -0.0°\n⚠ software renderer: FPS not representative · 202.0 s of slow motion (frames over 50 ms) · physics step p99 5.10 ms > 2 ms budget · frame p95 5128.6 ms (< 30 FPS)\nDownload JSON reportCopy JSON",
+      "errors": []
+    },
+    "accel_sport": {
+      "panelLabel": "PHYSICS: NVDE SPORT (PH.2) ▾",
+      "samples": [
+        {
+          "speedKmh": 39.7,
+          "simTime": 1.02,
+          "dynamics": {
+            "handling": {
+              "profile": "sport",
+              "wheelModel": "nvde-ph2",
+              "steering": "assisted",
+              "steeringLateralLimitG": 1.15,
+              "peakPowerKw": 700,
+              "drivelineEfficiency": 0.85,
+              "maxDriveForceN": 21000,
+              "maxBrakeForceN": 26000,
+              "topSpeedKmh": 355,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.3,
+              "clA": 0.45,
+              "cdA": 0.68,
+              "comHeightM": 0.44,
+              "rideFrequencyHz": 2.3,
+              "antiRollFrontNm": 40000,
+              "antiRollRearNm": 28000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 1.225,
+            "limiter": 0,
+            "steering": {
+              "mode": "assisted",
+              "input": 0.0026646974891820652,
+              "request": 0.00013755357086217497,
+              "wheelAngleDeg": 0.002,
+              "lockDeg": 15.581,
+              "assistCapped": true
+            },
+            "availableTractionN": 20202,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2758,
+                "travelFromStaticMm": -22.1,
+                "springN": 1720,
+                "damperN": 214,
+                "bumpStopN": 0,
+                "antiRollN": -1,
+                "loadN": 1933,
+                "tractionN": 2513,
+                "frictionUse": 0.955,
+                "slipAngleDeg": 0.04
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.2758,
+                "travelFromStaticMm": -22.1,
+                "springN": 1721,
+                "damperN": 217,
+                "bumpStopN": 0,
+                "antiRollN": 1,
+                "loadN": 1938,
+                "tractionN": 2520,
+                "frictionUse": 0.952,
+                "slipAngleDeg": 0.04
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2423,
+                "travelFromStaticMm": 11.4,
+                "springN": 5527,
+                "damperN": 306,
+                "bumpStopN": 0,
+                "antiRollN": 0,
+                "loadN": 5833,
+                "tractionN": 7583,
+                "frictionUse": 1.009,
+                "slipAngleDeg": 0.08
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.2423,
+                "travelFromStaticMm": 11.4,
+                "springN": 5527,
+                "damperN": 309,
+                "bumpStopN": 0,
+                "antiRollN": 0,
+                "loadN": 5836,
+                "tractionN": 7586,
+                "frictionUse": 1.008,
+                "slipAngleDeg": 0.08
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 244,
+              "rayCasts": 8,
+              "fallbacks": 0,
+              "misses": 8
+            }
+          },
+          "pitchDeg": 2.75,
+          "rollDeg": -0.14
+        },
+        {
+          "speedKmh": 85,
+          "simTime": 2.07,
+          "dynamics": {
+            "handling": {
+              "profile": "sport",
+              "wheelModel": "nvde-ph2",
+              "steering": "assisted",
+              "steeringLateralLimitG": 1.15,
+              "peakPowerKw": 700,
+              "drivelineEfficiency": 0.85,
+              "maxDriveForceN": 21000,
+              "maxBrakeForceN": 26000,
+              "topSpeedKmh": 355,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.3,
+              "clA": 0.45,
+              "cdA": 0.68,
+              "comHeightM": 0.44,
+              "rideFrequencyHz": 2.3,
+              "antiRollFrontNm": 40000,
+              "antiRollRearNm": 28000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 1.214,
+            "limiter": 0,
+            "steering": {
+              "mode": "assisted",
+              "input": 0.10055965236448017,
+              "request": 0.03188861410369339,
+              "wheelAngleDeg": 0.15,
+              "lockDeg": 4.665,
+              "assistCapped": true
+            },
+            "availableTractionN": 20278,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2758,
+                "travelFromStaticMm": -22.1,
+                "springN": 1718,
+                "damperN": 209,
+                "bumpStopN": 0,
+                "antiRollN": -22,
+                "loadN": 1905,
+                "tractionN": 2476,
+                "frictionUse": 0.965,
+                "slipAngleDeg": 0.68
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.2752,
+                "travelFromStaticMm": -21.6,
+                "springN": 1758,
+                "damperN": 218,
+                "bumpStopN": 0,
+                "antiRollN": 22,
+                "loadN": 1999,
+                "tractionN": 2598,
+                "frictionUse": 0.947,
+                "slipAngleDeg": 0.67
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2423,
+                "travelFromStaticMm": 11.4,
+                "springN": 5530,
+                "damperN": 285,
+                "bumpStopN": 0,
+                "antiRollN": -15,
+                "loadN": 5800,
+                "tractionN": 7540,
+                "frictionUse": 1.013,
+                "slipAngleDeg": 1.29
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.2418,
+                "travelFromStaticMm": 11.9,
+                "springN": 5584,
+                "damperN": 296,
+                "bumpStopN": 0,
+                "antiRollN": 15,
+                "loadN": 5895,
+                "tractionN": 7664,
+                "frictionUse": 1,
+                "slipAngleDeg": 1.29
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 496,
+              "rayCasts": 8,
+              "fallbacks": 0,
+              "misses": 8
+            }
+          },
+          "pitchDeg": 2.73,
+          "rollDeg": -0.11
+        },
+        {
+          "speedKmh": 158,
+          "simTime": 4.1,
+          "dynamics": {
+            "handling": {
+              "profile": "sport",
+              "wheelModel": "nvde-ph2",
+              "steering": "assisted",
+              "steeringLateralLimitG": 1.15,
+              "peakPowerKw": 700,
+              "drivelineEfficiency": 0.85,
+              "maxDriveForceN": 21000,
+              "maxBrakeForceN": 26000,
+              "topSpeedKmh": 355,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.3,
+              "clA": 0.45,
+              "cdA": 0.68,
+              "comHeightM": 0.44,
+              "rideFrequencyHz": 2.3,
+              "antiRollFrontNm": 40000,
+              "antiRollRearNm": 28000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 0.79,
+            "limiter": 0,
+            "steering": {
+              "mode": "assisted",
+              "input": 0.28431547544150726,
+              "request": 0.1516005401973186,
+              "wheelAngleDeg": 0.371,
+              "lockDeg": 2.441,
+              "assistCapped": true
+            },
+            "availableTractionN": 20586,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2661,
+                "travelFromStaticMm": -12.4,
+                "springN": 2418,
+                "damperN": 238,
+                "bumpStopN": 0,
+                "antiRollN": 141,
+                "loadN": 2797,
+                "tractionN": 3636,
+                "frictionUse": 0.569,
+                "slipAngleDeg": -0.54
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.2696,
+                "travelFromStaticMm": -15.9,
+                "springN": 2163,
+                "damperN": 241,
+                "bumpStopN": 0,
+                "antiRollN": -141,
+                "loadN": 2262,
+                "tractionN": 2941,
+                "frictionUse": 0.68,
+                "slipAngleDeg": -0.54
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2449,
+                "travelFromStaticMm": 8.8,
+                "springN": 5268,
+                "damperN": 259,
+                "bumpStopN": 0,
+                "antiRollN": 88,
+                "loadN": 5615,
+                "tractionN": 7300,
+                "frictionUse": 0.679,
+                "slipAngleDeg": -0.27
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.248,
+                "travelFromStaticMm": 5.6,
+                "springN": 4958,
+                "damperN": 291,
+                "bumpStopN": 0,
+                "antiRollN": -88,
+                "loadN": 5160,
+                "tractionN": 6709,
+                "frictionUse": 0.728,
+                "slipAngleDeg": -0.27
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 984,
+              "rayCasts": 8,
+              "fallbacks": 0,
+              "misses": 8
+            }
+          },
+          "pitchDeg": 2.35,
+          "rollDeg": 0.02
+        }
+      ],
+      "braking": {
+        "speedKmh": 146.3,
+        "simTime": 5.35,
+        "dynamics": {
+          "handling": {
+            "profile": "sport",
+            "wheelModel": "nvde-ph2",
+            "steering": "assisted",
+            "steeringLateralLimitG": 1.15,
+            "peakPowerKw": 700,
+            "drivelineEfficiency": 0.85,
+            "maxDriveForceN": 21000,
+            "maxBrakeForceN": 26000,
+            "topSpeedKmh": 355,
+            "boostTopSpeedKmh": 420,
+            "tyreMu": 1.3,
+            "clA": 0.45,
+            "cdA": 0.68,
+            "comHeightM": 0.44,
+            "rideFrequencyHz": 2.3,
+            "antiRollFrontNm": 40000,
+            "antiRollRearNm": 28000
+          },
+          "throttleRequest": 0,
+          "brakeRequest": 1,
+          "cruiseAssist": false,
+          "longitudinalAccelG": -1.418,
+          "limiter": 0,
+          "steering": {
+            "mode": "assisted",
+            "input": 0.27541911928743673,
+            "request": 0.14454102421896084,
+            "wheelAngleDeg": 0.373,
+            "lockDeg": 2.592,
+            "assistCapped": true
+          },
+          "availableTractionN": 20703,
+          "wheels": [
+            {
+              "id": "FL",
+              "contact": "shape",
+              "lengthM": 0.231,
+              "travelFromStaticMm": 22.7,
+              "springN": 5037,
+              "damperN": 298,
+              "bumpStopN": 0,
+              "antiRollN": -18,
+              "loadN": 5317,
+              "tractionN": 6912,
+              "frictionUse": 1.072,
+              "slipAngleDeg": -0.27
+            },
+            {
+              "id": "FR",
+              "contact": "shape",
+              "lengthM": 0.2305,
+              "travelFromStaticMm": 23.2,
+              "springN": 5072,
+              "damperN": 305,
+              "bumpStopN": 0,
+              "antiRollN": 18,
+              "loadN": 5395,
+              "tractionN": 7014,
+              "frictionUse": 1.079,
+              "slipAngleDeg": -0.27
+            },
+            {
+              "id": "RL",
+              "contact": "shape",
+              "lengthM": 0.2754,
+              "travelFromStaticMm": -21.7,
+              "springN": 2312,
+              "damperN": 272,
+              "bumpStopN": 0,
+              "antiRollN": -10,
+              "loadN": 2574,
+              "tractionN": 3346,
+              "frictionUse": 0.953,
+              "slipAngleDeg": 0.24
+            },
+            {
+              "id": "RR",
+              "contact": "shape",
+              "lengthM": 0.2751,
+              "travelFromStaticMm": -21.4,
+              "springN": 2348,
+              "damperN": 281,
+              "bumpStopN": 0,
+              "antiRollN": 10,
+              "loadN": 2639,
+              "tractionN": 3431,
+              "frictionUse": 0.951,
+              "slipAngleDeg": 0.24
+            }
+          ],
+          "contactStats": {
+            "shapeCasts": 1284,
+            "rayCasts": 8,
+            "fallbacks": 0,
+            "misses": 8
+          }
+        },
+        "pitchDeg": 0.8,
+        "rollDeg": -0.13
+      },
+      "overlay": "NVDE nvde-0.2.0-ph1 · nvde-ph1-experimental\nFPS now 4.2 · avg 0.5 (60 s) · run avg 0.5\nframe ms p50 2053.1 p95 4449.6 p99 5866.0 max 7784.9\nphysics step ms p50 0.600 p95 3.900 p99 6.200 max 9.300\nstreaming ms mean 0.048 · dropped 0 steps (0.00 s)\nquality LOW · governor auto rung 4/4 · timer 0.1 ms · ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0\nload: page 4.7 s · 145 files 33.2 MB · physics ready 0.64 s\nspeed 146.3 km/h · ground 146.3 km/h\ndistance 0.151 km (road s 150.7 m)\nwheels grounded 4/4 · susp 0.49 0.50 0.22 0.22\npitch 0.8° yaw -3.7° roll -0.1°\nv m/s 2.8 1.2 -40.5\nω rad/s p -0.01 y 0.03 r -0.00\nair no 0.00 s · longest 0.00 s\ncolliders 61 (road segs 8, obstacles 1)\nbodies 11 active 1 · traffic phys 0/10\norigin s 0 m · rebases 0 · surface asphalt\nheap 17.4 MB · wasm 1.4 MB · Rapier init 640 ms\nrecoveries 0 (auto 0) · NaN 0\nassist: none\nprofile SPORT · steering assisted · wheels nvde-ph2\nthrottle req 0.00 · brake 1.00 · long accel -1.42 g · limiter 0.00 · traction 20.7k N\nsteer in 0.28 → req 0.14 → wheel 0.37° (lock 2.59°, assist cap)\nFL shape 23 mm · spr 5.0k dmp 298 bump 0 arb -18 · load 5.3k · μ use 1.07 · slip -0.3°\nFR shape 23 mm · spr 5.1k dmp 305 bump 0 arb 18 · load 5.4k · μ use 1.08 · slip -0.3°\nRL shape -22 mm · spr 2.3k dmp 272 bump 0 arb -10 · load 2.6k · μ use 0.95 · slip 0.2°\nRR shape -21 mm · spr 2.3k dmp 281 bump 0 arb 10 · load 2.6k · μ use 0.95 · slip 0.2°\n⚠ software renderer: FPS not representative · 192.7 s of slow motion (frames over 50 ms) · physics step p99 6.20 ms > 2 ms budget · frame p95 4449.6 ms (< 30 FPS)\nDownload JSON reportCopy JSON",
+      "errors": []
+    },
+    "accel_nitrox": {
+      "panelLabel": "PHYSICS: NVDE NITROX (PH.2) ▾",
+      "samples": [
+        {
+          "speedKmh": 61.6,
+          "simTime": 1.12,
+          "dynamics": {
+            "handling": {
+              "profile": "nitrox",
+              "wheelModel": "nvde-ph2",
+              "steering": "assisted",
+              "steeringLateralLimitG": 1.45,
+              "peakPowerKw": 1600,
+              "drivelineEfficiency": 0.85,
+              "maxDriveForceN": 34000,
+              "maxBrakeForceN": 32000,
+              "topSpeedKmh": 355,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.6,
+              "clA": 0.9,
+              "cdA": 0.68,
+              "comHeightM": 0.42,
+              "rideFrequencyHz": 2.5,
+              "antiRollFrontNm": 46000,
+              "antiRollRearNm": 32000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 1.655,
+            "limiter": 0,
+            "steering": {
+              "mode": "assisted",
+              "input": 0.003478250248199797,
+              "request": 0.0002051356950300722,
+              "wheelAngleDeg": 0.002,
+              "lockDeg": 8.949,
+              "assistCapped": true
+            },
+            "availableTractionN": 24968,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2852,
+                "travelFromStaticMm": -24.5,
+                "springN": 1239,
+                "damperN": 262,
+                "bumpStopN": 0,
+                "antiRollN": -2,
+                "loadN": 1500,
+                "tractionN": 2399,
+                "frictionUse": 0.943,
+                "slipAngleDeg": 0.01
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.2852,
+                "travelFromStaticMm": -24.5,
+                "springN": 1242,
+                "damperN": 258,
+                "bumpStopN": 0,
+                "antiRollN": 2,
+                "loadN": 1502,
+                "tractionN": 2403,
+                "frictionUse": 0.941,
+                "slipAngleDeg": 0.01
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2473,
+                "travelFromStaticMm": 13.4,
+                "springN": 5945,
+                "damperN": 350,
+                "bumpStopN": 0,
+                "antiRollN": 0,
+                "loadN": 6295,
+                "tractionN": 10072,
+                "frictionUse": 0.854,
+                "slipAngleDeg": 0
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.2473,
+                "travelFromStaticMm": 13.4,
+                "springN": 5947,
+                "damperN": 362,
+                "bumpStopN": 0,
+                "antiRollN": 0,
+                "loadN": 6309,
+                "tractionN": 10094,
+                "frictionUse": 0.853,
+                "slipAngleDeg": 0
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 268,
+              "rayCasts": 12,
+              "fallbacks": 0,
+              "misses": 12
+            }
+          },
+          "pitchDeg": 2.83,
+          "rollDeg": -0.14
+        },
+        {
+          "speedKmh": 122.9,
+          "simTime": 2.17,
+          "dynamics": {
+            "handling": {
+              "profile": "nitrox",
+              "wheelModel": "nvde-ph2",
+              "steering": "assisted",
+              "steeringLateralLimitG": 1.45,
+              "peakPowerKw": 1600,
+              "drivelineEfficiency": 0.85,
+              "maxDriveForceN": 34000,
+              "maxBrakeForceN": 32000,
+              "topSpeedKmh": 355,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.6,
+              "clA": 0.9,
+              "cdA": 0.68,
+              "comHeightM": 0.42,
+              "rideFrequencyHz": 2.5,
+              "antiRollFrontNm": 46000,
+              "antiRollRearNm": 32000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 1.651,
+            "limiter": 0,
+            "steering": {
+              "mode": "assisted",
+              "input": 0.0013191937476423811,
+              "request": 0.00004791404941477915,
+              "wheelAngleDeg": 0,
+              "lockDeg": 3.372,
+              "assistCapped": true
+            },
+            "availableTractionN": 25635,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2843,
+                "travelFromStaticMm": -23.7,
+                "springN": 1311,
+                "damperN": 262,
+                "bumpStopN": 0,
+                "antiRollN": 0,
+                "loadN": 1572,
+                "tractionN": 2516,
+                "frictionUse": 0.944,
+                "slipAngleDeg": 0
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.2843,
+                "travelFromStaticMm": -23.7,
+                "springN": 1312,
+                "damperN": 261,
+                "bumpStopN": 0,
+                "antiRollN": 0,
+                "loadN": 1573,
+                "tractionN": 2516,
+                "frictionUse": 0.942,
+                "slipAngleDeg": 0
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2462,
+                "travelFromStaticMm": 14.4,
+                "springN": 6070,
+                "damperN": 371,
+                "bumpStopN": 0,
+                "antiRollN": -1,
+                "loadN": 6441,
+                "tractionN": 10305,
+                "frictionUse": 0.838,
+                "slipAngleDeg": 0
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.2462,
+                "travelFromStaticMm": 14.4,
+                "springN": 6072,
+                "damperN": 363,
+                "bumpStopN": 0,
+                "antiRollN": 1,
+                "loadN": 6436,
+                "tractionN": 10298,
+                "frictionUse": 0.839,
+                "slipAngleDeg": 0
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 520,
+              "rayCasts": 12,
+              "fallbacks": 0,
+              "misses": 12
+            }
+          },
+          "pitchDeg": 2.81,
+          "rollDeg": -0.14
+        },
+        {
+          "speedKmh": 228.5,
+          "simTime": 4.22,
+          "dynamics": {
+            "handling": {
+              "profile": "nitrox",
+              "wheelModel": "nvde-ph2",
+              "steering": "assisted",
+              "steeringLateralLimitG": 1.45,
+              "peakPowerKw": 1600,
+              "drivelineEfficiency": 0.85,
+              "maxDriveForceN": 34000,
+              "maxBrakeForceN": 32000,
+              "topSpeedKmh": 355,
+              "boostTopSpeedKmh": 420,
+              "tyreMu": 1.6,
+              "clA": 0.9,
+              "cdA": 0.68,
+              "comHeightM": 0.42,
+              "rideFrequencyHz": 2.5,
+              "antiRollFrontNm": 46000,
+              "antiRollRearNm": 32000
+            },
+            "throttleRequest": 1,
+            "brakeRequest": 0,
+            "cruiseAssist": false,
+            "longitudinalAccelG": 1.241,
+            "limiter": 0,
+            "steering": {
+              "mode": "assisted",
+              "input": -0.02348894527641291,
+              "request": -0.0035999400968534925,
+              "wheelAngleDeg": -0.007,
+              "lockDeg": 2.03,
+              "assistCapped": true
+            },
+            "availableTractionN": 27918,
+            "wheels": [
+              {
+                "id": "FL",
+                "contact": "shape",
+                "lengthM": 0.2761,
+                "travelFromStaticMm": -15.5,
+                "springN": 2002,
+                "damperN": 217,
+                "bumpStopN": 0,
+                "antiRollN": -6,
+                "loadN": 2213,
+                "tractionN": 3542,
+                "frictionUse": 0.934,
+                "slipAngleDeg": 0.08
+              },
+              {
+                "id": "FR",
+                "contact": "shape",
+                "lengthM": 0.276,
+                "travelFromStaticMm": -15.4,
+                "springN": 2013,
+                "damperN": 325,
+                "bumpStopN": 0,
+                "antiRollN": 6,
+                "loadN": 2343,
+                "tractionN": 3749,
+                "frictionUse": 0.886,
+                "slipAngleDeg": 0.08
+              },
+              {
+                "id": "RL",
+                "contact": "shape",
+                "lengthM": 0.2493,
+                "travelFromStaticMm": 11.3,
+                "springN": 5711,
+                "damperN": 699,
+                "bumpStopN": 0,
+                "antiRollN": -9,
+                "loadN": 6401,
+                "tractionN": 10242,
+                "frictionUse": 0.533,
+                "slipAngleDeg": 0.07
+              },
+              {
+                "id": "RR",
+                "contact": "shape",
+                "lengthM": 0.249,
+                "travelFromStaticMm": 11.6,
+                "springN": 5745,
+                "damperN": 737,
+                "bumpStopN": 0,
+                "antiRollN": 9,
+                "loadN": 6491,
+                "tractionN": 10385,
+                "frictionUse": 0.527,
+                "slipAngleDeg": 0.07
+              }
+            ],
+            "contactStats": {
+              "shapeCasts": 1012,
+              "rayCasts": 12,
+              "fallbacks": 0,
+              "misses": 12
+            }
+          },
+          "pitchDeg": 2.38,
+          "rollDeg": -0.14
+        }
+      ],
+      "braking": {
+        "speedKmh": 214,
+        "simTime": 5.45,
+        "dynamics": {
+          "handling": {
+            "profile": "nitrox",
+            "wheelModel": "nvde-ph2",
+            "steering": "assisted",
+            "steeringLateralLimitG": 1.45,
+            "peakPowerKw": 1600,
+            "drivelineEfficiency": 0.85,
+            "maxDriveForceN": 34000,
+            "maxBrakeForceN": 32000,
+            "topSpeedKmh": 355,
+            "boostTopSpeedKmh": 420,
+            "tyreMu": 1.6,
+            "clA": 0.9,
+            "cdA": 0.68,
+            "comHeightM": 0.42,
+            "rideFrequencyHz": 2.5,
+            "antiRollFrontNm": 46000,
+            "antiRollRearNm": 32000
+          },
+          "throttleRequest": 0,
+          "brakeRequest": 1,
+          "cruiseAssist": false,
+          "longitudinalAccelG": -2.018,
+          "limiter": 0,
+          "steering": {
+            "mode": "assisted",
+            "input": -0.052152991254872424,
+            "request": -0.011910193954215964,
+            "wheelAngleDeg": -0.025,
+            "lockDeg": 2.107,
+            "assistCapped": true
+          },
+          "availableTractionN": 27391,
+          "wheels": [
+            {
+              "id": "FL",
+              "contact": "shape",
+              "lengthM": 0.2322,
+              "travelFromStaticMm": 28.5,
+              "springN": 5839,
+              "damperN": 314,
+              "bumpStopN": 0,
+              "antiRollN": -64,
+              "loadN": 6090,
+              "tractionN": 9743,
+              "frictionUse": 0.877,
+              "slipAngleDeg": 0.25
+            },
+            {
+              "id": "FR",
+              "contact": "shape",
+              "lengthM": 0.2308,
+              "travelFromStaticMm": 29.8,
+              "springN": 5965,
+              "damperN": 325,
+              "bumpStopN": 0,
+              "antiRollN": 64,
+              "loadN": 6354,
+              "tractionN": 10166,
+              "frictionUse": 0.85,
+              "slipAngleDeg": 0.25
+            },
+            {
+              "id": "RL",
+              "contact": "shape",
+              "lengthM": 0.2826,
+              "travelFromStaticMm": -22,
+              "springN": 1927,
+              "damperN": 324,
+              "bumpStopN": 0,
+              "antiRollN": -47,
+              "loadN": 2203,
+              "tractionN": 3525,
+              "frictionUse": 1.018,
+              "slipAngleDeg": 0.29
+            },
+            {
+              "id": "RR",
+              "contact": "shape",
+              "lengthM": 0.2812,
+              "travelFromStaticMm": -20.5,
+              "springN": 2092,
+              "damperN": 334,
+              "bumpStopN": 0,
+              "antiRollN": 47,
+              "loadN": 2473,
+              "tractionN": 3957,
+              "frictionUse": 1.001,
+              "slipAngleDeg": 0.29
+            }
+          ],
+          "contactStats": {
+            "shapeCasts": 1308,
+            "rayCasts": 12,
+            "fallbacks": 0,
+            "misses": 12
+          }
+        },
+        "pitchDeg": 0.46,
+        "rollDeg": -0.13
+      },
+      "overlay": "NVDE nvde-0.3.0-ph2 · nvde-ph1-experimental\nFPS now 6.9 · avg 0.5 (60 s) · run avg 0.5\nframe ms p50 2241.2 p95 4265.9 p99 5970.2 max 6854.9\nphysics step ms p50 0.500 p95 2.000 p99 5.500 max 8.600\nstreaming ms mean 0.040 · dropped 0 steps (0.00 s)\nquality LOW · governor auto rung 4/4 · timer 0.1 ms · ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0\nload: page 5.0 s · 143 files 31.1 MB · physics ready 0.61 s\nspeed 214.0 km/h · ground 214.0 km/h\ndistance 0.220 km (road s 219.3 m)\nwheels grounded 4/4 · susp 0.49 0.49 0.17 0.18\npitch 0.5° yaw -3.5° roll -0.1°\nv m/s 3.9 1.5 -59.3\nω rad/s p -0.00 y 0.03 r 0.00\nair no 0.00 s · longest 0.05 s\ncolliders 54 (road segs 7, obstacles 1)\nbodies 11 active 1 · traffic phys 0/10\norigin s 0 m · rebases 0 · surface asphalt\nheap 18.4 MB · wasm 1.4 MB · Rapier init 612 ms\nrecoveries 0 (auto 0) · NaN 0\nassist: none\nprofile NITROX · steering assisted · wheels nvde-ph2\nthrottle req 0.00 · brake 1.00 · long accel -2.02 g · limiter 0.00 · traction 27.4k N\nsteer in -0.05 → req -0.01 → wheel -0.03° (lock 2.11°, assist cap)\nFL shape 29 mm · spr 5.8k dmp 314 bump 0 arb -64 · load 6.1k · μ use 0.88 · slip 0.3°\nFR shape 30 mm · spr 6.0k dmp 325 bump 0 arb 64 · load 6.4k · μ use 0.85 · slip 0.3°\nRL shape -22 mm · spr 1.9k dmp 324 bump 0 arb -47 · load 2.2k · μ use 1.02 · slip 0.3°\nRR shape -21 mm · spr 2.1k dmp 334 bump 0 arb 47 · load 2.5k · μ use 1.00 · slip 0.3°\n⚠ software renderer: FPS not representative · 210.5 s of slow motion (frames over 50 ms) · physics step p99 5.50 ms > 2 ms budget · frame p95 4265.9 ms (< 30 FPS)\nDownload JSON reportCopy JSON",
+      "errors": []
+    },
+    "ramp_full_smooth": {
+      "result": {
+        "id": "ramp-full",
+        "speedKmh": 100,
+        "lane": 4.5,
+        "yawDeg": 0,
+        "target": {
+          "kind": "launch",
+          "s": 315,
+          "laneX": 4.5,
+          "halfLen": 8,
+          "halfWidth": 2.7,
+          "height": 3
+        },
+        "steps": 420,
+        "maxRollDeg": 0.5,
+        "cumulativeRollDeg": -0.6,
+        "peakRollRateDegS": 11.1,
+        "airtimeSec": 1.4,
+        "peakHeightM": 4.4,
+        "firstOnRamp": [
+          "FL",
+          "FR"
+        ],
+        "wheelSequence": [
+          "1.25s FL on",
+          "1.25s FR on",
+          "1.38s RL on",
+          "1.38s RR on",
+          "1.95s FL off",
+          "1.95s FR off",
+          "2.05s RL off",
+          "2.05s RR off"
+        ],
+        "bumpStopSteps": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "chassisContacts": 4,
+        "maxContactN": 41782,
+        "landing": {
+          "airTimeSec": 1.42,
+          "peakLoadN": 3704
+        },
+        "recoveries": 0,
+        "nan": false
+      },
+      "mid": {
+        "speedKmh": 98.3,
+        "simTime": 2.5,
+        "dynamics": {
+          "handling": {
+            "profile": "authentic",
+            "wheelModel": "nvde-ph2",
+            "steering": "direct",
+            "steeringLateralLimitG": null,
+            "peakPowerKw": 515,
+            "drivelineEfficiency": 0.8,
+            "maxDriveForceN": 16500,
+            "maxBrakeForceN": 22000,
+            "topSpeedKmh": 350,
+            "boostTopSpeedKmh": 420,
+            "tyreMu": 1.15,
+            "clA": 0.25,
+            "cdA": 0.68,
+            "comHeightM": 0.46,
+            "rideFrequencyHz": 2,
+            "antiRollFrontNm": 32000,
+            "antiRollRearNm": 22000
+          },
+          "throttleRequest": 1,
+          "brakeRequest": 0,
+          "cruiseAssist": false,
+          "longitudinalAccelG": -0.101,
+          "limiter": 0,
+          "steering": {
+            "mode": "direct",
+            "input": -0.014781548546925984,
+            "request": -0.0017971316844143182,
+            "wheelAngleDeg": -0.031,
+            "lockDeg": 17.033,
+            "assistCapped": false
+          },
+          "availableTractionN": 0,
+          "wheels": [
+            {
+              "id": "FL",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "FR",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "RL",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "RR",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            }
+          ],
+          "contactStats": {
+            "shapeCasts": 600,
+            "rayCasts": 100,
+            "fallbacks": 0,
+            "misses": 100
+          }
+        },
+        "pitchDeg": 1.96,
+        "rollDeg": -0.05
+      },
+      "errors": []
+    },
+    "ramp_left_flared": {
+      "result": {
+        "id": "ramp-left",
+        "speedKmh": 40,
+        "lane": -1.5,
+        "yawDeg": 0,
+        "target": {
+          "kind": "launch",
+          "s": 315,
+          "laneX": -4.5,
+          "halfLen": 8,
+          "halfWidth": 2.7,
+          "height": 3
+        },
+        "steps": 480,
+        "maxRollDeg": 36.2,
+        "cumulativeRollDeg": -35.9,
+        "peakRollRateDegS": 209.2,
+        "airtimeSec": 0.4,
+        "peakHeightM": 1.7,
+        "firstOnRamp": [
+          "FL"
+        ],
+        "wheelSequence": [
+          "3.07s FL on",
+          "3.37s FL off",
+          "3.48s RL on",
+          "3.95s FL on",
+          "4.10s RL off",
+          "4.45s RL on",
+          "4.73s RL off",
+          "4.98s FR on",
+          "5.15s RL on",
+          "5.18s RR on",
+          "5.60s FL off",
+          "5.60s FR off",
+          "5.83s RL off",
+          "5.83s RR off"
+        ],
+        "bumpStopSteps": [
+          3,
+          0,
+          6,
+          5
+        ],
+        "chassisContacts": 5,
+        "maxContactN": 738568,
+        "landing": {
+          "airTimeSec": 0.53,
+          "peakLoadN": 1321
+        },
+        "recoveries": 0,
+        "nan": false
+      },
+      "mid": {
+        "speedKmh": 41.4,
+        "simTime": 6.3,
+        "dynamics": {
+          "handling": {
+            "profile": "authentic",
+            "wheelModel": "nvde-ph2",
+            "steering": "direct",
+            "steeringLateralLimitG": null,
+            "peakPowerKw": 515,
+            "drivelineEfficiency": 0.8,
+            "maxDriveForceN": 16500,
+            "maxBrakeForceN": 22000,
+            "topSpeedKmh": 350,
+            "boostTopSpeedKmh": 420,
+            "tyreMu": 1.15,
+            "clA": 0.25,
+            "cdA": 0.68,
+            "comHeightM": 0.46,
+            "rideFrequencyHz": 2,
+            "antiRollFrontNm": 32000,
+            "antiRollRearNm": 22000
+          },
+          "throttleRequest": 0,
+          "brakeRequest": 0,
+          "cruiseAssist": false,
+          "longitudinalAccelG": 0.219,
+          "limiter": 0,
+          "steering": {
+            "mode": "direct",
+            "input": -0.26137702119428075,
+            "request": -0.13362911933945587,
+            "wheelAngleDeg": -3.802,
+            "lockDeg": 28.425,
+            "assistCapped": false
+          },
+          "availableTractionN": 0,
+          "wheels": [
+            {
+              "id": "FL",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "FR",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "RL",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "RR",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            }
+          ],
+          "contactStats": {
+            "shapeCasts": 1512,
+            "rayCasts": 292,
+            "fallbacks": 0,
+            "misses": 292
+          }
+        },
+        "pitchDeg": -13.9,
+        "rollDeg": -35.44
+      },
+      "errors": []
+    },
+    "ramp_left_classic": {
+      "result": {
+        "id": "ramp-left",
+        "speedKmh": 40,
+        "lane": 7.5,
+        "yawDeg": 0,
+        "target": {
+          "kind": "launch",
+          "s": 315,
+          "laneX": 4.5,
+          "halfLen": 8,
+          "halfWidth": 2.7,
+          "height": 3
+        },
+        "steps": 480,
+        "maxRollDeg": 109.9,
+        "cumulativeRollDeg": -113.3,
+        "peakRollRateDegS": 208.3,
+        "airtimeSec": 0.1,
+        "peakHeightM": 1.3,
+        "firstOnRamp": [
+          "FL"
+        ],
+        "wheelSequence": [
+          "3.20s FL on",
+          "3.48s RL on",
+          "3.75s FL off",
+          "4.07s FL on",
+          "4.18s RL off",
+          "4.28s FL off",
+          "4.37s RR on",
+          "4.40s FR on",
+          "4.58s FR off",
+          "4.63s RR off"
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "chassisContacts": 30,
+        "maxContactN": 62400,
+        "landing": null,
+        "recoveries": 0,
+        "nan": false
+      },
+      "mid": {
+        "speedKmh": 26.7,
+        "simTime": 4.97,
+        "dynamics": {
+          "handling": {
+            "profile": "authentic",
+            "wheelModel": "nvde-ph2",
+            "steering": "direct",
+            "steeringLateralLimitG": null,
+            "peakPowerKw": 515,
+            "drivelineEfficiency": 0.8,
+            "maxDriveForceN": 16500,
+            "maxBrakeForceN": 22000,
+            "topSpeedKmh": 350,
+            "boostTopSpeedKmh": 420,
+            "tyreMu": 1.15,
+            "clA": 0.25,
+            "cdA": 0.68,
+            "comHeightM": 0.46,
+            "rideFrequencyHz": 2,
+            "antiRollFrontNm": 32000,
+            "antiRollRearNm": 22000
+          },
+          "throttleRequest": 1,
+          "brakeRequest": 0,
+          "cruiseAssist": false,
+          "longitudinalAccelG": -1.133,
+          "limiter": 0,
+          "steering": {
+            "mode": "direct",
+            "input": 0.15452788005867527,
+            "request": 0.060744962731167446,
+            "wheelAngleDeg": 1.881,
+            "lockDeg": 31.054,
+            "assistCapped": false
+          },
+          "availableTractionN": 0,
+          "wheels": [
+            {
+              "id": "FL",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "FR",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "RL",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            },
+            {
+              "id": "RR",
+              "contact": "none",
+              "lengthM": 0.31,
+              "travelFromStaticMm": -70.6,
+              "springN": 0,
+              "damperN": 0,
+              "bumpStopN": 0,
+              "antiRollN": 0,
+              "loadN": 0,
+              "tractionN": 0,
+              "frictionUse": 0,
+              "slipAngleDeg": 0
+            }
+          ],
+          "contactStats": {
+            "shapeCasts": 1192,
+            "rayCasts": 233,
+            "fallbacks": 47,
+            "misses": 214
+          }
+        },
+        "pitchDeg": 1.08,
+        "rollDeg": -88.82
+      },
+      "errors": []
+    },
+    "kerb": {
+      "result": {
+        "id": "kerb",
+        "speedKmh": 60,
+        "lane": 15,
+        "yawDeg": 0,
+        "target": null,
+        "steps": 360,
+        "maxRollDeg": 1.8,
+        "cumulativeRollDeg": 1.5,
+        "peakRollRateDegS": 22.1,
+        "airtimeSec": 0,
+        "peakHeightM": 0.1,
+        "firstOnRamp": null,
+        "wheelSequence": [],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "chassisContacts": 197,
+        "maxContactN": 75748,
+        "landing": null,
+        "recoveries": 0,
+        "nan": false
+      },
+      "mid": null,
+      "errors": []
+    },
+    "audio": {
+      "music": {
+        "state": "playing",
+        "error": null,
+        "scene": "menu",
+        "targetGain": 0.6,
+        "voices": 1,
+        "position": 7.549705215419502
+      },
+      "loader": {
+        "requests": 1,
+        "fetches": 1,
+        "cacheHits": 0,
+        "failures": 0,
+        "bytesFetched": 949462,
+        "decodeMs": 813.2000000001863,
+        "musicLoaded": true,
+        "startupFailure": null
+      },
+      "startup": {
+        "requests": 0,
+        "plays": 0,
+        "ignoredOverlap": 0,
+        "ignoredRepeat": 0,
+        "unavailable": 0
+      },
+      "statusText": "Soundtrack: playing. Engine start recording: not installed yet (licence pending); the standard engine sound is used.",
+      "audioRequests": [
+        {
+          "name": "/assets/audio/music/nitrox_racing.opus",
+          "transferSize": 949762,
+          "decodedBodySize": 949462
+        }
+      ],
+      "race": {
+        "scene": "race",
+        "targetGain": 0.42,
+        "startup": {
+          "requests": 1,
+          "plays": 0,
+          "ignoredOverlap": 0,
+          "ignoredRepeat": 0,
+          "unavailable": 1
+        }
+      },
+      "errors": []
+    }
+  },
+  "base": "http://127.0.0.1:8125/",
+  "viewport": {
+    "width": 560,
+    "height": 315
+  },
+  "note": "headless Chromium with SwiftShader (software) rendering: frame rates are NOT real-device performance"
+}
