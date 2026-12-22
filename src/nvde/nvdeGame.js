@@ -20,7 +20,7 @@ import { loadRapier, getRapierLoadStats, getWasmMemoryBytes, RAPIER_MODULE_URL }
 import { createHighwaySim, mapControls, boostPowerScaleFor, ringStats, laneKeepSteer } from '../physics/highwaySim.js';
 import { LEGACY } from '../physics/units.js';
 import { quatFromEulerXYZ } from '../physics/highway.js';
-import { AVENTADOR_SPEC, withSteeringAssist } from '../physics/vehicleSpec.js';
+import { specForHandling, describeHandling } from '../physics/handlingProfiles.js';
 import { chaseHeading, chaseRoll, rotateVec, isDiscontinuity } from './cameraMath.js';
 
 export const VISUAL_SCALE = LEGACY.CAR_VISUAL_SCALE; // game models are drawn 1.28x real
@@ -43,8 +43,10 @@ function angleDiff(a, b) {
 export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, car, tuning = {} }) {
   // PH.1H founder tuning (URL, development only): &steerAssist=<g> caps the
   // digital steering lock at that kinematic lateral acceleration.
+  // PH.2: handling profile (&handling=) and steering mode (&steering=); see handlingProfiles.js.
   const steerAssistG = Number.isFinite(tuning.steerAssistG) && tuning.steerAssistG > 0 ? tuning.steerAssistG : null;
-  const spec = steerAssistG ? withSteeringAssist(AVENTADOR_SPEC, steerAssistG) : AVENTADOR_SPEC;
+  const spec = specForHandling(tuning.handling, tuning.steering, { steerAssistG });
+  const handling = describeHandling(spec);
   const tLoad0 = performance.now();
   const { RAPIER, stats: rapierStats } = await loadRapier();
   const tLoaded = performance.now();
@@ -56,6 +58,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
   let pivotRest = [];
   let aoPlanes = [];
   let runActive = false;
+  let longAccelG = 0;
   const boostPowerScale = boostPowerScaleFor(car);
   const controls = {};
   const obstacleList = [];
@@ -193,8 +196,54 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       controls.cruiseAssist = false;
     }
     buildObstacles(challenges, roadDistance);
+    const v0 = sim.state.speedMs;
     sim.step(controls, obstacleList, trafficEntries, trafficCount);
+    // Measured longitudinal acceleration (g), lightly smoothed for display.
+    const a = (sim.state.speedMs - v0) / sim.physics.stepSec / 9.81;
+    longAccelG = Number.isFinite(a) ? longAccelG + (a - longAccelG) * 0.25 : 0;
     return sim.state;
+  }
+
+  /** PH.2 dynamics snapshot for the overlay and the JSON report. */
+  function dynamics() {
+    if (!sim) return null;
+    const veh = sim.vehicle;
+    const st = veh.steering;
+    const wheels = veh.wheels.wheels
+      ? veh.wheels.wheels.map((w) => ({
+        id: w.id,
+        contact: w.inContact ? w.contactMode : 'none',
+        lengthM: +w.length.toFixed(4),
+        travelFromStaticMm: +((w.c.staticLength - w.length) * 1000).toFixed(1),
+        springN: Math.round(w.springN),
+        damperN: Math.round(w.damperN),
+        bumpStopN: Math.round(w.bumpN),
+        antiRollN: Math.round(w.antiRollN),
+        loadN: Math.round(w.loadN),
+        tractionN: Math.round(w.inContact ? w.gripMu * w.loadN : 0),
+        frictionUse: +w.frictionUse.toFixed(3),
+        slipAngleDeg: +(w.slipAngle * 57.2958).toFixed(2),
+      }))
+      : null;
+    return {
+      handling,
+      throttleRequest: controls.throttle ?? 0,
+      brakeRequest: controls.brake ?? 0,
+      cruiseAssist: !!controls.cruiseAssist,
+      longitudinalAccelG: +longAccelG.toFixed(3),
+      limiter: veh.drivetrain.state.limiter ?? 0,
+      steering: {
+        mode: st.mode ?? 'ph1',
+        input: controls.steer ?? 0,
+        request: st.request ?? null,
+        wheelAngleDeg: +(st.angle * 57.2958).toFixed(3),
+        lockDeg: +(st.maxAngleAt(sim.state.speedMs) * 57.2958).toFixed(3),
+        assistCapped: !!st.capped,
+      },
+      availableTractionN: wheels ? wheels.reduce((acc, w) => acc + w.tractionN, 0) : null,
+      wheels,
+      contactStats: veh.wheels.stats ? { ...veh.wheels.stats } : null,
+    };
   }
 
   // ---- traffic -------------------------------------------------------------
@@ -490,7 +539,8 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       wasmMB: getWasmMemoryBytes() != null ? getWasmMemoryBytes() / 1048576 : null,
       load: loadInfo,
       controls,
-      tuning: { steerAssistG },
+      tuning: { steerAssistG, handling: tuning.handling ?? null, steering: tuning.steering ?? null },
+      dynamics: dynamics(),
     };
   }
 
@@ -504,6 +554,9 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       return runActive;
     },
     loadInfo,
+    handling,
+    spec,
+    dynamics,
     rapierStats: getRapierLoadStats(),
     boostPowerScale,
     beginRun,

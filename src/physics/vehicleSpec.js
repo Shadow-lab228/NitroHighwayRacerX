@@ -115,16 +115,17 @@ export function centreOfMass(spec = AVENTADOR_SPEC) {
  * static sag and the hard-point height that puts the body at design ride
  * height when the car is at rest.
  */
-export function cornerSuspension(spec = AVENTADOR_SPEC, gravity = GRAVITY_MS2) {
+export function cornerSuspension(spec = AVENTADOR_SPEC, gravity = GRAVITY_MS2, overrides = null) {
   const s = spec.suspension;
   const omega = 2 * Math.PI * s.rideFrequencyHz;
-  return wheelLayout(spec).map((w) => {
+  const ph2 = Number.isFinite(s.minLength) && Number.isFinite(s.maxLength);
+  const corners = wheelLayout(spec, overrides).map((w) => {
     const share = w.front ? spec.frontWeightShare : 1 - spec.frontWeightShare;
     const cornerMass = (spec.massKg * share) / 2;
     const springNm = omega * omega * cornerMass;
     const critical = 2 * Math.sqrt(springNm * cornerMass);
-    const sag = (cornerMass * gravity) / springNm;
-    return {
+    let sag = (cornerMass * gravity) / springNm;
+    const corner = {
       id: w.id,
       cornerMass,
       springNm,
@@ -133,7 +134,43 @@ export function cornerSuspension(spec = AVENTADOR_SPEC, gravity = GRAVITY_MS2) {
       staticSag: sag,
       hardPointY: w.radius + s.restLength - sag,
     };
+    if (ph2) {
+      // PH.2 corner: progressive spring, bump stop, droop limit, digressive damper.
+      const progressiveRef = s.restLength - s.minLength;
+      const progressiveRate = s.progressiveRate || 0;
+      // Static sag of the progressive spring: solve k·x·(1 + p·(x/ref)²) = m·g (Newton).
+      const load = cornerMass * gravity;
+      let x = sag;
+      for (let i = 0; i < 20; i++) {
+        const r = x / progressiveRef;
+        const f = springNm * x * (1 + progressiveRate * r * r) - load;
+        const df = springNm * (1 + 3 * progressiveRate * r * r);
+        x -= f / df;
+      }
+      sag = x;
+      const gap = s.bumpStopGap;
+      const bumpK1 = springNm * (s.bumpStopInitialRate ?? 1.0);
+      const bumpK2 = Math.max(0, (s.bumpStopPeakN - bumpK1 * gap) / (gap * gap));
+      Object.assign(corner, {
+        staticSag: sag,
+        hardPointY: w.radius + s.restLength - sag,
+        restLength: s.restLength,
+        minLength: s.minLength,
+        maxLength: s.maxLength,
+        staticLength: s.restLength - sag,
+        progressiveRate,
+        progressiveRef,
+        bumpStopGap: gap,
+        bumpK1,
+        bumpK2,
+        damperKneeMs: s.damperKneeMs,
+        damperHighSpeedFactor: s.damperHighSpeedFactor,
+      });
+    }
+    return corner;
   });
+  corners.com = centreOfMass(spec);
+  return corners;
 }
 
 /**

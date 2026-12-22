@@ -30,6 +30,7 @@ import { createDrivetrain } from './drivetrain.js';
 import { aeroForces, rollingResistanceN } from './aerodynamics.js';
 import { surfaceProps } from './surfaces.js';
 import { createTelemetryFrame } from './telemetry.js';
+import { createWheelSolver, WHEEL_MODELS } from './wheelSolver.js';
 
 // Collision groups: chassis colliders are members of VEHICLE.
 export const GROUP_WORLD = 0x0001;
@@ -123,28 +124,14 @@ export function createVehicle(physics, {
   }
 
   // ---- Wheels -------------------------------------------------------------
-  const controller = world.createVehicleController(body);
-  controller.setIndexForwardAxis = 2; // Rapier's (odd) setter name; speed sign handled below
-  const mass = spec.massKg;
-  layout.forEach((w, i) => {
-    const corner = corners[i];
-    controller.addWheel(
-      { x: w.x, y: corner.hardPointY, z: w.z },
-      { x: 0, y: -1, z: 0 },
-      // Axle +x: Rapier's per-wheel forward is (normal × axle) = -z = our forward.
-      { x: 1, y: 0, z: 0 },
-      spec.suspension.restLength,
-      w.radius
-    );
-    const ctl = toControllerUnits(corner, mass);
-    controller.setWheelSuspensionStiffness(i, ctl.stiffness);
-    controller.setWheelSuspensionCompression(i, ctl.compression);
-    controller.setWheelSuspensionRelaxation(i, ctl.relaxation);
-    controller.setWheelMaxSuspensionTravel(i, spec.suspension.maxTravel);
-    controller.setWheelMaxSuspensionForce(i, spec.suspension.maxForceN);
-    controller.setWheelFrictionSlip(i, spec.tyre.mu);
-    controller.setWheelSideFrictionStiffness(i, spec.tyre.sideStiffness);
-  });
+  // PH.2: NVDE's own wheel solver (shape-cast contact, progressive suspension,
+  // bump stops, anti-roll bars, slip-angle tyres) unless the spec asks for the
+  // PH.1 Rapier ray-cast controller (kept as the A/B reference).
+  const wheelModel = spec.wheelModel === WHEEL_MODELS.PH2 ? WHEEL_MODELS.PH2 : WHEEL_MODELS.RAPIER_PH1;
+  const wheels = wheelModel === WHEEL_MODELS.PH2
+    ? createWheelSolver(physics, body, spec, layout, corners)
+    : createRapierWheels(physics, body, spec, layout, corners);
+  const controller = wheels.controller ?? null;
 
   const steering = createSteering(spec);
   const drivetrain = createDrivetrain(spec);
@@ -170,6 +157,9 @@ export function createVehicle(physics, {
   const cv = { x: 0, y: 0, z: 0 };
   const ypr = { yaw: 0, pitch: 0, roll: 0 };
   const forceVec = { x: 0, y: 0, z: 0 };
+  const steerCtx = { rearSlip: 0 };
+  const suspMin = wheelModel === WHEEL_MODELS.PH2 ? spec.suspension.minLength : spec.suspension.restLength - spec.suspension.maxTravel;
+  const suspMax = wheelModel === WHEEL_MODELS.PH2 ? spec.suspension.maxLength : spec.suspension.restLength + spec.suspension.maxTravel;
 
   // Render state: previous and current chassis pose + per-wheel local state.
   const pose = {
@@ -283,15 +273,15 @@ export function createVehicle(physics, {
       // NOTE: in rapier3d-compat 0.21.0 wheelGroundObject() returns collider
       // handle 0 when the wheel touches nothing, so contact must come from
       // wheelIsInContact() and the ground object is only read when in contact.
-      const inContact = controller.wheelIsInContact(i);
-      const ground = inContact ? controller.wheelGroundObject(i) : null;
+      const inContact = wheels.inContact(i);
+      const ground = inContact ? wheels.groundHandle(i) : null;
       const surface = inContact ? surfaceProps(physics.surfaceOf(ground)) : null;
-      const load = inContact ? Math.min(controller.wheelSuspensionForce(i) ?? 0, spec.suspension.maxForceN) : 0;
+      const load = inContact ? Math.min(wheels.load(i) ?? 0, spec.suspension.maxForceN) : 0;
       const wi = wheelIn[i];
       wi.inContact = inContact;
       wi.load = load;
       wi.gripMu = spec.tyre.mu * (surface ? surface.grip : 1);
-      controller.setWheelFrictionSlip(i, wi.gripMu);
+      wheels.setGrip(i, wi.gripMu);
       if (inContact) {
         grounded += 1;
         totalLoad += load;
@@ -300,12 +290,15 @@ export function createVehicle(physics, {
     }
 
     // Steering (Ackermann). Rapier: positive steering turns left.
-    steering.update(input.steer, speedFwd, dt);
+    steerCtx.rearSlip = telemetry.wheelInContact[2] || telemetry.wheelInContact[3]
+      ? Math.max(Math.abs(telemetry.wheelSlipAngle[2]), Math.abs(telemetry.wheelSlipAngle[3]))
+      : 0;
+    steering.update(input.steer, speedFwd, dt, steerCtx);
     steering.ackermann(wheelAngles);
-    controller.setWheelSteering(0, -wheelAngles[0]);
-    controller.setWheelSteering(1, -wheelAngles[1]);
-    controller.setWheelSteering(2, 0);
-    controller.setWheelSteering(3, 0);
+    wheels.setSteer(0, wheelAngles[0]);
+    wheels.setSteer(1, wheelAngles[1]);
+    wheels.setSteer(2, 0);
+    wheels.setSteer(3, 0);
 
     // Drive and brakes.
     driveIn.throttle = input.throttle;
@@ -314,9 +307,8 @@ export function createVehicle(physics, {
     driveIn.powerScale = aux.powerScale;
     drivetrain.update(driveIn, speedFwd, wheelIn, forces);
     for (let i = 0; i < 4; i++) {
-      controller.setWheelEngineForce(i, forces.drive[i]);
-      // Rapier's brake value is the per-step impulse cap, so force × dt.
-      controller.setWheelBrake(i, forces.drive[i] !== 0 ? 0 : forces.brake[i] * dt);
+      wheels.setDrive(i, forces.drive[i]);
+      wheels.setBrake(i, forces.drive[i] !== 0 ? 0 : forces.brake[i]);
     }
 
     // Chassis forces: aero drag + downforce, rolling resistance, assists.
@@ -342,7 +334,7 @@ export function createVehicle(physics, {
       body.addTorque(forceVec, false);
     }
 
-    controller.updateVehicle(dt);
+    wheels.solve(dt);
   }
 
   /** Called inside each fixed step, AFTER world.step(): pose, telemetry, guards. */
@@ -376,20 +368,19 @@ export function createVehicle(physics, {
     let maxLoad = 0;
     for (let i = 0; i < 4; i++) {
       const wr = wheelRender[i];
-      const inContact = controller.wheelIsInContact(i);
-      const ground = inContact ? controller.wheelGroundObject(i) : null;
-      const suspLen = controller.wheelSuspensionLength(i) ?? spec.suspension.restLength;
+      const inContact = wheels.inContact(i);
+      const ground = inContact ? wheels.groundHandle(i) : null;
+      const suspLen = wheels.length(i) ?? spec.suspension.restLength;
       wr.prevY = wr.y;
       wr.y = wr.hardPointY - suspLen;
-      wr.steer = i < 2 ? -(controller.wheelSteering(i) ?? 0) : 0;
-      wr.spin = controller.wheelRotation(i) ?? 0;
+      wr.steer = i < 2 ? wheels.steer(i) ?? 0 : 0;
+      wr.spin = wheels.rotation(i) ?? 0;
       wr.contact = inContact;
-      controller.wheelHardPoint(i, wr.hardPoint);
-      if (inContact) controller.wheelContactPoint(i, wr.contactPoint);
+      wheels.hardPoint(i, wr.hardPoint);
+      if (inContact) wheels.contactPoint(i, wr.contactPoint);
 
-      const travel = spec.suspension.maxTravel;
-      telemetry.suspensionCompression[i] = Math.max(0, Math.min(1, (spec.suspension.restLength + travel - suspLen) / (2 * travel)));
-      const load = inContact ? controller.wheelSuspensionForce(i) ?? 0 : 0;
+      telemetry.suspensionCompression[i] = Math.max(0, Math.min(1, (suspMax - suspLen) / (suspMax - suspMin)));
+      const load = inContact ? wheels.load(i) ?? 0 : 0;
       telemetry.wheelLoadN[i] = load;
       telemetry.wheelInContact[i] = inContact;
       telemetry.wheelSurface[i] = inContact ? physics.surfaceOf(ground) : null;
@@ -411,10 +402,7 @@ export function createVehicle(physics, {
         const vLong = cv.x * hx + cv.y * hy + cv.z * hz;
         const vLat = cv.x * sx + cv.y * sy + cv.z * sz;
         telemetry.wheelSlipAngle[i] = Math.abs(vLong) + Math.abs(vLat) > 0.5 ? Math.atan2(vLat, Math.abs(vLong)) : 0;
-        const available = load * dt * wheelIn[i].gripMu;
-        const fi = (controller.wheelForwardImpulse(i) ?? 0) * 0.5;
-        const si = controller.wheelSideImpulse(i) ?? 0;
-        telemetry.wheelFrictionUse[i] = available > 1e-6 ? Math.hypot(fi, si) / available : 0;
+        telemetry.wheelFrictionUse[i] = wheels.frictionUse(i, load, dt, wheelIn[i].gripMu);
       } else {
         telemetry.wheelSlipAngle[i] = 0;
         telemetry.wheelFrictionUse[i] = 0;
@@ -513,6 +501,7 @@ export function createVehicle(physics, {
     body.resetTorques(true);
     steering.reset();
     drivetrain.reset();
+    wheels.reset();
     airTime = 0;
     wasAirborne = false;
     wheelsOffSteps = 0;
@@ -543,7 +532,7 @@ export function createVehicle(physics, {
     disposed = true;
     unsubscribe();
     if (!physics.disposed) {
-      world.removeVehicleController(controller);
+      wheels.dispose(world);
       world.removeRigidBody(body); // also removes its colliders
     }
   }
@@ -552,6 +541,10 @@ export function createVehicle(physics, {
     spec,
     body,
     controller,
+    wheels,
+    wheelModel,
+    steering,
+    drivetrain,
     chassisColliders,
     layout,
     corners,
@@ -574,5 +567,69 @@ export function createVehicle(physics, {
     get nanRecoveries() {
       return nanRecoveries;
     },
+  };
+}
+
+/**
+ * PH.1 wheels: Rapier's DynamicRayCastVehicleController behind the same
+ * interface as the PH.2 solver (A/B reference; PH1H_REFERENCE_SPEC).
+ * Steering sign: the solver uses + = right; Rapier uses + = left.
+ */
+function createRapierWheels(physics, body, spec, layout, corners) {
+  const { world } = physics;
+  const controller = world.createVehicleController(body);
+  controller.setIndexForwardAxis = 2; // Rapier's (odd) setter name; speed sign handled by the caller
+  const mass = spec.massKg;
+  const brakeN = new Float64Array(4);
+  layout.forEach((w, i) => {
+    const corner = corners[i];
+    controller.addWheel(
+      { x: w.x, y: corner.hardPointY, z: w.z },
+      { x: 0, y: -1, z: 0 },
+      // Axle +x: Rapier's per-wheel forward is (normal × axle) = -z = our forward.
+      { x: 1, y: 0, z: 0 },
+      spec.suspension.restLength,
+      w.radius
+    );
+    const ctl = toControllerUnits(corner, mass);
+    controller.setWheelSuspensionStiffness(i, ctl.stiffness);
+    controller.setWheelSuspensionCompression(i, ctl.compression);
+    controller.setWheelSuspensionRelaxation(i, ctl.relaxation);
+    controller.setWheelMaxSuspensionTravel(i, spec.suspension.maxTravel);
+    controller.setWheelMaxSuspensionForce(i, spec.suspension.maxForceN);
+    controller.setWheelFrictionSlip(i, spec.tyre.mu);
+    controller.setWheelSideFrictionStiffness(i, spec.tyre.sideStiffness);
+  });
+  // NOTE: in rapier3d-compat 0.21.0 wheelGroundObject() returns collider
+  // handle 0 when the wheel touches nothing, so contact must come from
+  // wheelIsInContact() and the ground object is only read when in contact.
+  return {
+    model: WHEEL_MODELS.RAPIER_PH1,
+    controller,
+    stats: null,
+    solve(dt) {
+      for (let i = 0; i < 4; i++) controller.setWheelBrake(i, brakeN[i] * dt); // Rapier: per-step impulse cap
+      controller.updateVehicle(dt);
+    },
+    reset() {},
+    setSteer(i, a) { controller.setWheelSteering(i, -a); },
+    setDrive(i, n) { controller.setWheelEngineForce(i, n); },
+    setBrake(i, n) { brakeN[i] = n; },
+    setGrip(i, mu) { controller.setWheelFrictionSlip(i, mu); },
+    inContact(i) { return controller.wheelIsInContact(i); },
+    groundHandle(i) { const g = controller.wheelGroundObject(i); return g == null ? null : g.handle ?? g; },
+    load(i) { return controller.wheelSuspensionForce(i) ?? 0; },
+    length(i) { return controller.wheelSuspensionLength(i); },
+    steer(i) { return -(controller.wheelSteering(i) ?? 0); },
+    rotation(i) { return controller.wheelRotation(i) ?? 0; },
+    hardPoint(i, out) { return controller.wheelHardPoint(i, out); },
+    contactPoint(i, out) { return controller.wheelContactPoint(i, out); },
+    frictionUse(i, load, dt, mu = spec.tyre.mu) {
+      const available = load * dt * mu;
+      const fi = (controller.wheelForwardImpulse(i) ?? 0) * 0.5;
+      const si = controller.wheelSideImpulse(i) ?? 0;
+      return available > 1e-6 ? Math.hypot(fi, si) / available : 0;
+    },
+    dispose(w) { w.removeVehicleController(controller); },
   };
 }

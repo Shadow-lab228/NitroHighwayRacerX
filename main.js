@@ -53,6 +53,10 @@ import {
   buildModeSwitchUrl,
   rulesetFor,
   storageKeys,
+  resolveHandlingParams,
+  buildHandlingUrl,
+  HANDLING_IDS,
+  HANDLING_LABELS,
 } from './src/game/physicsMode.js';
 
 import {
@@ -101,6 +105,8 @@ const COMPARE_PARAMS = EXPLICIT_PHYSICS_MODE
   : { car: null, weather: null, quality: null };
 const ACTIVE_RULESET = rulesetFor(PHYSICS_MODE);
 const BEST_SCORE_KEY = storageKeys(PHYSICS_MODE).bestScore;
+// PH.2: NVDE handling profile and steering mode (&handling=, &steering=); Legacy ignores them.
+const NVDE_HANDLING = IS_NVDE ? resolveHandlingParams(window.location.search) : null;
 window.__NHRX_PHYSICS__ = { mode: PHYSICS_MODE, rulesetId: ACTIVE_RULESET.id, leaderboardEligible: ACTIVE_RULESET.leaderboardEligible };
 // Legacy best score is written only by the Legacy simulation; NVDE saves
 // its own results under NVDE-only keys (src/nvde/nvdeRules.js).
@@ -4131,11 +4137,12 @@ function bootNvde() {
         playerCar,
         camera,
         car: getCarById(NVDE_CAR_ID),
-        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null },
+        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null, handling: NVDE_HANDLING.id, steering: NVDE_HANDLING.steering },
       });
       game.loadInfo.moduleLoadMs = performance.now() - t0;
       nvdeDiag.setReport(() => ({
-        kind: 'nvde-ph1-diagnostics',
+        kind: 'nvde-ph2-diagnostics',
+        handling: { ...NVDE_HANDLING, profile: game.handling },
         createdAt: new Date().toISOString(),
         physicsMode: PHYSICS_MODE,
         ruleset: ACTIVE_RULESET,
@@ -4226,8 +4233,8 @@ function beginNvdeRun() {
   nvdeRunRecorded = false;
   nvdeRunStartMs = performance.now();
   nvdeCollisionCooldown = 0;
-  bestScore = nvdeRules ? nvdeRules.readNvdeBest() : bestScore;
-  bestScoreUI.innerText = 'Best (NVDE) : ' + bestScore;
+  bestScore = nvdeRules ? nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id) : bestScore;
+  bestScoreUI.innerText = `Best (NVDE ${HANDLING_LABELS[NVDE_HANDLING.id]}) : ` + bestScore;
   gearBadgeUI.innerText = 'D';
   refreshNvdePanel();
 }
@@ -4251,10 +4258,11 @@ function recordNvdeRun() {
     longestAirSec: +st.longestAirSec.toFixed(2),
     totalAirSec: +st.totalAirSec.toFixed(2),
     recoveries: st.recoveries,
+    steering: NVDE_HANDLING.steering,
     durationSec: +((performance.now() - nvdeRunStartMs) / 1000).toFixed(1),
-  });
-  bestScore = nvdeRules.readNvdeBest();
-  bestScoreUI.innerText = 'Best (NVDE) : ' + bestScore;
+  }, undefined, NVDE_HANDLING.id);
+  bestScore = nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id);
+  bestScoreUI.innerText = `Best (NVDE ${HANDLING_LABELS[NVDE_HANDLING.id]}) : ` + bestScore;
   nvdeGame.endRun();
 }
 
@@ -4598,7 +4606,7 @@ function refreshNvdePanel() {
   const status = nvdePanelEl.querySelector('[data-nvde-status]');
   if (status) {
     status.textContent = IS_NVDE
-      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · Aventador` : 'loading Rapier…')
+      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · ${HANDLING_LABELS[NVDE_HANDLING.id]} · ${NVDE_HANDLING.steering} steering · Aventador${NVDE_HANDLING.invalid.length ? ` · ignored ${NVDE_HANDLING.invalid.map((x) => x.param).join(', ')}` : ''}` : 'loading Rapier…')
       : `${ACTIVE_RULESET.id}`;
   }
 }
@@ -4616,7 +4624,8 @@ function createPhysicsModePanel() {
   ].join(';');
   const label = document.createElement('button');
   label.type = 'button';
-  label.textContent = IS_NVDE ? 'PHYSICS: NVDE EXPERIMENTAL (PH.1) ▾' : 'PHYSICS: LEGACY ▾';
+  label.textContent = IS_NVDE ? `PHYSICS: NVDE ${HANDLING_LABELS[NVDE_HANDLING.id].toUpperCase()} (PH.2) ▾` : 'PHYSICS: LEGACY ▾';
+  label.dataset.nvdeProfile = IS_NVDE ? NVDE_HANDLING.id : 'legacy';
   label.style.cssText = 'font:700 11px system-ui;background:none;border:0;color:#e0f2fe;cursor:pointer;padding:2px';
   const status = document.createElement('span');
   status.dataset.nvdeStatus = '1';
@@ -4656,6 +4665,22 @@ function createPhysicsModePanel() {
     });
   });
   switchBtn.dataset.nvdeSwitch = IS_NVDE ? PHYSICS_MODES.LEGACY : PHYSICS_MODES.NVDE;
+  // PH.2: one-tap A/B/C/D comparison (development only; every NVDE profile is leaderboard-ineligible).
+  const compare = { car: NVDE_CAR_ID, weather: envModeIdx, quality: getActivePreset()?.id ?? null };
+  for (const id of HANDLING_IDS) {
+    if (IS_NVDE && id === NVDE_HANDLING.id) continue;
+    const b = mkBtn(`NVDE ${HANDLING_LABELS[id]}`, () => {
+      window.location.href = buildHandlingUrl(window.location.href, id, { ...compare, weather: envModeIdx, quality: getActivePreset()?.id ?? null });
+    });
+    b.dataset.nvdeHandling = id;
+  }
+  if (IS_NVDE) {
+    const other = NVDE_HANDLING.steering === 'assisted' ? 'direct' : 'assisted';
+    const b = mkBtn(`Steering: ${other}`, () => {
+      window.location.href = buildHandlingUrl(window.location.href, NVDE_HANDLING.id, { steering: other, car: NVDE_CAR_ID, weather: envModeIdx, quality: getActivePreset()?.id ?? null });
+    });
+    b.dataset.nvdeSteering = other;
+  }
   mkBtn('Acceptance checklist', () => openAcceptanceChecklist());
   if (IS_NVDE) {
     mkBtn('Recover (R)', () => {

@@ -105,3 +105,60 @@ export function readComparisonParams(search = '') {
     quality: quality && /^[A-Z_0-9]{2,12}$/i.test(quality) ? quality.toUpperCase() : null,
   };
 }
+
+// ---- PH.2 handling profiles (NVDE only; dependency-free URL handling) ------
+
+/** NVDE handling profiles for founder A/B/C testing (see src/physics/handlingProfiles.js). */
+export const HANDLING_IDS = Object.freeze(['authentic', 'sport', 'nitrox']);
+export const HANDLING_LABELS = Object.freeze({ authentic: 'Authentic', sport: 'Sport', nitrox: 'NitroX' });
+/** Provisional default until the founder chooses one (PH.2 commission §4). */
+export const DEFAULT_HANDLING = 'authentic';
+export const STEERING_MODES = Object.freeze(['direct', 'assisted']);
+const HANDLING_STEERING_DEFAULT = Object.freeze({ authentic: 'direct', sport: 'assisted', nitrox: 'assisted' });
+export const PH2_PHYSICS_VERSION = 'nvde-0.3.0-ph2';
+
+/**
+ * Read &handling= and &steering= (NVDE only). Invalid values fall back to the
+ * defaults and are listed in `invalid` so the panel can say so.
+ */
+export function resolveHandlingParams(search = '') {
+  let p;
+  try {
+    p = new URLSearchParams(search);
+  } catch {
+    p = new URLSearchParams('');
+  }
+  const invalid = [];
+  const clean = (v) => String(v ?? '').trim().toLowerCase();
+  const rawH = p.get('handling');
+  let id = DEFAULT_HANDLING;
+  if (rawH != null) {
+    if (HANDLING_IDS.includes(clean(rawH))) id = clean(rawH);
+    else invalid.push({ param: 'handling', value: String(rawH).slice(0, 40) });
+  }
+  const rawS = p.get('steering');
+  let steering = HANDLING_STEERING_DEFAULT[id];
+  if (rawS != null) {
+    if (STEERING_MODES.includes(clean(rawS))) steering = clean(rawS);
+    else invalid.push({ param: 'steering', value: String(rawS).slice(0, 40) });
+  }
+  return { id, steering, steeringIsDefault: steering === HANDLING_STEERING_DEFAULT[id], invalid };
+}
+
+/** Same page, NVDE, another handling profile (keeps car / weather / quality). */
+export function buildHandlingUrl(href, handlingId, { steering = null, car = null, weather = null, quality = null } = {}) {
+  const url = new URL(buildModeSwitchUrl(href, PHYSICS_MODES.NVDE, { car, weather, quality }));
+  url.searchParams.set('handling', HANDLING_IDS.includes(handlingId) ? handlingId : DEFAULT_HANDLING);
+  if (steering && STEERING_MODES.includes(steering)) url.searchParams.set('steering', steering);
+  else url.searchParams.delete('steering');
+  return url.toString();
+}
+
+/**
+ * Per-profile NVDE storage keys, so an Authentic best never competes with a
+ * NitroX best. Without a profile this is the PH.1 key set.
+ */
+export function nvdeStorageKeys(handlingId = null) {
+  if (!HANDLING_IDS.includes(handlingId)) return storageKeys(PHYSICS_MODES.NVDE);
+  return { bestScore: `nhrx_nvde_ph2_${handlingId}_best`, results: `nhrx_nvde_ph2_${handlingId}_results` };
+}
