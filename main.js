@@ -4449,20 +4449,36 @@ function refreshNvdePanel() {
 }
 
 function createPhysicsModePanel() {
+  // Compact pill, top centre, above the HUD; tap the label to show the buttons.
   const el = document.createElement('div');
   el.id = 'physicsModePanel';
   el.style.cssText = [
-    'position:fixed', 'left:10px', 'bottom:10px', 'z-index:61', 'display:flex', 'flex-wrap:wrap', 'gap:6px',
-    'align-items:center', 'max-width:min(560px,calc(100vw - 20px))', 'padding:6px 8px', 'border-radius:8px',
-    `background:${IS_NVDE ? 'rgba(12,74,110,0.88)' : 'rgba(30,41,59,0.85)'}`, 'border:1px solid rgba(56,189,248,0.6)',
+    'position:fixed', 'left:50%', 'top:6px', 'transform:translateX(-50%)', 'z-index:1001', 'display:flex',
+    'flex-wrap:wrap', 'justify-content:center', 'gap:6px', 'align-items:center',
+    'max-width:min(620px,calc(100vw - 20px))', 'padding:4px 8px', 'border-radius:8px',
+    `background:${IS_NVDE ? 'rgba(12,74,110,0.9)' : 'rgba(30,41,59,0.88)'}`, 'border:1px solid rgba(56,189,248,0.6)',
     'font:600 11px system-ui,sans-serif', 'color:#e0f2fe',
   ].join(';');
-  const label = document.createElement('span');
-  label.textContent = IS_NVDE ? 'PHYSICS: NVDE EXPERIMENTAL (PH.1)' : 'PHYSICS: LEGACY';
+  const label = document.createElement('button');
+  label.type = 'button';
+  label.textContent = IS_NVDE ? 'PHYSICS: NVDE EXPERIMENTAL (PH.1) ▾' : 'PHYSICS: LEGACY ▾';
+  label.style.cssText = 'font:700 11px system-ui;background:none;border:0;color:#e0f2fe;cursor:pointer;padding:2px';
   const status = document.createElement('span');
   status.dataset.nvdeStatus = '1';
   status.style.cssText = 'font-weight:400;opacity:0.85';
   el.append(label, status);
+  const buttons = [];
+  let expanded = false;
+  const setExpanded = (v) => {
+    expanded = v;
+    for (const b of buttons) b.style.display = expanded ? '' : 'none';
+    status.style.display = expanded ? '' : 'none';
+    label.textContent = label.textContent.replace(/[▾▴]$/, expanded ? '▴' : '▾');
+  };
+  label.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setExpanded(!expanded);
+  });
   const mkBtn = (text, onClick) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -4474,6 +4490,7 @@ function createPhysicsModePanel() {
       onClick();
     });
     el.appendChild(b);
+    buttons.push(b);
     return b;
   };
   mkBtn(IS_NVDE ? 'Switch to Legacy' : 'Switch to NVDE', () => {
@@ -4499,6 +4516,7 @@ function createPhysicsModePanel() {
   }
   document.body.appendChild(el);
   nvdePanelEl = el;
+  setExpanded(false);
   refreshNvdePanel();
 }
 

@@ -16,7 +16,7 @@ export function createNvdeDiagnostics(root = document.body) {
   el.id = 'nvdeDiagnostics';
   el.setAttribute('aria-live', 'off');
   el.style.cssText = [
-    'position:fixed', 'left:10px', 'top:64px', 'z-index:60', 'max-width:330px',
+    'position:fixed', 'left:10px', 'top:10px', 'z-index:1000', 'max-width:330px', 'max-height:calc(100vh - 70px)', 'overflow:auto',
     'font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', 'color:#e2e8f0',
     'background:rgba(2,6,23,0.78)', 'border:1px solid rgba(56,189,248,0.45)', 'border-radius:8px',
     'padding:8px 10px', 'pointer-events:auto', 'display:none', 'white-space:pre',
