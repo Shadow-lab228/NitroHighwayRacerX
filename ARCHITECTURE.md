@@ -14,6 +14,11 @@
   - `roadSpline.js`: Procedural endless curved spline (`getRoadFrame(roadDistance, z)`), elevation/bank, and 6 continuous biome weights (`getHighwayBiomeAtDistance(s)`).
   - `multiplayer.js`: Serverless PeerJS star-topology P2P client (`MultiplayerClient`) syncing roster, host match settings, 30 Hz state snapshots, combat hits, reactions, and rematch/stop events.
   - `audio.js`: Web Audio API engine synthesizer + spatial 3D traffic/environment/impact SFX.
+- **`src/game/leaderboard*.js`** (Phase LB.1 global leaderboard client — see `docs/leaderboard/CONTRACT.md`):
+  - `leaderboard.js`: pure logic — run tracker (score decomposition + simulated time), contract-v1 payload builder, client guardrails, response validation, board view-model, personal records.
+  - `leaderboardApi.js`: fetch client for Omkumar's Worker (`backend/leaderboard`) with timeouts, offline detection, 30 s cache, and an idempotent offline outbox. Never throws.
+  - `leaderboardView.js` / `leaderboardController.js`: DOM rendering (textContent only) and glue for the Leaderboard screen and the end-of-race result block. Never called from `stepSimulation`.
+  - `leaderboardPreview.js`: labelled design fixtures, lazy-loaded only with `?lbPreview=1`.
 - **`src/textures/pbrGenerator.js`**: Procedural & Poly Haven PBR texture loader (`asphalt`, `terrain`, `concrete`, `bark`, `carbon`, `glow`).
 - **`src/assets/`**: Modular 3D world systems streaming around `z = 0` (`terrainAsset.js`, `roadAsset.js`, `riverAsset.js`, `guardrailAsset.js`, `streetlightAsset.js`, `treeAsset.js`, `skyCloudAsset.js`, `weatherAsset.js`, `birdAsset.js`, `scenicSkyAsset.js`, `helicopterAsset.js`, `roadsidePropsAsset.js`, `mountainDecorAsset.js`, `rampAsset.js`, `playerSupercarAsset.js`, `riderAsset.js`, `trafficAssets.js`).
 

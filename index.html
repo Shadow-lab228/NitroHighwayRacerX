@@ -3,6 +3,9 @@
 
 <head>
   <meta charset="UTF-8">
+  <!-- Leaderboard backend (Omkumar's Cloudflare Worker, contract v1). Empty = not connected yet;
+       set to the deployed https Worker URL to switch the global board on. See docs/leaderboard/CONTRACT.md. -->
+  <meta name="nhrx-leaderboard-api" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Nitro Highway Racer X 3D</title>
   <link rel="icon" href="data:,">
@@ -418,13 +421,54 @@
       </div>
     </div>
 
-    <!-- LEADERBOARD SCREEN (STEP 5A SHELL — BACKEND IS A SEPARATE STEP) -->
+    <!-- LEADERBOARD SCREEN (PHASE LB.1 — GLOBAL BOARD + PERSONAL RECORDS) -->
     <div id="screenLeaderboard" class="menu-screen" style="display: none;">
-      <div class="shell-panel">
-        <h2>📊 Global Leaderboard</h2>
-        <p class="shell-empty">Leaderboard coming soon.</p>
-        <p class="shell-note">The global leaderboard needs its backend service (a separate step) before any real scores can appear here — so this board is honestly empty for now. Your local best score still shows in the HUD after a race.</p>
-      </div>
+      <section class="lb-screen" aria-labelledby="lbTitle">
+        <header class="lb-head">
+          <div class="lb-head-text">
+            <div class="lb-kicker">SOLO ENDLESS · GLOBAL RANKING</div>
+            <h2 id="lbTitle">Leaderboard</h2>
+          </div>
+          <div class="lb-head-actions">
+            <span id="lbStatusPill" class="lb-status-pill" data-tone="idle" role="status" aria-live="polite">Not connected yet</span>
+            <button id="lbRefreshBtn" class="lb-icon-btn" type="button" aria-label="Refresh leaderboard" title="Refresh">⟳</button>
+          </div>
+        </header>
+
+        <div class="lb-controls">
+          <div id="lbPeriodTabs" class="lb-seg" role="tablist" aria-label="Ranking period"></div>
+          <div id="lbCategoryTabs" class="lb-seg" role="tablist" aria-label="Ranking category"></div>
+          <label class="lb-select-wrap">
+            <span class="lb-select-label">Car</span>
+            <select id="lbCarFilter" class="lb-select" aria-label="Filter by car">
+              <option value="all">All cars</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="lb-body">
+          <aside class="lb-side" aria-labelledby="lbRecordsTitle">
+            <div class="lb-side-head">
+              <h3 id="lbRecordsTitle">Your records</h3>
+              <span class="lb-side-note">This device</span>
+            </div>
+            <div id="lbRecords" class="lb-records"></div>
+          </aside>
+
+          <div class="lb-main">
+            <div id="lbNotice" class="lb-notice" role="status" aria-live="polite" hidden></div>
+            <ol id="lbPodium" class="lb-podium" aria-label="Top three" hidden></ol>
+            <div class="lb-table-head" aria-hidden="true">
+              <span>Rank</span><span>Player</span><span class="lb-col-car">Car</span><span class="lb-col-dist">Distance</span><span>Score</span>
+            </div>
+            <ol id="lbTable" class="lb-table" aria-label="Ranked players" hidden></ol>
+            <div class="lb-foot">
+              <button id="lbLoadMore" class="lb-more-btn" type="button" hidden>Load more</button>
+              <span id="lbFootNote" class="lb-foot-note"></span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- SETTINGS SCREEN (STEP 5A): GRAPHICS PRESET MOVED HERE FROM THE OLD LOBBY -->
@@ -466,6 +510,24 @@
         <button class="react-btn" data-emoji="🔥" data-text="NICE DRIVE!" type="button">🔥 NICE!</button>
         <button class="react-btn" data-emoji="👏" data-text="WELL PLAYED!" type="button">👏 WP!</button>
       </div>
+    </div>
+    <div id="lbResult" class="lb-result" hidden>
+      <div class="lb-result-head">
+        <span class="lb-result-title">SOLO ENDLESS RESULT</span>
+        <span id="lbResPbBadge" class="lb-pb-badge" hidden>NEW PERSONAL BEST</span>
+      </div>
+      <div class="lb-result-grid">
+        <div class="lb-stat"><span class="lb-stat-label">Final score</span><b id="lbResFinal" class="lb-stat-value">0</b></div>
+        <div class="lb-stat"><span class="lb-stat-label">Previous best</span><b id="lbResPrev" class="lb-stat-value">—</b></div>
+        <div class="lb-stat"><span class="lb-stat-label">Global rank</span><b id="lbResRank" class="lb-stat-value">—</b></div>
+      </div>
+      <div id="lbResImprove" class="lb-res-improve" hidden></div>
+      <form id="lbSubmitForm" class="lb-name-row" autocomplete="off" hidden>
+        <label class="lb-sr-only" for="lbNameInput">Name for the leaderboard</label>
+        <input id="lbNameInput" type="text" maxlength="20" placeholder="Your name (1–20 characters)" autocomplete="off" spellcheck="false" enterkeyhint="send" />
+        <button id="lbSubmitBtn" class="lb-submit-btn" type="submit">Submit score</button>
+      </form>
+      <div id="lbSubmitStatus" class="lb-status" role="status" aria-live="polite" data-tone="idle"></div>
     </div>
     <div class="gameover-actions">
       <button id="restartRaceBtn" type="button">Race Again</button>
