@@ -115,6 +115,9 @@ export function createDrivetrain(spec) {
       const brakeShare = (w.front ? d.brakeFrontShare : 1 - d.brakeFrontShare) / 2;
       const tractionN = w.inContact ? w.gripMu * longScale * Math.max(0, w.load) : 0;
       let drive = totalDrive * driveShare;
+      // PH.2: the handbrake decouples the rear axle (as an AWD car's centre
+      // coupling does), so the rear wheels brake instead of being driven.
+      if (!w.front && handbrake > 0 && d.handbrakeDecouplesRear) drive = 0;
       if (Math.abs(drive) > tractionN) drive = Math.sign(drive) * tractionN;
       let brakeN = totalBrake * brakeShare;
       if (!w.front && handbrake > 0) brakeN += handbrake * tractionN;

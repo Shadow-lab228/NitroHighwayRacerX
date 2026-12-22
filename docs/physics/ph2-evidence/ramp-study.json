@@ -1,0 +1,2380 @@
+{
+ "kind": "nvde-ph2-ramp-study",
+ "createdAt": "2026-12-22T23:03:58.034Z",
+ "node": "v22.24.0",
+ "rows": [
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 0.69,
+   "onRampMaxRollDeg": 0.08,
+   "cumulativeRollDeg": 1.1,
+   "airtimeSec": 1,
+   "landingG": 5.71,
+   "landingPeakWheelN": 37560,
+   "bumpStopSteps": [
+    7,
+    6,
+    11,
+    11
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 0.12,
+   "onRampMaxRollDeg": 0.12,
+   "cumulativeRollDeg": 0.2,
+   "airtimeSec": 1.53,
+   "landingG": 7.03,
+   "landingPeakWheelN": 47898,
+   "bumpStopSteps": [
+    11,
+    10,
+    8,
+    7
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 59.23,
+   "onRampMaxRollDeg": 47.19,
+   "cumulativeRollDeg": -58.3,
+   "airtimeSec": 0,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 437,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 80.16,
+   "cumulativeRollDeg": -177.7,
+   "airtimeSec": 0.2,
+   "landingG": 2.67,
+   "landingPeakWheelN": 12872,
+   "bumpStopSteps": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "chassisRampContactSteps": 15,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 109.87,
+   "cumulativeRollDeg": -202.3,
+   "airtimeSec": 0.68,
+   "landingG": 1.35,
+   "landingPeakWheelN": 11923,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 21,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 80.16,
+   "cumulativeRollDeg": -177.7,
+   "airtimeSec": 0.2,
+   "landingG": 2.67,
+   "landingPeakWheelN": 12872,
+   "bumpStopSteps": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "chassisRampContactSteps": 15,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 109.87,
+   "cumulativeRollDeg": -202.3,
+   "airtimeSec": 0.68,
+   "landingG": 1.35,
+   "landingPeakWheelN": 11923,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 21,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 8.97,
+   "onRampMaxRollDeg": 1.36,
+   "cumulativeRollDeg": -6.8,
+   "airtimeSec": 0.95,
+   "landingG": 4.03,
+   "landingPeakWheelN": 39293,
+   "bumpStopSteps": [
+    6,
+    14,
+    11,
+    10
+   ],
+   "chassisRampContactSteps": 8,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "ph1h-reference/classic-wedge",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 0.74,
+   "onRampMaxRollDeg": 0.47,
+   "cumulativeRollDeg": -10.7,
+   "airtimeSec": 2.43,
+   "landingG": 10.56,
+   "landingPeakWheelN": 71536,
+   "bumpStopSteps": [
+    12,
+    12,
+    14,
+    14
+   ],
+   "chassisRampContactSteps": 3,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 4.84,
+   "onRampMaxRollDeg": 0.19,
+   "cumulativeRollDeg": -4.8,
+   "airtimeSec": 0.98,
+   "landingG": 7.6,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    1,
+    3,
+    5,
+    5
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 16.11,
+   "onRampMaxRollDeg": 0.38,
+   "cumulativeRollDeg": -14.8,
+   "airtimeSec": 1.43,
+   "landingG": 4.57,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    1,
+    2,
+    5
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 103.57,
+   "cumulativeRollDeg": -183,
+   "airtimeSec": 0.2,
+   "landingG": 6.1,
+   "landingPeakWheelN": 31297,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 65,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 130.41,
+   "cumulativeRollDeg": -182.6,
+   "airtimeSec": 0.2,
+   "landingG": 6.11,
+   "landingPeakWheelN": 31279,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 15,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 97.77,
+   "cumulativeRollDeg": -185.1,
+   "airtimeSec": 0.7,
+   "landingG": 4.51,
+   "landingPeakWheelN": 43950,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "chassisRampContactSteps": 18,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 130.41,
+   "cumulativeRollDeg": -182.6,
+   "airtimeSec": 0.2,
+   "landingG": 6.11,
+   "landingPeakWheelN": 31279,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 15,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 97.77,
+   "cumulativeRollDeg": -185.1,
+   "airtimeSec": 0.7,
+   "landingG": 4.51,
+   "landingPeakWheelN": 43950,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "chassisRampContactSteps": 18,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 7.71,
+   "onRampMaxRollDeg": 1.37,
+   "cumulativeRollDeg": 6.1,
+   "airtimeSec": 0.95,
+   "landingG": 5.5,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    3,
+    2
+   ],
+   "chassisRampContactSteps": 3,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/classic",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 20.51,
+   "onRampMaxRollDeg": 0.49,
+   "cumulativeRollDeg": 23.9,
+   "airtimeSec": 2.4,
+   "landingG": 2.61,
+   "landingPeakWheelN": 17197,
+   "bumpStopSteps": [
+    6,
+    8,
+    4,
+    5
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 1.83,
+   "onRampMaxRollDeg": 0.06,
+   "cumulativeRollDeg": -1.6,
+   "airtimeSec": 0.98,
+   "landingG": 9.49,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    3,
+    3,
+    3
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 0.44,
+   "onRampMaxRollDeg": 0.01,
+   "cumulativeRollDeg": -0.6,
+   "airtimeSec": 1.52,
+   "landingG": 11.1,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    3,
+    3,
+    6,
+    6
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 102.12,
+   "cumulativeRollDeg": -183,
+   "airtimeSec": 0.2,
+   "landingG": 6.12,
+   "landingPeakWheelN": 31290,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 63,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 45.78,
+   "onRampMaxRollDeg": 19.63,
+   "cumulativeRollDeg": 49.1,
+   "airtimeSec": 0.33,
+   "landingG": 5.82,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    0,
+    2,
+    4,
+    5
+   ],
+   "chassisRampContactSteps": 54,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 9.45,
+   "onRampMaxRollDeg": 6.25,
+   "cumulativeRollDeg": 25.6,
+   "airtimeSec": 0.18,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "chassisRampContactSteps": 9,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 45.78,
+   "onRampMaxRollDeg": 19.63,
+   "cumulativeRollDeg": 49.1,
+   "airtimeSec": 0.33,
+   "landingG": 5.82,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    0,
+    2,
+    4,
+    5
+   ],
+   "chassisRampContactSteps": 54,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 9.45,
+   "onRampMaxRollDeg": 6.25,
+   "cumulativeRollDeg": 25.6,
+   "airtimeSec": 0.18,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "chassisRampContactSteps": 9,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 6.66,
+   "onRampMaxRollDeg": 6.66,
+   "cumulativeRollDeg": -4.8,
+   "airtimeSec": 0.05,
+   "landingG": 3.38,
+   "landingPeakWheelN": 27291,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/smooth",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 1.38,
+   "onRampMaxRollDeg": 0.26,
+   "cumulativeRollDeg": -2.9,
+   "airtimeSec": 2.53,
+   "landingG": 11.65,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    6,
+    5,
+    11,
+    13
+   ],
+   "chassisRampContactSteps": 4,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 4.2,
+   "onRampMaxRollDeg": 0.05,
+   "cumulativeRollDeg": 4.5,
+   "airtimeSec": 0.98,
+   "landingG": 7.12,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    3,
+    1,
+    3,
+    3
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 0.5,
+   "onRampMaxRollDeg": 0.02,
+   "cumulativeRollDeg": 0.2,
+   "airtimeSec": 1.5,
+   "landingG": 10.77,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    3,
+    3,
+    6,
+    6
+   ],
+   "chassisRampContactSteps": 4,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 98.94,
+   "cumulativeRollDeg": -177.6,
+   "airtimeSec": 0.2,
+   "landingG": 6.11,
+   "landingPeakWheelN": 31309,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 49,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 98.61,
+   "cumulativeRollDeg": -183.6,
+   "airtimeSec": 0.2,
+   "landingG": 6.12,
+   "landingPeakWheelN": 31447,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    3
+   ],
+   "chassisRampContactSteps": 11,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 3.49,
+   "cumulativeRollDeg": -201.2,
+   "airtimeSec": 0.85,
+   "landingG": 6.12,
+   "landingPeakWheelN": 31377,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 98.61,
+   "cumulativeRollDeg": -183.6,
+   "airtimeSec": 0.2,
+   "landingG": 6.12,
+   "landingPeakWheelN": 31447,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    3
+   ],
+   "chassisRampContactSteps": 11,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 3.49,
+   "cumulativeRollDeg": -201.2,
+   "airtimeSec": 0.85,
+   "landingG": 6.12,
+   "landingPeakWheelN": 31377,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 7.81,
+   "onRampMaxRollDeg": 4.62,
+   "cumulativeRollDeg": 9.5,
+   "airtimeSec": 0.97,
+   "landingG": 4.63,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    3,
+    0,
+    2,
+    1
+   ],
+   "chassisRampContactSteps": 9,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/chamfer",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 1.43,
+   "onRampMaxRollDeg": 0.01,
+   "cumulativeRollDeg": 1.6,
+   "airtimeSec": 2.53,
+   "landingG": 11.48,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    6,
+    5,
+    9,
+    10
+   ],
+   "chassisRampContactSteps": 3,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 1.38,
+   "onRampMaxRollDeg": 0.08,
+   "cumulativeRollDeg": -1,
+   "airtimeSec": 0.98,
+   "landingG": 8.45,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 0.44,
+   "onRampMaxRollDeg": 0.01,
+   "cumulativeRollDeg": -0.6,
+   "airtimeSec": 1.52,
+   "landingG": 11.1,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    3,
+    3,
+    6,
+    6
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 40.09,
+   "onRampMaxRollDeg": 36.15,
+   "cumulativeRollDeg": -38.5,
+   "airtimeSec": 0.35,
+   "landingG": 9.29,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    3,
+    2,
+    5,
+    3
+   ],
+   "chassisRampContactSteps": 61,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 8.52,
+   "onRampMaxRollDeg": 2.22,
+   "cumulativeRollDeg": -8.4,
+   "airtimeSec": 0.15,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    1,
+    2,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 5.23,
+   "cumulativeRollDeg": -153.7,
+   "airtimeSec": 0.2,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 8.52,
+   "onRampMaxRollDeg": 2.22,
+   "cumulativeRollDeg": -8.4,
+   "airtimeSec": 0.15,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    1,
+    2,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 5.23,
+   "cumulativeRollDeg": -153.7,
+   "airtimeSec": 0.2,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 4.17,
+   "onRampMaxRollDeg": 1.15,
+   "cumulativeRollDeg": -5.3,
+   "airtimeSec": 0.95,
+   "landingG": 6.7,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    1,
+    2,
+    3,
+    3
+   ],
+   "chassisRampContactSteps": 4,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/flared",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 1.38,
+   "onRampMaxRollDeg": 0.26,
+   "cumulativeRollDeg": -2.9,
+   "airtimeSec": 2.53,
+   "landingG": 11.65,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    6,
+    5,
+    11,
+    13
+   ],
+   "chassisRampContactSteps": 4,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "full width 60",
+   "rampWidthM": 8.64,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 1.06,
+   "onRampMaxRollDeg": 0.04,
+   "cumulativeRollDeg": 1.3,
+   "airtimeSec": 0.98,
+   "landingG": 9.23,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    3,
+    2,
+    3
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "full width 120",
+   "rampWidthM": 8.64,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 0.5,
+   "onRampMaxRollDeg": 0.02,
+   "cumulativeRollDeg": 0.2,
+   "airtimeSec": 1.52,
+   "landingG": 11.43,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    4,
+    4,
+    6,
+    6
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "left side 20",
+   "rampWidthM": 8.64,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 3.84,
+   "onRampMaxRollDeg": 0.04,
+   "cumulativeRollDeg": 2,
+   "airtimeSec": 0.42,
+   "landingG": 6.99,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    3
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "left side 60",
+   "rampWidthM": 8.64,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 1.15,
+   "onRampMaxRollDeg": 0.06,
+   "cumulativeRollDeg": 0.9,
+   "airtimeSec": 0.95,
+   "landingG": 8.49,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "left side 120",
+   "rampWidthM": 8.64,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 0.47,
+   "onRampMaxRollDeg": 0.01,
+   "cumulativeRollDeg": 0.4,
+   "airtimeSec": 1.5,
+   "landingG": 11.65,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    5,
+    5
+   ],
+   "chassisRampContactSteps": 4,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 8.64,
+   "laneM": 4.62,
+   "kmh": 60,
+   "maxRollDeg": 50.3,
+   "onRampMaxRollDeg": 15.07,
+   "cumulativeRollDeg": 53.8,
+   "airtimeSec": 0.55,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    2,
+    3,
+    4,
+    7
+   ],
+   "chassisRampContactSteps": 53,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 8.64,
+   "laneM": 4.62,
+   "kmh": 120,
+   "maxRollDeg": 9.4,
+   "onRampMaxRollDeg": 6.31,
+   "cumulativeRollDeg": 27,
+   "airtimeSec": 0.23,
+   "landingG": null,
+   "landingPeakWheelN": null,
+   "bumpStopSteps": [
+    0,
+    0,
+    2,
+    3
+   ],
+   "chassisRampContactSteps": 7,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 8.64,
+   "laneM": 7.62,
+   "kmh": 60,
+   "maxRollDeg": 6.55,
+   "onRampMaxRollDeg": 6.55,
+   "cumulativeRollDeg": -5.1,
+   "airtimeSec": 0.08,
+   "landingG": 3.64,
+   "landingPeakWheelN": 29527,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "authentic/wide",
+   "scenario": "mega full width 160",
+   "rampWidthM": 12,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 0.55,
+   "onRampMaxRollDeg": 0.1,
+   "cumulativeRollDeg": 0.5,
+   "airtimeSec": 2.53,
+   "landingG": 11.62,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    6,
+    6,
+    8,
+    9
+   ],
+   "chassisRampContactSteps": 3,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 0.8,
+   "onRampMaxRollDeg": 0.03,
+   "cumulativeRollDeg": 0.6,
+   "airtimeSec": 0.97,
+   "landingG": 7.46,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    4,
+    3
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 0.52,
+   "onRampMaxRollDeg": 0.1,
+   "cumulativeRollDeg": 0.9,
+   "airtimeSec": 1.55,
+   "landingG": 10.93,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    5,
+    4
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 100.86,
+   "cumulativeRollDeg": -183.7,
+   "airtimeSec": 0.2,
+   "landingG": 0.69,
+   "landingPeakWheelN": 10587,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 55,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 113.21,
+   "cumulativeRollDeg": -181,
+   "airtimeSec": 0.2,
+   "landingG": 4.39,
+   "landingPeakWheelN": 24308,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 15,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 99.82,
+   "cumulativeRollDeg": -174.8,
+   "airtimeSec": 0.67,
+   "landingG": 3.87,
+   "landingPeakWheelN": 32829,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 17,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 113.21,
+   "cumulativeRollDeg": -181,
+   "airtimeSec": 0.2,
+   "landingG": 4.39,
+   "landingPeakWheelN": 24308,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 15,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 99.82,
+   "cumulativeRollDeg": -174.8,
+   "airtimeSec": 0.67,
+   "landingG": 3.87,
+   "landingPeakWheelN": 32829,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 17,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 8.28,
+   "onRampMaxRollDeg": 1.68,
+   "cumulativeRollDeg": 6.7,
+   "airtimeSec": 0.95,
+   "landingG": 4.48,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "chassisRampContactSteps": 3,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "sport/classic",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 0.49,
+   "onRampMaxRollDeg": 0.49,
+   "cumulativeRollDeg": -1.1,
+   "airtimeSec": 2.42,
+   "landingG": 1.97,
+   "landingPeakWheelN": 10785,
+   "bumpStopSteps": [
+    4,
+    4,
+    5,
+    5
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 1.13,
+   "onRampMaxRollDeg": 0.02,
+   "cumulativeRollDeg": 0.9,
+   "airtimeSec": 0.95,
+   "landingG": 6.79,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 2.02,
+   "onRampMaxRollDeg": 0.61,
+   "cumulativeRollDeg": 3.6,
+   "airtimeSec": 1.47,
+   "landingG": 7.25,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    2,
+    0
+   ],
+   "chassisRampContactSteps": 3,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 98.58,
+   "cumulativeRollDeg": -182.7,
+   "airtimeSec": 0.22,
+   "landingG": 4.3,
+   "landingPeakWheelN": 23648,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 62,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 128.3,
+   "cumulativeRollDeg": -182.4,
+   "airtimeSec": 0.22,
+   "landingG": 0.55,
+   "landingPeakWheelN": 5230,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 13,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 98.39,
+   "cumulativeRollDeg": -173.3,
+   "airtimeSec": 0.78,
+   "landingG": 2.82,
+   "landingPeakWheelN": 28621,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 18,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 128.3,
+   "cumulativeRollDeg": -182.4,
+   "airtimeSec": 0.22,
+   "landingG": 0.55,
+   "landingPeakWheelN": 5230,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 13,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 98.39,
+   "cumulativeRollDeg": -173.3,
+   "airtimeSec": 0.78,
+   "landingG": 2.82,
+   "landingPeakWheelN": 28621,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 18,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 1.35,
+   "onRampMaxRollDeg": 1.35,
+   "cumulativeRollDeg": 1.4,
+   "airtimeSec": 0.95,
+   "landingG": 6.92,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    1,
+    2,
+    1,
+    1
+   ],
+   "chassisRampContactSteps": 3,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/classic",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 2.11,
+   "onRampMaxRollDeg": 0.67,
+   "cumulativeRollDeg": 3,
+   "airtimeSec": 2.43,
+   "landingG": 8.89,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    3,
+    3
+   ],
+   "chassisRampContactSteps": 2,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 1.18,
+   "onRampMaxRollDeg": 0.01,
+   "cumulativeRollDeg": 0.9,
+   "airtimeSec": 0.97,
+   "landingG": 6.59,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "chassisRampContactSteps": 1,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 0.92,
+   "onRampMaxRollDeg": 0.01,
+   "cumulativeRollDeg": 0.5,
+   "airtimeSec": 1.47,
+   "landingG": 8.16,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    2,
+    1
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 97.95,
+   "cumulativeRollDeg": -180.9,
+   "airtimeSec": 0.22,
+   "landingG": 4.3,
+   "landingPeakWheelN": 23607,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 57,
+   "upright": true,
+   "autoRecoveries": 1,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 94.67,
+   "onRampMaxRollDeg": 94.67,
+   "cumulativeRollDeg": -95,
+   "airtimeSec": 0.32,
+   "landingG": 1.07,
+   "landingPeakWheelN": 13918,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 14,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 75.35,
+   "cumulativeRollDeg": -192,
+   "airtimeSec": 1.15,
+   "landingG": 0.97,
+   "landingPeakWheelN": 14961,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 7,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 94.67,
+   "onRampMaxRollDeg": 94.67,
+   "cumulativeRollDeg": -95,
+   "airtimeSec": 0.32,
+   "landingG": 1.07,
+   "landingPeakWheelN": 13918,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 14,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 180,
+   "onRampMaxRollDeg": 75.35,
+   "cumulativeRollDeg": -192,
+   "airtimeSec": 1.15,
+   "landingG": 0.97,
+   "landingPeakWheelN": 14961,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 7,
+   "upright": false,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 7.65,
+   "onRampMaxRollDeg": 1.47,
+   "cumulativeRollDeg": 6.1,
+   "airtimeSec": 0.95,
+   "landingG": 4.4,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "chassisRampContactSteps": 8,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/smooth",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 1.63,
+   "onRampMaxRollDeg": 1.63,
+   "cumulativeRollDeg": 2.7,
+   "airtimeSec": 2.42,
+   "landingG": 7.6,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    1,
+    1
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "full width 60",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 60,
+   "maxRollDeg": 1.18,
+   "onRampMaxRollDeg": 0.01,
+   "cumulativeRollDeg": 0.9,
+   "airtimeSec": 0.97,
+   "landingG": 6.59,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "chassisRampContactSteps": 1,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "full width 120",
+   "rampWidthM": 5.4,
+   "laneM": 0,
+   "kmh": 120,
+   "maxRollDeg": 0.92,
+   "onRampMaxRollDeg": 0.01,
+   "cumulativeRollDeg": 0.5,
+   "airtimeSec": 1.47,
+   "landingG": 8.16,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    2,
+    1
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "left side 20",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 20,
+   "maxRollDeg": 33.01,
+   "onRampMaxRollDeg": 29.16,
+   "cumulativeRollDeg": -37.2,
+   "airtimeSec": 0.57,
+   "landingG": 9.79,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    2,
+    1
+   ],
+   "chassisRampContactSteps": 157,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "left side 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 36.34,
+   "onRampMaxRollDeg": 29.87,
+   "cumulativeRollDeg": -38.7,
+   "airtimeSec": 0.97,
+   "landingG": 2.08,
+   "landingPeakWheelN": 19023,
+   "bumpStopSteps": [
+    2,
+    1,
+    2,
+    1
+   ],
+   "chassisRampContactSteps": 52,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "left side 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 178.92,
+   "onRampMaxRollDeg": 103.66,
+   "cumulativeRollDeg": -364,
+   "airtimeSec": 1.13,
+   "landingG": 1.96,
+   "landingPeakWheelN": 30257,
+   "bumpStopSteps": [
+    1,
+    2,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 7,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "edge straddle 60",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 60,
+   "maxRollDeg": 36.34,
+   "onRampMaxRollDeg": 29.87,
+   "cumulativeRollDeg": -38.7,
+   "airtimeSec": 0.97,
+   "landingG": 2.08,
+   "landingPeakWheelN": 19023,
+   "bumpStopSteps": [
+    2,
+    1,
+    2,
+    1
+   ],
+   "chassisRampContactSteps": 52,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "edge straddle 120",
+   "rampWidthM": 5.4,
+   "laneM": 3,
+   "kmh": 120,
+   "maxRollDeg": 178.92,
+   "onRampMaxRollDeg": 103.66,
+   "cumulativeRollDeg": -364,
+   "airtimeSec": 1.13,
+   "landingG": 1.96,
+   "landingPeakWheelN": 30257,
+   "bumpStopSteps": [
+    1,
+    2,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 7,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "front wheel 6deg 60",
+   "rampWidthM": 5.4,
+   "laneM": 6,
+   "kmh": 60,
+   "maxRollDeg": 7.6,
+   "onRampMaxRollDeg": 1.22,
+   "cumulativeRollDeg": -8.3,
+   "airtimeSec": 0.95,
+   "landingG": 3.62,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL"
+   ]
+  },
+  {
+   "config": "nitrox/flared",
+   "scenario": "mega full width 160",
+   "rampWidthM": 9.6,
+   "laneM": 0,
+   "kmh": 160,
+   "maxRollDeg": 1.63,
+   "onRampMaxRollDeg": 1.63,
+   "cumulativeRollDeg": 2.7,
+   "airtimeSec": 2.42,
+   "landingG": 7.6,
+   "landingPeakWheelN": 45000,
+   "bumpStopSteps": [
+    2,
+    2,
+    1,
+    1
+   ],
+   "chassisRampContactSteps": 5,
+   "upright": true,
+   "autoRecoveries": 0,
+   "nanRecoveries": 0,
+   "firstOnRamp": [
+    "FL",
+    "FR"
+   ]
+  }
+ ]
+}

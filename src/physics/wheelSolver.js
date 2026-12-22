@@ -144,6 +144,14 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
   const B = Number.isFinite(tyre.B) ? tyre.B : opts.tyreB;
   const C = Number.isFinite(tyre.C) ? tyre.C : opts.tyreC;
   const longScale = Number.isFinite(tyre.muLongScale) && tyre.muLongScale > 0 ? tyre.muLongScale : 1;
+  // Rear tyres are wider (335 vs 255 mm): more cornering stiffness per unit
+  // load, which makes the car understeer slightly instead of sitting on the
+  // edge of neutral steer at speed.
+  const rearB = B * (Number.isFinite(tyre.rearStiffnessScale) ? tyre.rearStiffnessScale : 1);
+  // Load sensitivity: a tyre's friction coefficient falls as its load rises
+  // above nominal (μ·(1 − k·(Fz/Fz0 − 1))), so weight transfer across an axle
+  // costs grip and the anti-roll bars set the front/rear balance.
+  const loadSens = Number.isFinite(tyre.loadSensitivity) ? tyre.loadSensitivity : 0;
   const mass = spec.massKg;
   const invMass = 1 / mass;
   const inertia = spec.inertia; // principal, chassis axes: x pitch, y yaw, z roll
@@ -166,6 +174,7 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
       shape: new RAPIER.Cylinder(w.width / 2, w.radius),
       c,
       hardPointY: c.hardPointY,
+      nominalLoadN: c.cornerMass * 9.81,
       // inputs
       steer: 0, // road-wheel angle, rad, + = right
       driveN: 0,
@@ -487,7 +496,8 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
     const vz = tmp.z - groundV.z;
     const vLong = vx * F.x + vy * F.y + vz * F.z;
     const vLat = vx * S.x + vy * S.y + vz * S.z;
-    const fMax = w.gripMu * w.loadN;
+    const sens = loadSens > 0 ? Math.max(0.6, Math.min(1.15, 1 - loadSens * (w.loadN / w.nominalLoadN - 1))) : 1;
+    const fMax = w.gripMu * sens * w.loadN;
     const slow = Math.abs(vLong) + Math.abs(vLat) <= opts.lowSpeedMs;
 
     // Longitudinal: drive pushes; brakes oppose motion but never reverse it.
@@ -513,7 +523,7 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
     let Jlat;
     if (slow) Jlat = Math.max(-latCap * dt, Math.min(latCap * dt, stopJ));
     else {
-      Jlat = -latCap * lateralForceCoefficient(alpha, B, C) * dt;
+      Jlat = -latCap * lateralForceCoefficient(alpha, w.front ? B : rearB, C) * dt;
       if (Math.abs(Jlat) > Math.abs(stopJ)) Jlat = stopJ;
     }
     const latN = Jlat / dt;

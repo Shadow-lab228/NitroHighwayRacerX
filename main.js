@@ -83,6 +83,7 @@ import { createHelicopterAsset } from './src/assets/helicopterAsset.js';
 import { createRoadsidePropsAsset } from './src/assets/roadsidePropsAsset.js';
 import { createMountainDecorAsset } from './src/assets/mountainDecorAsset.js';
 import { createRampAsset } from './src/assets/rampAsset.js';
+import { resolveRampProfile } from './src/config/rampGeometry.js';
 import { createRiderAsset } from './src/assets/riderAsset.js';
 import { createPlayerSupercarAsset } from './src/assets/playerSupercarAsset.js';
 import { createTrafficVehicle } from './src/assets/trafficAssets.js';
@@ -496,7 +497,9 @@ const scenicSkyAsset = createScenicSkyAsset(scene);
 const helicopterAsset = createHelicopterAsset(scene, null);
 const roadsidePropsAsset = createRoadsidePropsAsset(scene);
 const mountainDecorAsset = createMountainDecorAsset(scene, glowTexture);
-const rampAsset = createRampAsset(scene);
+// PH.2: ramp geometry variants (&ramps=) apply to NVDE only; Legacy keeps its ramps.
+const NVDE_RAMPS = IS_NVDE ? resolveRampProfile(window.location.search) : null;
+const rampAsset = createRampAsset(scene, { rampProfile: NVDE_RAMPS });
 const riderStartIdx = scene.children.length;
 const riderAsset = createRiderAsset(scene);
 const riderSceneObjects = new Set(scene.children.slice(riderStartIdx));
@@ -4137,7 +4140,7 @@ function bootNvde() {
         playerCar,
         camera,
         car: getCarById(NVDE_CAR_ID),
-        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null, handling: NVDE_HANDLING.id, steering: NVDE_HANDLING.steering },
+        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null, handling: NVDE_HANDLING.id, steering: NVDE_HANDLING.steering, ramps: NVDE_RAMPS },
       });
       game.loadInfo.moduleLoadMs = performance.now() - t0;
       nvdeDiag.setReport(() => ({
@@ -4606,7 +4609,7 @@ function refreshNvdePanel() {
   const status = nvdePanelEl.querySelector('[data-nvde-status]');
   if (status) {
     status.textContent = IS_NVDE
-      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · ${HANDLING_LABELS[NVDE_HANDLING.id]} · ${NVDE_HANDLING.steering} steering · Aventador${NVDE_HANDLING.invalid.length ? ` · ignored ${NVDE_HANDLING.invalid.map((x) => x.param).join(', ')}` : ''}` : 'loading Rapier…')
+      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · ${HANDLING_LABELS[NVDE_HANDLING.id]} · ${NVDE_HANDLING.steering} steering · ramps ${NVDE_RAMPS} · Aventador${NVDE_HANDLING.invalid.length ? ` · ignored ${NVDE_HANDLING.invalid.map((x) => x.param).join(', ')}` : ''}` : 'loading Rapier…')
       : `${ACTIVE_RULESET.id}`;
   }
 }

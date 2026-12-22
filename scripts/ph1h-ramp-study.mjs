@@ -53,12 +53,12 @@ export function rolloverLiftM(spec = AVENTADOR_SPEC) {
  * the right, its LEFT wheels meet the ramp). yawDeg: approach angle (+ turns
  * the nose to the left, towards a ramp on the left).
  */
-export function runRampScenario(RAPIER, { name, ramp = RAMPS.launch, lane = 0, yawDeg = 0, kmh = 100, seconds = null } = {}) {
+export function runRampScenario(RAPIER, { name, ramp = RAMPS.launch, lane = 0, yawDeg = 0, kmh = 100, seconds = null, spec = AVENTADOR_SPEC, rampProfile = null } = {}) {
   // Long enough to reach the ramp, cross it and settle (or finish rolling).
   if (seconds == null) seconds = (45 + ramp.length) / (kmh / 3.6) + 5;
   const S0 = 1000;
   const rampS = S0 + 45;
-  const sim = createHighwaySim(RAPIER, { evalRoadInto: flatRoad, startS: S0 });
+  const sim = createHighwaySim(RAPIER, { evalRoadInto: flatRoad, startS: S0, spec, rampProfile });
   sim.restart(S0, lane);
   const yaw = yawDeg / DEG;
   if (yaw) sim.vehicle.body.setRotation(quatFromEulerXYZ(0, yaw, 0), true);
@@ -117,8 +117,17 @@ export function runRampScenario(RAPIER, { name, ramp = RAMPS.launch, lane = 0, y
         out.rollAtTakeoffDeg = +(t.roll * DEG).toFixed(1);
       }
       if (e.type === 'landing' && !out.landing && tookOff) {
-        out.landing = { t: +(i / 60).toFixed(3), airTimeSec: +e.airTimeSec.toFixed(3), peakLoadN: Math.round(e.peakLoadN), loadG: +(e.peakLoadN / (AVENTADOR_SPEC.massKg * 9.81)).toFixed(2), touchdownOrder: [...(sim.vehicle.touchdown.order || [])], rollAtLandingDeg: +(t.roll * DEG).toFixed(1), cumulativeRollAtLandingDeg: +(cum * DEG).toFixed(1) };
+        out.landing = { t: +(i / 60).toFixed(3), airTimeSec: +e.airTimeSec.toFixed(3), peakLoadN: Math.round(e.peakLoadN), loadG: +(e.peakLoadN / (spec.massKg * 9.81)).toFixed(2), touchdownOrder: [...(sim.vehicle.touchdown.order || [])], rollAtLandingDeg: +(t.roll * DEG).toFixed(1), cumulativeRollAtLandingDeg: +(cum * DEG).toFixed(1) };
       }
+    }
+    // PH.2: the landing load is the peak over the touchdown (the PH.2 wheel
+    // solver builds load over a few steps; Rapier's ray wheels peak at once).
+    if (out.landing && i - Math.round(out.landing.t * 60) <= 30) {
+      const peak = Math.max(...t.wheelLoadN) + 0;
+      const sum = t.wheelLoadN.reduce((a, b) => a + b, 0);
+      if (peak > out.landing.peakLoadN) out.landing.peakLoadN = Math.round(peak);
+      const g = +(sum / (spec.massKg * 9.81)).toFixed(2);
+      if (!(out.landing.totalLoadG >= g)) out.landing.totalLoadG = g;
     }
     cum += t.angularVelocity.z / 60;
     out.cumulativeRollDeg = Math.abs(cum * DEG) > Math.abs(out.cumulativeRollDeg) ? cum * DEG : out.cumulativeRollDeg;

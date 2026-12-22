@@ -106,7 +106,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
     const wheelOverrides = collectPivots();
     if (!sim) {
       const t0 = performance.now();
-      sim = createHighwaySim(RAPIER, { evalRoadInto, wheelOverrides, startS, startLaneX: laneX, spec });
+      sim = createHighwaySim(RAPIER, { evalRoadInto, wheelOverrides, startS, startLaneX: laneX, spec, rampProfile: tuning.ramps || 'smooth' });
       loadInfo.nvdeCreateMs = performance.now() - t0;
       if (loadInfo.timeToPlayableMs == null) loadInfo.timeToPlayableMs = performance.now();
     } else {
@@ -539,7 +539,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       wasmMB: getWasmMemoryBytes() != null ? getWasmMemoryBytes() / 1048576 : null,
       load: loadInfo,
       controls,
-      tuning: { steerAssistG, handling: tuning.handling ?? null, steering: tuning.steering ?? null },
+      tuning: { steerAssistG, handling: tuning.handling ?? null, steering: tuning.steering ?? null, ramps: tuning.ramps || 'smooth' },
       dynamics: dynamics(),
     };
   }

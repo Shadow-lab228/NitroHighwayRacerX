@@ -36,6 +36,7 @@
  * DOM-free and THREE-free: runs in Node (tests) and browsers.
  */
 import { GROUP_WORLD, interactionGroups } from './vehicle.js';
+import { rampHullPoints, rampMeshData, rampProfile as rampProfileOf } from '../config/rampGeometry.js';
 
 export const ROAD = Object.freeze({
   asphaltHalfWidth: 19.0, // roadAsset HALF_WIDTH
@@ -93,6 +94,7 @@ export function createHighwayColliders(physics, {
   rebaseDistance = 256,
   obstacleAhead = 420,
   obstacleBehind = 40,
+  rampProfile = null, // PH.2: 'classic' | 'chamfer' | 'flared' | 'wide' (null = PH.1 wedge)
 } = {}) {
   if (typeof evalRoadInto !== 'function') throw new Error('createHighwayColliders: evalRoadInto(out, s) is required');
   if (!(segmentLength > 0) || !(rowStep > 0) || segmentLength % rowStep !== 0) {
@@ -106,7 +108,7 @@ export function createHighwayColliders(physics, {
   let sOrigin = 0;
   let roadSurface = 'asphalt'; // weather: 'asphalt' | 'wetAsphalt' | 'snowAsphalt'
   const segments = new Map(); // index -> { colliders: [], s0 }
-  const obstacles = new Map(); // key -> { collider, s, kind }
+  const obstacles = new Map(); // key -> { colliders, s, kind }
   const handleKind = new Map(); // collider handle -> 'road'|'kerb'|'apron'|'rail'|'launch'|'mega'|'hazard'
   const stats = {
     segmentsCreated: 0,
@@ -246,13 +248,25 @@ export function createHighwayColliders(physics, {
       const desc = RAPIER.ColliderDesc.cuboid(2.2, 0.575, 0.475)
         .setTranslation(frame.x + o.laneX + up.x, frame.y + up.y, physZ(o.s) + up.z)
         .setRotation(q);
-      return addCollider(desc, 'hazard', 'concrete');
+      return [addCollider(desc, 'hazard', 'concrete')];
     }
-    const pts = wedgePoints(o.halfWidth * 2, o.halfLen * 2, o.height);
-    const desc = RAPIER.ColliderDesc.convexHull(pts);
-    if (!desc) throw new Error('NVDE highway: ramp hull failed');
+    // PH.2: ramp variants share their geometry with the meshes (rampGeometry.js).
+    // A straight wedge is a convex hull; a wedge with a curved lead-in is not
+    // convex, so it is the mesh's own closed, outward-wound triangle surface
+    // with Rapier's internal-edge fix (no seams for wheels or the chassis to
+    // catch, as a compound of convex slabs would have).
+    let desc;
+    const w = o.halfWidth * 2;
+    const len = o.halfLen * 2;
+    if (rampProfile && rampProfileOf(rampProfile).leadInRatio > 0) {
+      const m = rampMeshData(rampProfile, w, len, o.height);
+      desc = RAPIER.ColliderDesc.trimesh(m.positions, new Uint32Array([...m.deck, ...m.steel]), RAPIER.TriMeshFlags?.FIX_INTERNAL_EDGES ?? undefined);
+    } else {
+      desc = RAPIER.ColliderDesc.convexHull(rampProfile ? rampHullPoints(rampProfile, w, len, o.height) : wedgePoints(w, len, o.height));
+    }
+    if (!desc) throw new Error('NVDE highway: ramp collider failed');
     desc.setTranslation(frame.x + o.laneX, frame.y, physZ(o.s)).setRotation(q);
-    return addCollider(desc, o.kind, 'rampSteel');
+    return [addCollider(desc, o.kind, 'rampSteel')];
   }
 
   function rotateY(qq, len) {
@@ -284,15 +298,15 @@ export function createHighwayColliders(physics, {
       const cur = obstacles.get(o.key);
       if (cur && Math.abs(cur.s - o.s) < 0.5 && Math.abs(cur.laneX - o.laneX) < 0.01) continue;
       if (cur) {
-        removeColliders([cur.collider]);
+        removeColliders(cur.colliders);
         stats.obstaclesRemoved += 1;
       }
-      obstacles.set(o.key, { collider: obstacleCollider(o), s: o.s, laneX: o.laneX, kind: o.kind });
+      obstacles.set(o.key, { colliders: obstacleCollider(o), s: o.s, laneX: o.laneX, kind: o.kind });
       stats.obstaclesCreated += 1;
     }
     for (const [key, cur] of obstacles) {
       if (!seenKeys.has(key)) {
-        removeColliders([cur.collider]);
+        removeColliders(cur.colliders);
         obstacles.delete(key);
         stats.obstaclesRemoved += 1;
       }
@@ -325,7 +339,8 @@ export function createHighwayColliders(physics, {
   function colliderCount() {
     let n = 0;
     for (const seg of segments.values()) n += seg.colliders.length;
-    return n + obstacles.size;
+    for (const cur of obstacles.values()) n += cur.colliders.length;
+    return n;
   }
 
   function kindOf(handle) {
@@ -334,7 +349,7 @@ export function createHighwayColliders(physics, {
 
   function reset(sStart = 0) {
     for (const idx of [...segments.keys()]) removeSegment(idx);
-    for (const cur of obstacles.values()) removeColliders([cur.collider]);
+    for (const cur of obstacles.values()) removeColliders(cur.colliders);
     obstacles.clear();
     sOrigin = Math.floor(sStart / segmentLength) * segmentLength;
   }

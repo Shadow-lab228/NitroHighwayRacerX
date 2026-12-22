@@ -1,0 +1,684 @@
+{
+ "kind": "nvde-ph2-handling-study",
+ "createdAt": "2026-12-22T23:03:32.536Z",
+ "node": "v22.24.0",
+ "nitroPowerScale": 1.656,
+ "rows": [
+  {
+   "id": "legacy",
+   "note": "speed rule replayed from main.js; HUD km/h; not a physical model",
+   "timeToKmh": {
+    "50": 0.23,
+    "100": 0.45,
+    "160": 0.72,
+    "200": 0.9,
+    "300": 1.33
+   },
+   "nitroTimeToKmh": {
+    "50": 0.63,
+    "100": 0.73,
+    "160": 0.87,
+    "200": 0.95,
+    "300": 1.15
+   },
+   "rolling80to120": 0.18,
+   "rolling100to200": 0.45,
+   "nitro100to200": 0.22,
+   "peakAccelG": 6.38,
+   "throttleLatencySec": 0.02,
+   "brake100": {
+    "metres": 1.7,
+    "sec": 0.15
+   },
+   "brake200": {
+    "metres": 6.6,
+    "sec": 0.27
+   },
+   "recover100to200Sec": 0.45,
+   "barrelHit150": {
+    "speedAfterKmh": 114,
+    "recoverSec": 0.17
+   },
+   "topSpeedKmh": 355,
+   "nitroTopSpeedKmh": 420,
+   "legacyScenerySpeedAt100Kmh": 263
+  },
+  {
+   "id": "ph1h-reference",
+   "handling": {
+    "profile": "ph1h-reference",
+    "wheelModel": "rapier-ph1",
+    "steering": "ph1",
+    "steeringLateralLimitG": null,
+    "peakPowerKw": 515,
+    "drivelineEfficiency": 0.85,
+    "maxDriveForceN": 18000,
+    "maxBrakeForceN": 22000,
+    "topSpeedKmh": null,
+    "boostTopSpeedKmh": null,
+    "tyreMu": 1.15,
+    "clA": 0.25,
+    "cdA": 0.68,
+    "comHeightM": 0.46,
+    "rideFrequencyHz": 2,
+    "antiRollFrontNm": null,
+    "antiRollRearNm": null
+   },
+   "timeToKmh": {
+    "50": 1.33,
+    "100": 2.68,
+    "160": 5,
+    "200": 7.33,
+    "300": 18.9
+   },
+   "speedAfter30sKmh": 335.7,
+   "nitroTimeToKmh": {
+    "50": 1.33,
+    "100": 2.67,
+    "160": 4.3,
+    "200": 5.62,
+    "300": 11.08
+   },
+   "nitroTopSpeedKmh": 407.4,
+   "rolling80to120": 1.2,
+   "rolling100to200": 4.67,
+   "nitro100to200": 2.98,
+   "throttleTo0p3gSec": 0.02,
+   "throttleTo90pctSec": 0.02,
+   "accelAt100KmhG": 0.84,
+   "peakAccelG": 0.97,
+   "brake100": {
+    "metres": 33.4,
+    "sec": 2.57
+   },
+   "brake200": {
+    "metres": 128.8,
+    "sec": 4.9
+   },
+   "recover100to200Sec": 4.7,
+   "barrelHit150": {
+    "speedAfterKmh": 119.4,
+    "recoverSec": 1.23
+   },
+   "steering": {
+    "60": {
+     "tap025SidewaysM": 3.9,
+     "peakLatG": 0.99,
+     "maxHeadingDeg": 10.2,
+     "spun": false
+    },
+    "120": {
+     "tap025SidewaysM": 4.16,
+     "peakLatG": 1.09,
+     "maxHeadingDeg": 5.4,
+     "spun": false
+    },
+    "200": {
+     "tap025SidewaysM": 3.98,
+     "peakLatG": 1.14,
+     "maxHeadingDeg": 3,
+     "spun": false
+    },
+    "290": {
+     "tap025SidewaysM": 4.02,
+     "peakLatG": 1.17,
+     "maxHeadingDeg": 2.1,
+     "spun": false
+    }
+   },
+   "lowSpeed30TurningRadiusM": 7.1,
+   "drift80": {
+    "maxRearSlipDeg": 0.7,
+    "maxYawDeg": 14.3,
+    "finalSpeedKmh": 119.1
+   },
+   "nanRecoveries": 0
+  },
+  {
+   "id": "authentic/direct",
+   "handling": {
+    "profile": "authentic",
+    "wheelModel": "nvde-ph2",
+    "steering": "direct",
+    "steeringLateralLimitG": null,
+    "peakPowerKw": 515,
+    "drivelineEfficiency": 0.8,
+    "maxDriveForceN": 16500,
+    "maxBrakeForceN": 22000,
+    "topSpeedKmh": 350,
+    "boostTopSpeedKmh": 420,
+    "tyreMu": 1.15,
+    "clA": 0.25,
+    "cdA": 0.68,
+    "comHeightM": 0.46,
+    "rideFrequencyHz": 2,
+    "antiRollFrontNm": 32000,
+    "antiRollRearNm": 22000
+   },
+   "timeToKmh": {
+    "50": 1.4,
+    "100": 2.82,
+    "160": 5.28,
+    "200": 7.8,
+    "300": 20.72
+   },
+   "speedAfter30sKmh": 327.3,
+   "nitroTimeToKmh": {
+    "50": 1.4,
+    "100": 2.8,
+    "160": 4.52,
+    "200": 5.93,
+    "300": 11.87
+   },
+   "nitroTopSpeedKmh": 397.7,
+   "rolling80to120": 1.27,
+   "rolling100to200": 5,
+   "nitro100to200": 3.15,
+   "throttleTo0p3gSec": 0.02,
+   "throttleTo90pctSec": 0.02,
+   "accelAt100KmhG": 0.8,
+   "peakAccelG": 0.92,
+   "brake100": {
+    "metres": 33.5,
+    "sec": 2.57
+   },
+   "brake200": {
+    "metres": 128.9,
+    "sec": 4.85
+   },
+   "recover100to200Sec": 5.03,
+   "barrelHit150": {
+    "speedAfterKmh": 119.4,
+    "recoverSec": 1.32
+   },
+   "steering": {
+    "60": {
+     "tap025SidewaysM": 3.7,
+     "peakLatG": 0.86,
+     "maxHeadingDeg": 10.2,
+     "spun": false
+    },
+    "120": {
+     "tap025SidewaysM": 6.07,
+     "peakLatG": 1.01,
+     "maxHeadingDeg": 9.5,
+     "spun": false
+    },
+    "200": {
+     "tap025SidewaysM": 9.17,
+     "peakLatG": 1.2,
+     "maxHeadingDeg": 11.6,
+     "spun": false
+    },
+    "290": {
+     "tap025SidewaysM": 7.68,
+     "peakLatG": 1.1,
+     "maxHeadingDeg": 8.1,
+     "spun": false
+    }
+   },
+   "lowSpeed30TurningRadiusM": 8.9,
+   "drift80": {
+    "maxRearSlipDeg": 89.8,
+    "maxYawDeg": 129.5,
+    "finalSpeedKmh": -7.8
+   },
+   "nanRecoveries": 0
+  },
+  {
+   "id": "authentic/assisted",
+   "handling": {
+    "profile": "authentic",
+    "wheelModel": "nvde-ph2",
+    "steering": "assisted",
+    "steeringLateralLimitG": 1,
+    "peakPowerKw": 515,
+    "drivelineEfficiency": 0.8,
+    "maxDriveForceN": 16500,
+    "maxBrakeForceN": 22000,
+    "topSpeedKmh": 350,
+    "boostTopSpeedKmh": 420,
+    "tyreMu": 1.15,
+    "clA": 0.25,
+    "cdA": 0.68,
+    "comHeightM": 0.46,
+    "rideFrequencyHz": 2,
+    "antiRollFrontNm": 32000,
+    "antiRollRearNm": 22000
+   },
+   "timeToKmh": {
+    "50": 1.4,
+    "100": 2.82,
+    "160": 5.28,
+    "200": 7.8,
+    "300": 20.72
+   },
+   "speedAfter30sKmh": 327.3,
+   "nitroTimeToKmh": {
+    "50": 1.4,
+    "100": 2.8,
+    "160": 4.52,
+    "200": 5.93,
+    "300": 11.87
+   },
+   "nitroTopSpeedKmh": 397.7,
+   "rolling80to120": 1.27,
+   "rolling100to200": 5,
+   "nitro100to200": 3.15,
+   "throttleTo0p3gSec": 0.02,
+   "throttleTo90pctSec": 0.02,
+   "accelAt100KmhG": 0.8,
+   "peakAccelG": 0.92,
+   "brake100": {
+    "metres": 33.5,
+    "sec": 2.57
+   },
+   "brake200": {
+    "metres": 128.9,
+    "sec": 4.85
+   },
+   "recover100to200Sec": 5.03,
+   "barrelHit150": {
+    "speedAfterKmh": 119.4,
+    "recoverSec": 1.32
+   },
+   "steering": {
+    "60": {
+     "tap025SidewaysM": 3.59,
+     "peakLatG": 0.92,
+     "maxHeadingDeg": 9.7,
+     "spun": false
+    },
+    "120": {
+     "tap025SidewaysM": 5.83,
+     "peakLatG": 0.95,
+     "maxHeadingDeg": 9.3,
+     "spun": false
+    },
+    "200": {
+     "tap025SidewaysM": 7.16,
+     "peakLatG": 1.05,
+     "maxHeadingDeg": 8.7,
+     "spun": false
+    },
+    "290": {
+     "tap025SidewaysM": 6.76,
+     "peakLatG": 1.07,
+     "maxHeadingDeg": 7.1,
+     "spun": false
+    }
+   },
+   "lowSpeed30TurningRadiusM": 7.1,
+   "drift80": {
+    "maxRearSlipDeg": 89.8,
+    "maxYawDeg": 136.6,
+    "finalSpeedKmh": -16.1
+   },
+   "nanRecoveries": 0
+  },
+  {
+   "id": "sport/direct",
+   "handling": {
+    "profile": "sport",
+    "wheelModel": "nvde-ph2",
+    "steering": "direct",
+    "steeringLateralLimitG": null,
+    "peakPowerKw": 700,
+    "drivelineEfficiency": 0.85,
+    "maxDriveForceN": 21000,
+    "maxBrakeForceN": 26000,
+    "topSpeedKmh": 355,
+    "boostTopSpeedKmh": 420,
+    "tyreMu": 1.3,
+    "clA": 0.45,
+    "cdA": 0.68,
+    "comHeightM": 0.44,
+    "rideFrequencyHz": 2.3,
+    "antiRollFrontNm": 40000,
+    "antiRollRearNm": 28000
+   },
+   "timeToKmh": {
+    "50": 1.17,
+    "100": 2.33,
+    "160": 4.03,
+    "200": 5.68,
+    "300": 12.85
+   },
+   "speedAfter30sKmh": 351.3,
+   "nitroTimeToKmh": {
+    "50": 1.17,
+    "100": 2.33,
+    "160": 3.73,
+    "200": 4.73,
+    "300": 8.45
+   },
+   "nitroTopSpeedKmh": 416.2,
+   "rolling80to120": 0.97,
+   "rolling100to200": 3.37,
+   "nitro100to200": 2.42,
+   "throttleTo0p3gSec": 0.02,
+   "throttleTo90pctSec": 0.02,
+   "accelAt100KmhG": 1.09,
+   "peakAccelG": 1.26,
+   "brake100": {
+    "metres": 29.6,
+    "sec": 2.33
+   },
+   "brake200": {
+    "metres": 113.2,
+    "sec": 4.35
+   },
+   "recover100to200Sec": 3.38,
+   "barrelHit150": {
+    "speedAfterKmh": 119.4,
+    "recoverSec": 0.9
+   },
+   "steering": {
+    "60": {
+     "tap025SidewaysM": 3.94,
+     "peakLatG": 0.96,
+     "maxHeadingDeg": 10.7,
+     "spun": false
+    },
+    "120": {
+     "tap025SidewaysM": 6.2,
+     "peakLatG": 1.14,
+     "maxHeadingDeg": 9.2,
+     "spun": false
+    },
+    "200": {
+     "tap025SidewaysM": 9.6,
+     "peakLatG": 1.27,
+     "maxHeadingDeg": 10.9,
+     "spun": false
+    },
+    "290": {
+     "tap025SidewaysM": 8.69,
+     "peakLatG": 1.3,
+     "maxHeadingDeg": 8.4,
+     "spun": false
+    }
+   },
+   "lowSpeed30TurningRadiusM": 7.4,
+   "drift80": {
+    "maxRearSlipDeg": 90,
+    "maxYawDeg": 146.6,
+    "finalSpeedKmh": -23
+   },
+   "nanRecoveries": 0
+  },
+  {
+   "id": "sport/assisted",
+   "handling": {
+    "profile": "sport",
+    "wheelModel": "nvde-ph2",
+    "steering": "assisted",
+    "steeringLateralLimitG": 1.15,
+    "peakPowerKw": 700,
+    "drivelineEfficiency": 0.85,
+    "maxDriveForceN": 21000,
+    "maxBrakeForceN": 26000,
+    "topSpeedKmh": 355,
+    "boostTopSpeedKmh": 420,
+    "tyreMu": 1.3,
+    "clA": 0.45,
+    "cdA": 0.68,
+    "comHeightM": 0.44,
+    "rideFrequencyHz": 2.3,
+    "antiRollFrontNm": 40000,
+    "antiRollRearNm": 28000
+   },
+   "timeToKmh": {
+    "50": 1.17,
+    "100": 2.33,
+    "160": 4.03,
+    "200": 5.68,
+    "300": 12.85
+   },
+   "speedAfter30sKmh": 351.3,
+   "nitroTimeToKmh": {
+    "50": 1.17,
+    "100": 2.33,
+    "160": 3.73,
+    "200": 4.73,
+    "300": 8.45
+   },
+   "nitroTopSpeedKmh": 416.2,
+   "rolling80to120": 0.97,
+   "rolling100to200": 3.37,
+   "nitro100to200": 2.42,
+   "throttleTo0p3gSec": 0.02,
+   "throttleTo90pctSec": 0.02,
+   "accelAt100KmhG": 1.09,
+   "peakAccelG": 1.26,
+   "brake100": {
+    "metres": 29.6,
+    "sec": 2.33
+   },
+   "brake200": {
+    "metres": 113.2,
+    "sec": 4.35
+   },
+   "recover100to200Sec": 3.38,
+   "barrelHit150": {
+    "speedAfterKmh": 119.4,
+    "recoverSec": 0.9
+   },
+   "steering": {
+    "60": {
+     "tap025SidewaysM": 3.87,
+     "peakLatG": 1.05,
+     "maxHeadingDeg": 10.3,
+     "spun": false
+    },
+    "120": {
+     "tap025SidewaysM": 6.28,
+     "peakLatG": 1.1,
+     "maxHeadingDeg": 9.6,
+     "spun": false
+    },
+    "200": {
+     "tap025SidewaysM": 7.83,
+     "peakLatG": 1.19,
+     "maxHeadingDeg": 8.7,
+     "spun": false
+    },
+    "290": {
+     "tap025SidewaysM": 7.83,
+     "peakLatG": 1.27,
+     "maxHeadingDeg": 7.6,
+     "spun": false
+    }
+   },
+   "lowSpeed30TurningRadiusM": 6.5,
+   "drift80": {
+    "maxRearSlipDeg": 89.6,
+    "maxYawDeg": 150,
+    "finalSpeedKmh": -26.7
+   },
+   "nanRecoveries": 0
+  },
+  {
+   "id": "nitrox/direct",
+   "handling": {
+    "profile": "nitrox",
+    "wheelModel": "nvde-ph2",
+    "steering": "direct",
+    "steeringLateralLimitG": null,
+    "peakPowerKw": 1600,
+    "drivelineEfficiency": 0.85,
+    "maxDriveForceN": 34000,
+    "maxBrakeForceN": 32000,
+    "topSpeedKmh": 355,
+    "boostTopSpeedKmh": 420,
+    "tyreMu": 1.6,
+    "clA": 0.9,
+    "cdA": 0.68,
+    "comHeightM": 0.42,
+    "rideFrequencyHz": 2.5,
+    "antiRollFrontNm": 46000,
+    "antiRollRearNm": 32000
+   },
+   "timeToKmh": {
+    "50": 0.87,
+    "100": 1.73,
+    "160": 2.77,
+    "200": 3.55,
+    "300": 6.17
+   },
+   "speedAfter30sKmh": 353.3,
+   "nitroTimeToKmh": {
+    "50": 0.87,
+    "100": 1.73,
+    "160": 2.77,
+    "200": 3.45,
+    "300": 5.27
+   },
+   "nitroTopSpeedKmh": 418.4,
+   "rolling80to120": 0.7,
+   "rolling100to200": 1.85,
+   "nitro100to200": 1.73,
+   "throttleTo0p3gSec": 0.02,
+   "throttleTo90pctSec": 0.02,
+   "accelAt100KmhG": 1.64,
+   "peakAccelG": 2.02,
+   "brake100": {
+    "metres": 21.4,
+    "sec": 1.7
+   },
+   "brake200": {
+    "metres": 82.2,
+    "sec": 3.22
+   },
+   "recover100to200Sec": 1.87,
+   "barrelHit150": {
+    "speedAfterKmh": 119.7,
+    "recoverSec": 0.53
+   },
+   "steering": {
+    "60": {
+     "tap025SidewaysM": 4.45,
+     "peakLatG": 1.17,
+     "maxHeadingDeg": 11.8,
+     "spun": false
+    },
+    "120": {
+     "tap025SidewaysM": 6.54,
+     "peakLatG": 1.39,
+     "maxHeadingDeg": 9.1,
+     "spun": false
+    },
+    "200": {
+     "tap025SidewaysM": 9.69,
+     "peakLatG": 1.54,
+     "maxHeadingDeg": 9.5,
+     "spun": false
+    },
+    "290": {
+     "tap025SidewaysM": 9.69,
+     "peakLatG": 1.7,
+     "maxHeadingDeg": 7.8,
+     "spun": false
+    }
+   },
+   "lowSpeed30TurningRadiusM": 5.4,
+   "drift80": {
+    "maxRearSlipDeg": 89.9,
+    "maxYawDeg": 153.4,
+    "finalSpeedKmh": -15.3
+   },
+   "nanRecoveries": 0
+  },
+  {
+   "id": "nitrox/assisted",
+   "handling": {
+    "profile": "nitrox",
+    "wheelModel": "nvde-ph2",
+    "steering": "assisted",
+    "steeringLateralLimitG": 1.45,
+    "peakPowerKw": 1600,
+    "drivelineEfficiency": 0.85,
+    "maxDriveForceN": 34000,
+    "maxBrakeForceN": 32000,
+    "topSpeedKmh": 355,
+    "boostTopSpeedKmh": 420,
+    "tyreMu": 1.6,
+    "clA": 0.9,
+    "cdA": 0.68,
+    "comHeightM": 0.42,
+    "rideFrequencyHz": 2.5,
+    "antiRollFrontNm": 46000,
+    "antiRollRearNm": 32000
+   },
+   "timeToKmh": {
+    "50": 0.87,
+    "100": 1.73,
+    "160": 2.77,
+    "200": 3.55,
+    "300": 6.17
+   },
+   "speedAfter30sKmh": 353.3,
+   "nitroTimeToKmh": {
+    "50": 0.87,
+    "100": 1.73,
+    "160": 2.77,
+    "200": 3.45,
+    "300": 5.27
+   },
+   "nitroTopSpeedKmh": 418.4,
+   "rolling80to120": 0.7,
+   "rolling100to200": 1.85,
+   "nitro100to200": 1.73,
+   "throttleTo0p3gSec": 0.02,
+   "throttleTo90pctSec": 0.02,
+   "accelAt100KmhG": 1.64,
+   "peakAccelG": 2.02,
+   "brake100": {
+    "metres": 21.4,
+    "sec": 1.7
+   },
+   "brake200": {
+    "metres": 82.2,
+    "sec": 3.22
+   },
+   "recover100to200Sec": 1.87,
+   "barrelHit150": {
+    "speedAfterKmh": 119.7,
+    "recoverSec": 0.53
+   },
+   "steering": {
+    "60": {
+     "tap025SidewaysM": 4.43,
+     "peakLatG": 1.27,
+     "maxHeadingDeg": 11.5,
+     "spun": false
+    },
+    "120": {
+     "tap025SidewaysM": 7.45,
+     "peakLatG": 1.43,
+     "maxHeadingDeg": 10.8,
+     "spun": false
+    },
+    "200": {
+     "tap025SidewaysM": 9.38,
+     "peakLatG": 1.57,
+     "maxHeadingDeg": 9.4,
+     "spun": false
+    },
+    "290": {
+     "tap025SidewaysM": 9.31,
+     "peakLatG": 1.68,
+     "maxHeadingDeg": 7.6,
+     "spun": false
+    }
+   },
+   "lowSpeed30TurningRadiusM": 5.4,
+   "drift80": {
+    "maxRearSlipDeg": 90,
+    "maxYawDeg": 142.2,
+    "finalSpeedKmh": -4.5
+   },
+   "nanRecoveries": 0
+  }
+ ]
+}

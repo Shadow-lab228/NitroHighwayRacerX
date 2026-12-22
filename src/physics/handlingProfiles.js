@@ -84,11 +84,12 @@ export const HANDLING_PROFILES = freezeDeep({
       wheelModel: WHEEL_MODELS.PH2,
       profile: 'authentic',
       suspension: { ...PH2_SUSPENSION },
-      tyre: { mu: 1.15, B: 9.1, C: 1.9, sideStiffness: 1.0 },
+      tyre: { mu: 1.15, B: 9.1, C: 1.9, rearStiffnessScale: 1.3, loadSensitivity: 0.12, sideStiffness: 1.0 },
       drivetrain: {
         ...BASE.drivetrain,
         drivelineEfficiency: 0.8, // estimate; calibrated to 0-200 km/h ~8.7 s without gears (PH.3)
         maxDriveForceN: 16500, // estimate; 0-100 km/h ~2.9 s
+        handbrakeDecouplesRear: true,
         topSpeedKmh: 350, // published top speed (power fades near it like the rev limit in top gear)
         boostTopSpeedKmh: 420, // Legacy boost cap
       },
@@ -106,13 +107,14 @@ export const HANDLING_PROFILES = freezeDeep({
       profile: 'sport',
       comHeight: 0.44,
       suspension: { ...PH2_SUSPENSION, rideFrequencyHz: 2.3, antiRollFrontNm: 40000, antiRollRearNm: 28000, dampingRatioCompression: 0.36 },
-      tyre: { mu: 1.3, B: 9.6, C: 1.9, sideStiffness: 1.0 },
+      tyre: { mu: 1.3, B: 9.6, C: 1.9, rearStiffnessScale: 1.3, loadSensitivity: 0.12, sideStiffness: 1.0 },
       aero: { ...BASE.aero, clA: 0.45 },
       drivetrain: {
         ...BASE.drivetrain,
         peakPowerW: 700000, // tuning value (≈ 950 PS)
         drivelineEfficiency: 0.85,
         maxDriveForceN: 21000,
+        handbrakeDecouplesRear: true,
         maxBrakeForceN: 26000,
         topSpeedKmh: 355, // Legacy top speed
         boostTopSpeedKmh: 420,
@@ -131,7 +133,7 @@ export const HANDLING_PROFILES = freezeDeep({
       profile: 'nitrox',
       comHeight: 0.42,
       suspension: { ...PH2_SUSPENSION, rideFrequencyHz: 2.5, antiRollFrontNm: 46000, antiRollRearNm: 32000, dampingRatioCompression: 0.4, dampingRatioRebound: 0.6 },
-      tyre: { mu: 1.6, muLongScale: 1.25, B: 10.5, C: 1.9, sideStiffness: 1.0 }, // arcade grip: 1.6 across, 2.0 along (no road tyre reaches either)
+      tyre: { mu: 1.6, muLongScale: 1.25, B: 10.5, C: 1.9, rearStiffnessScale: 1.3, loadSensitivity: 0.12, sideStiffness: 1.0 }, // arcade grip: 1.6 across, 2.0 along (no road tyre reaches either)
       aero: { ...BASE.aero, clA: 0.9 },
       drivetrain: {
         ...BASE.drivetrain,
@@ -139,6 +141,7 @@ export const HANDLING_PROFILES = freezeDeep({
         drivelineEfficiency: 0.85,
         frontTorqueShare: 0.4,
         maxDriveForceN: 34000, // traction decides (≈ μ_long × weight)
+        handbrakeDecouplesRear: true,
         maxBrakeForceN: 32000,
         topSpeedKmh: 355, // Legacy top speed
         boostTopSpeedKmh: 420, // Legacy boost top speed
