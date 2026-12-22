@@ -66,9 +66,11 @@ export const PH2_DEFAULTS = Object.freeze({
   contactMode: CONTACT_MODES.SHAPE,
   minNormalUp: 0.35,
   castLead: 0.1,
+  tyreShoulderM: 0.06, // rounded tyre shoulder radius (estimate)
   tyreB: 9.1,
   tyreC: 1.9,
   lowSpeedMs: 0.5,
+  slideRatio: 0.8, // sliding / peak friction (estimate)
 });
 
 /**
@@ -96,8 +98,12 @@ export function suspensionForce(c, length, lengthRate) {
 }
 
 /** Saturating lateral tyre force coefficient (fraction of μ·Fz) for slip angle α (rad). */
-export function lateralForceCoefficient(alpha, B = PH2_DEFAULTS.tyreB, C = PH2_DEFAULTS.tyreC) {
-  return Math.sin(C * Math.atan(B * alpha));
+export function lateralForceCoefficient(alpha, B = PH2_DEFAULTS.tyreB, C = PH2_DEFAULTS.tyreC, slideRatio = PH2_DEFAULTS.slideRatio) {
+  const a = Math.abs(alpha);
+  let f = Math.sin(C * Math.atan(B * a));
+  // Past the peak a sliding tyre keeps most of its grip (sliding friction).
+  if (B * a > Math.tan(Math.PI / (2 * C)) && f < slideRatio) f = slideRatio;
+  return alpha < 0 ? -f : f;
 }
 
 /** Slip angle (rad) at which the lateral force coefficient peaks. */
@@ -158,6 +164,7 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
   const invI = { x: 1 / inertia.pitch, y: 1 / inertia.yaw, z: 1 / inertia.roll };
   const com = corners.com;
   const maxForceN = spec.suspension.maxForceN;
+  const shoulder = Number.isFinite(opts.tyreShoulderM) ? opts.tyreShoulderM : 0.06;
   const antiRoll = [spec.suspension.antiRollFrontNm || 0, spec.suspension.antiRollRearNm || 0];
 
   // Per-wheel state (struct of arrays for the hot loop, objects for the API).
@@ -171,7 +178,12 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
       z: w.z,
       radius: w.radius,
       halfWidth: w.width / 2,
-      shape: new RAPIER.Cylinder(w.width / 2, w.radius),
+      // Tyre: a cylinder with rounded shoulders (Minkowski sum with a sphere
+      // of the shoulder radius), outer size = tyre radius × width, so a kerb
+      // edge met sideways is climbed over the shoulder, not as a step.
+      shape: shoulder > 0
+        ? new RAPIER.RoundCylinder(Math.max(0.01, w.width / 2 - shoulder), Math.max(0.05, w.radius - shoulder), shoulder)
+        : new RAPIER.Cylinder(w.width / 2, w.radius),
       c,
       hardPointY: c.hardPointY,
       nominalLoadN: c.cornerMass * 9.81,

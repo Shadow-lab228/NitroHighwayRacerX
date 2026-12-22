@@ -91,6 +91,11 @@ import { createLobbyShowroomAsset, LOBBY_THEMES, getSavedLobbyTheme } from './sr
 import { createLobbyCameraRig } from './src/game/lobbyCameraRig.js';
 import { createLobbyTurntable } from './src/game/lobbyTurntable.js';
 import { createLobbyAudio } from './src/game/lobbyAudio.js';
+import { createAudioLoader } from './src/audio/audioLoader.js';
+import { createMusicPlayer } from './src/audio/musicPlayer.js';
+import { createStartupAudio } from './src/audio/startupAudio.js';
+import { readAudioPrefs, writeAudioPrefs } from './src/audio/audioPrefs.js';
+import { playableAsset } from './src/audio/audioManifest.js';
 
 // ======================
 // PHYSICS MODE (PH.1)
@@ -188,6 +193,23 @@ lobbyTurntable.setAutoShowcase(false, (nextAngle) => {
 });
 const lobbyAudio = createLobbyAudio();
 const sound = new SoundEngine(camera);
+
+// ---- PH.2 recorded audio: soundtrack and engine start (both modes) --------
+// Loaded lazily after the first interaction; nothing is fetched at start-up.
+let audioPrefs = readAudioPrefs();
+const recordedAudio = createAudioLoader({ getContext: () => sound.ctx });
+const music = createMusicPlayer({ getContext: () => sound.ctx, loader: recordedAudio, trackId: 'music.nitrox-racing', enabled: audioPrefs.musicEnabled, volume: audioPrefs.musicVolume });
+const startupAudio = createStartupAudio({
+  getContext: () => sound.ctx,
+  loader: recordedAudio,
+  assetId: 'startup.lamborghini',
+  destination: sound.listener.getInput(), // follows the game's sound mute
+  duck: (level, rampSec) => sound.setEngineDuck(level, rampSec),
+  enabled: audioPrefs.startupEnabled,
+});
+let startupRunId = 0;
+document.addEventListener('visibilitychange', () => music.setHidden(document.hidden));
+window.__NHRX_AUDIO__ = { music, startupAudio, loader: recordedAudio };
 
 function applyLobbyTheme(themeId) {
   const t = lobbyShowroom.applyTheme(themeId);
@@ -942,9 +964,52 @@ if (lobbyAudioToggle) {
 if (lobbyMusicVol) {
   lobbyMusicVol.addEventListener('input', () => {
     lobbyAudio.startAmbientLoop();
-    lobbyAudio.setMusicVolume(Number(lobbyMusicVol.value) / 100);
+    lobbyAudio.setMusicVolume(soundtrackOwnsMusic() ? 0 : Number(lobbyMusicVol.value) / 100);
   });
 }
+
+// PH.2 soundtrack and engine-start settings (persisted in this browser).
+function soundtrackOwnsMusic() {
+  return audioPrefs.musicEnabled && !!playableAsset('music.nitrox-racing');
+}
+function syncLobbyMusic() {
+  // The recorded soundtrack replaces the procedural garage music while it is on.
+  lobbyAudio.setMusicVolume(soundtrackOwnsMusic() ? 0 : Number(lobbyMusicVol?.value ?? 35) / 100);
+}
+const soundtrackToggle = document.getElementById('soundtrackToggle');
+const soundtrackVol = document.getElementById('soundtrackVol');
+const startupSoundToggle = document.getElementById('startupSoundToggle');
+const audioAssetStatus = document.getElementById('audioAssetStatus');
+function renderAudioSettings() {
+  if (soundtrackToggle) soundtrackToggle.innerText = audioPrefs.musicEnabled ? '🎵 On' : '🔇 Off';
+  if (soundtrackVol) soundtrackVol.value = String(Math.round(audioPrefs.musicVolume * 100));
+  if (startupSoundToggle) startupSoundToggle.innerText = audioPrefs.startupEnabled ? 'On' : 'Off';
+  if (audioAssetStatus) {
+    const startupReady = !!playableAsset('startup.lamborghini');
+    audioAssetStatus.textContent = `Soundtrack: ${music.state === 'error' ? `unavailable (${music.error})` : music.state}. Engine start recording: ${startupReady ? 'ready' : 'not installed yet (licence pending); the standard engine sound is used'}.`;
+  }
+}
+soundtrackToggle?.addEventListener('click', () => {
+  audioPrefs = writeAudioPrefs({ musicEnabled: !audioPrefs.musicEnabled });
+  music.unlock();
+  music.setEnabled(audioPrefs.musicEnabled);
+  syncLobbyMusic();
+  renderAudioSettings();
+});
+soundtrackVol?.addEventListener('input', () => {
+  audioPrefs = writeAudioPrefs({ musicVolume: Number(soundtrackVol.value) / 100 });
+  music.unlock();
+  music.setVolume(audioPrefs.musicVolume);
+  renderAudioSettings();
+});
+startupSoundToggle?.addEventListener('click', () => {
+  audioPrefs = writeAudioPrefs({ startupEnabled: !audioPrefs.startupEnabled });
+  startupAudio.setEnabled(audioPrefs.startupEnabled);
+  renderAudioSettings();
+});
+syncLobbyMusic();
+renderAudioSettings();
+setInterval(renderAudioSettings, 2000);
 
 // Lobby keyboard navigation: Q / E switch tabs, H hides UI, A/D rotate turntable, Space pauses, any key skips intro
 const LOBBY_TAB_ORDER = ['hub', 'garage', 'trophies', 'leaderboard', 'settings'];
@@ -2226,6 +2291,9 @@ function startRaceNow({ multiplayer, seed, sprintKm, settings = null, withCountd
   camera.lookAt(f0.x + playerLaneX, f0.y + 1.2, -56);
 
   simClock.reset();
+  // PH.2: recorded engine start, once per run (skipped when not integrated).
+  startupAudio.newRun();
+  startupAudio.play(++startupRunId);
   if (withCountdown) {
     gamePhase = 'countdown';
     countdownEndMs = performance.now() + 3200;
@@ -2583,6 +2651,7 @@ function triggerCombatSlam() {
 }
 
 function handleFirstInteraction() {
+  music.unlock();
   if (!sound.started) {
     sound.unlock();
     soundBadgeUI.innerText = sound.muted ? '🔇 MUTED' : '🔊 AUDIO';
@@ -2696,6 +2765,8 @@ function animate() {
   requestAnimationFrame(animate);
   if (isTabHidden) return;
   _frameIdx++;
+  // PH.2 soundtrack level follows the game state (smooth ramps; no-op when unchanged).
+  music.setScene(gamePhase === 'paused' ? 'pause' : gamePhase === 'racing' || gamePhase === 'countdown' ? 'race' : 'menu');
 
   const now = performance.now();
   const frameIntervalMs = now - lastTime;

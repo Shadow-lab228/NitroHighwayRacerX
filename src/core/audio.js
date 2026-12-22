@@ -52,6 +52,9 @@ export class SoundEngine {
     this.lastWarningBeep = 0;
     this.lastTrafficHorn = 0;
 
+    // PH.2: idle/run loop duck for the recorded engine start (1 = normal).
+    this._duck = { from: 1, to: 1, t0: 0, dur: 0 };
+
     this._loadAssets();
   }
 
@@ -249,6 +252,19 @@ export class SoundEngine {
     return this.muted;
   }
 
+  /** PH.2: scale the idle / run loops to `level` over `rampSec` (recorded engine start hand-over). */
+  setEngineDuck(level, rampSec = 0) {
+    const now = this.ctx.currentTime;
+    this._duck = { from: this.engineDuck(), to: Math.max(0, Math.min(1, level)), t0: now, dur: Math.max(0, rampSec) };
+  }
+
+  engineDuck() {
+    const d = this._duck;
+    if (!d || d.dur <= 0) return d ? d.to : 1;
+    const k = Math.min(1, Math.max(0, (this.ctx.currentTime - d.t0) / d.dur));
+    return d.from + (d.to - d.from) * k;
+  }
+
   update({ speed, maxSpeed, nitro, braking, steering, onGrass, isRain, airborne = false, driftIntensity = 0, paused, gameOver }) {
     if (!this.started) return;
 
@@ -262,7 +278,7 @@ export class SoundEngine {
 
     if (this.idleSound.isPlaying) {
       this.idleSound.setPlaybackRate(0.85 + normSpeed * 0.45);
-      this.idleSound.setVolume(Math.max(0.05, 0.28 - normSpeed * 0.2));
+      this.idleSound.setVolume(Math.max(0.05, 0.28 - normSpeed * 0.2) * this.engineDuck());
     }
     if (this.runSound.isPlaying) {
       const profileRate =
@@ -276,7 +292,7 @@ export class SoundEngine {
                 ? 1.08
                 : 1.0;
       this.runSound.setPlaybackRate((0.75 + normSpeed * (airborne ? 1.35 : 1.15)) * profileRate);
-      this.runSound.setVolume(Math.min(0.32, 0.06 + normSpeed * 0.28));
+      this.runSound.setVolume(Math.min(0.32, 0.06 + normSpeed * 0.28) * this.engineDuck());
     }
 
     if (this.engGain && this.engOsc1) {

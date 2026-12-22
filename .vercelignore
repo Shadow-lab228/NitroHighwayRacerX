@@ -10,3 +10,7 @@
 !vendor/**/*.md
 /package.json
 /package-lock.json
+
+# PH.2: audio masters (WAV) never ship; derivatives under assets/audio/ do
+audio-masters
+*.wav
