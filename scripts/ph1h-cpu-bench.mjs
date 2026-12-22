@@ -27,7 +27,11 @@ const minutes = Number(process.argv[2] || 10);
 const outPath = process.argv[3] || null;
 const t0 = performance.now();
 const { RAPIER, stats: loadStats } = await loadRapier();
-const sim = createHighwaySim(RAPIER, { evalRoadInto: road });
+// PH.2: optional handling profile (3rd argument: authentic | sport | nitrox | ph1h).
+const profileArg = process.argv[4] || 'ph1h';
+const { specForHandling, PH1H_REFERENCE_SPEC } = await import('../src/physics/handlingProfiles.js');
+const benchSpec = profileArg === 'ph1h' ? PH1H_REFERENCE_SPEC : specForHandling(profileArg);
+const sim = createHighwaySim(RAPIER, { evalRoadInto: road, spec: benchSpec, rampProfile: profileArg === 'ph1h' ? null : 'smooth' });
 const createMs = performance.now() - t0;
 const nitroScale = boostPowerScaleFor(getCarById('nitro-xgt'));
 
