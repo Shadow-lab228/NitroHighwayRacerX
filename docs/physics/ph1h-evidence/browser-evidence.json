@@ -1,0 +1,201 @@
+{
+  "runs": {
+    "noWebgl": {
+      "overlay": "This browser cannot run Nitro Highway Racer X\n\nWebGL 2 graphics could not be started. Turn on hardware acceleration in the browser settings, update the graphics driver or browser, or try another browser.\n\nReload\n\nWebGL2 no · import maps yes · WebAssembly yes — First error: Uncaught Error: Error creating WebGL context.",
+      "boot": {
+        "caps": {
+          "modules": true,
+          "importMap": true,
+          "webgl2": false,
+          "webgl1": false,
+          "wasm": true,
+          "renderer": null
+        },
+        "problems": [
+          {
+            "id": "webgl2",
+            "fatal": true,
+            "text": "WebGL 2 graphics could not be started. Turn on hardware acceleration in the browser settings, update the graphics driver or browser, or try another browser."
+          }
+        ]
+      },
+      "errors": [
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  disabled by enterprise policy or commandline switch",
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  disabled by enterprise policy or commandline switch",
+        "THREE.WebGLRenderer: Error creating WebGL context.",
+        "pageerror: Error creating WebGL context."
+      ]
+    },
+    "nvdeLoadFailure": {
+      "overlay": "Experimental physics failed to load\n\nNVDE could not start: Failed to fetch dynamically imported module: http://127.0.0.1:8126/vendor/rapier3d-compat@0.21.0/rapier.mjs\n\nLegacy physics is unaffected. Reload to try again, or switch to Legacy.\n\nReload\nPlay with Legacy physics\n\nWebGL2 yes · import maps yes · WebAssembly yes — First error: Experimental physics failed to load: NVDE could not start: Failed to fetch dynamically imported module: http://127.0.0.1:8126/vendor/rapier3d-compat@0.21.0/rapier.mjs",
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "[NVDE] failed to load physics TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:8126/vendor/rapier3d-compat@0.21.0/rapier.mjs"
+      ]
+    },
+    "legacy": {
+      "physics": {
+        "mode": "legacy",
+        "rulesetId": "legacy-v1",
+        "leaderboardEligible": true
+      },
+      "errors": []
+    },
+    "nvde": {
+      "diagText": "NVDE nvde-0.2.0-ph1 · nvde-ph1-experimental\nFPS now 2 · avg 0 (60 s) · run avg 0\nframe ms p50 2499.2 p95 4092.3 p99 4360.5 max 4698.0\nphysics step ms p50 0.500 p95 2.400 p99 4.600 max 7.600\nstreaming ms mean 0.050 · dropped 0 steps (0.00 s)\nquality LOW · governor auto rung 2/4 · timer 0.1 ms · ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0\nload: page 5.6 s · 136 files 32.2 MB · physics ready 0.51 s\nspeed 88.0 km/h · ground 88.0 km/h\ndistance 0.029 km (road s 28.8 m)\nwheels grounded 4/4 · susp 0.62 0.62 0.76 0.76\npitch 2.9° yaw -3.9° roll -0.1°\nv m/s 1.7 0.8 -24.4\nω rad/s p 0.00 y 0.00 r 0.00\nair no 0.00 s · longest 0.00 s\ncolliders 61 (road segs 8, obstacles 1)\nbodies 11 active 1 · traffic phys 0/10\norigin s 0 m · rebases 0 · surface asphalt\nheap 17.4 MB · wasm 1.4 MB · Rapier init 511 ms\nrecoveries 0 (auto 0) · NaN 0\nassist: none\n⚠ software renderer: FPS not representative · 102.3 s of slow motion (frames over 50 ms) · physics step p99 4.60 ms > 2 ms budget\nDownload JSON reportCopy JSON",
+      "frame": {
+        "n": 49,
+        "mean": 2137.318356455589,
+        "p50": 2499.199951171875,
+        "p95": 4092.300048828125,
+        "p99": 4360.5,
+        "max": 4698,
+        "avgFps": 0.46787601714998833,
+        "lifetimeFrames": 49,
+        "lifetimeAvgFps": 0.4678760147657826
+      },
+      "step": {
+        "n": 145,
+        "mean": 0.8034482799727342,
+        "p50": 0.5,
+        "p95": 2.4000000953674316,
+        "p99": 4.599999904632568,
+        "max": 7.599999904632568
+      },
+      "counts": {
+        "bodies": 11,
+        "colliders": 61,
+        "activeBodies": 1,
+        "surfaceTags": 57,
+        "roadSegments": 8,
+        "obstacleColliders": 1,
+        "highwayColliders": 57,
+        "trafficBodiesActive": 0,
+        "trafficPool": 10
+      },
+      "checklist": "0 accepted · 0 need work · 0 rejected · 18 not tested",
+      "errors": []
+    },
+    "benchmark_legacy": {
+      "endedEarly": null,
+      "rendered": {
+        "n": 201,
+        "mean": 3946.76,
+        "p50": 4575.4,
+        "p95": 8774.8,
+        "p99": 10641,
+        "max": 15897,
+        "min": 31.7,
+        "avgFps": 0.25,
+        "p50Fps": 0.22,
+        "p99Fps": 0.09,
+        "note": "intervals between requestAnimationFrame callbacks"
+      },
+      "simulation": {
+        "n": 600,
+        "mean": 7.5153,
+        "p50": 6.5,
+        "p95": 15.2,
+        "p99": 21.2,
+        "max": 30.3,
+        "min": 3.9,
+        "stepsMeasured": 600,
+        "droppedSec": 0,
+        "droppedSteps": 0,
+        "simulatedPerWallSecond": 0.012,
+        "note": "CPU time of each fixed 1/60 s simulation step (all steps of the run, not a window)"
+      },
+      "crashes": 2,
+      "validity": "SOFTWARE RENDERER: rendered-frame numbers do not represent real hardware. Simulation-step CPU numbers are still meaningful only for this machine.",
+      "errors": []
+    },
+    "benchmark_nvde": {
+      "endedEarly": null,
+      "rendered": {
+        "n": 205,
+        "mean": 2150.68,
+        "p50": 2301.2,
+        "p95": 4679.2,
+        "p99": 7360.4,
+        "max": 9639.2,
+        "min": 17.2,
+        "avgFps": 0.46,
+        "p50Fps": 0.43,
+        "p99Fps": 0.14,
+        "note": "intervals between requestAnimationFrame callbacks"
+      },
+      "simulation": {
+        "n": 601,
+        "mean": 7.525,
+        "p50": 6.4,
+        "p95": 14,
+        "p99": 18.7,
+        "max": 22.1,
+        "min": 4,
+        "stepsMeasured": 601,
+        "droppedSec": 0,
+        "droppedSteps": 0,
+        "simulatedPerWallSecond": 0.022,
+        "note": "CPU time of each fixed 1/60 s simulation step (all steps of the run, not a window)"
+      },
+      "crashes": 0,
+      "validity": "SOFTWARE RENDERER: rendered-frame numbers do not represent real hardware. Simulation-step CPU numbers are still meaningful only for this machine.",
+      "errors": []
+    },
+    "scenario": {
+      "result": {
+        "id": "ramp-left",
+        "speedKmh": 60,
+        "lane": -10.2,
+        "yawDeg": 0,
+        "target": {
+          "kind": "launch",
+          "s": 315,
+          "laneX": -13.2,
+          "halfLen": 8,
+          "halfWidth": 2.7,
+          "height": 3
+        },
+        "steps": 480,
+        "maxRollDeg": 180,
+        "cumulativeRollDeg": -189.7,
+        "peakRollRateDegS": 161.7,
+        "airtimeSec": 0.2,
+        "peakHeightM": 1.4,
+        "firstOnRamp": [
+          "FL"
+        ],
+        "wheelSequence": [
+          "2.17s FL on",
+          "2.35s RL on",
+          "2.52s FL off",
+          "2.52s RL off",
+          "2.92s FL on",
+          "2.98s FL off"
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          2
+        ],
+        "chassisContacts": 17,
+        "maxContactN": 97908,
+        "landing": {
+          "airTimeSec": 0.4,
+          "peakLoadN": 23890
+        },
+        "recoveries": 1,
+        "nan": false
+      },
+      "errors": []
+    }
+  },
+  "base": "http://127.0.0.1:8126/",
+  "viewport": {
+    "width": 640,
+    "height": 360
+  },
+  "note": "headless Chromium with SwiftShader (software) rendering: frame rates are NOT real-device performance",
+  "finishedAt": "2026-12-22T20:54:46.483Z"
+}

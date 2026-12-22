@@ -1,0 +1,28 @@
+static rollover 61.3°, one-side lift 1.47 m
+full-width launch ramp, low 20 km/h                            first FL+FR    rollOnRamp 0.1     cumRoll -2.41      air 0.42   bump 0/0/5/5     chassis 2    land 0.39g upright true
+left-side ramp (left wheels), low 20 km/h                      first FL       rollOnRamp 47.19   cumRoll -58.27     air 0      bump 0/0/0/0     chassis 437  land - upright true
+right-side ramp (right wheels), low 20 km/h                    first FR       rollOnRamp 55.98   cumRoll 56.77      air 0      bump 0/0/0/0     chassis 30   land - upright true
+partial front-wheel contact (6° approach), low 20 km/h         first FL       rollOnRamp 2.18    cumRoll 3.7        air 0.42   bump 0/7/7/6     chassis 47   land 0.41g upright true
+asymmetric landing (2° yaw across the deck), low 20 km/h       first FR       rollOnRamp 0.61    cumRoll 14.58      air 0.4    bump 0/1/3/5     chassis 9    land 0.43g upright true
+full-width launch ramp, medium 60 km/h                         first FL+FR    rollOnRamp 0.08    cumRoll 1.05       air 1      bump 7/6/11/11   chassis 2    land 0.35g upright true
+left-side ramp (left wheels), medium 60 km/h                   first FL       rollOnRamp 80.16   cumRoll -177.65    air 0.2    bump 0/0/4/4     chassis 15   land 0.52g upright true
+right-side ramp (right wheels), medium 60 km/h                 first FR       rollOnRamp 76.69   cumRoll 178.59     air 0.2    bump 0/0/4/4     chassis 11   land 0.52g upright true
+partial front-wheel contact (6° approach), medium 60 km/h      first FL       rollOnRamp 1.36    cumRoll -6.76      air 0.95   bump 6/14/11/10  chassis 8    land 0.48g upright true
+asymmetric landing (2° yaw across the deck), medium 60 km/h    first FR       rollOnRamp 0.45    cumRoll -6.44      air 0.97   bump 6/6/8/9     chassis 2    land 0.47g upright true
+full-width launch ramp, high 120 km/h                          first FL+FR    rollOnRamp 0.12    cumRoll 0.16       air 1.53   bump 11/10/8/7   chassis 2    land 1.88g upright true
+left-side ramp (left wheels), high 120 km/h                    first FL       rollOnRamp 109.87  cumRoll -202.25    air 0.68   bump 0/0/0/0     chassis 21   land 0.77g upright false
+right-side ramp (right wheels), high 120 km/h                  first FR       rollOnRamp 109.88  cumRoll 191.12     air 0.77   bump 0/2/0/1     chassis 13   land 0.91g upright false
+partial front-wheel contact (6° approach), high 120 km/h       first FL       rollOnRamp 2.5     cumRoll 3.07       air 1.5    bump 11/12/14/11 chassis 5    land 2g upright true
+asymmetric landing (2° yaw across the deck), high 120 km/h     first FL+FR    rollOnRamp 1.11    cumRoll 3.04       air 1.53   bump 6/6/10/11   chassis 3    land 1.85g upright true
+left-side ramp (left wheels), 40 km/h                          first FL       rollOnRamp 131.39  cumRoll -183.81    air 0.2    bump 0/0/4/4     chassis 21   land 0.62g upright true
+left-side ramp (left wheels), 80 km/h                          first FL       rollOnRamp 120.36  cumRoll -187.09    air 0.25   bump 0/0/0/0     chassis 16   land 0.55g upright true
+left-side ramp (left wheels), 160 km/h                         first FL       rollOnRamp 101.4   cumRoll -399.51    air 1.27   bump 6/7/7/10    chassis 17   land 0.79g upright true
+full-width mega ramp, 160 km/h                                 first FL+FR    rollOnRamp 0.47    cumRoll -10.67     air 2.43   bump 12/12/14/14 chassis 3    land 0.78g upright true
+sweep: left-side 0.5 m wedge, 60 km/h                          first FL       rollOnRamp 19.55   cumRoll -20.25     air 0      bump 5/0/6/0     chassis 20   land - upright true
+sweep: left-side 0.5 m wedge, 120 km/h                         first FL       rollOnRamp 19.99   cumRoll -23.4      air 0      bump 6/0/7/0     chassis 11   land - upright true
+sweep: left-side 1 m wedge, 60 km/h                            first FL       rollOnRamp 21.1    cumRoll -43.34     air 0      bump 7/0/7/0     chassis 45   land - upright true
+sweep: left-side 1 m wedge, 120 km/h                           first FL       rollOnRamp 20.07   cumRoll -54.88     air 0.03   bump 9/0/6/0     chassis 13   land - upright true
+sweep: left-side 1.5 m wedge, 60 km/h                          first FL       rollOnRamp 59.93   cumRoll -65.78     air 0      bump 6/0/6/0     chassis 26   land - upright true
+sweep: left-side 1.5 m wedge, 120 km/h                         first FL       rollOnRamp 20      cumRoll -183.21    air 0.03   bump 0/0/0/0     chassis 16   land - upright false
+sweep: left-side 2 m wedge, 60 km/h                            first FL       rollOnRamp 71.46   cumRoll -181.88    air 0.2    bump 0/0/4/4     chassis 18   land 0.52g upright true
+sweep: left-side 2 m wedge, 120 km/h                           first FL       rollOnRamp 19.74   cumRoll -193.11    air 0.48   bump 0/0/0/0     chassis 13   land - upright false

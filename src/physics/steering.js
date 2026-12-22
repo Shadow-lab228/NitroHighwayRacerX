@@ -9,10 +9,22 @@ export function createSteering(spec) {
   const track = spec.dimensions.trackFront;
   let angle = 0; // centre-line (bicycle) angle, rad
 
+  // PH.1H digital-input steering assist (optional, spec.steering.lateralLimitG):
+  // a keyboard or touch button can only ask for full lock, so the lock is
+  // also capped at the kinematic angle that would demand `lateralLimitG` of
+  // lateral acceleration at this speed: tan(δ) = L·a / v². This is the
+  // input mapping of a digital controller, not a change to the tyres or
+  // the chassis; null/0 disables it (PH.1 behaviour).
+  const limitG = Number.isFinite(s.lateralLimitG) && s.lateralLimitG > 0 ? s.lateralLimitG : 0;
+
   /** Maximum centre-line angle allowed at this forward speed. */
   function maxAngleAt(speedMs) {
     const r = Math.abs(speedMs) / s.speedReferenceMs;
-    return s.maxAngleRad / (1 + r * r);
+    const base = s.maxAngleRad / (1 + r * r);
+    if (!limitG) return base;
+    const v2 = speedMs * speedMs;
+    if (v2 < 1) return base;
+    return Math.min(base, Math.atan((wheelbase * limitG * 9.81) / v2));
   }
 
   function update(steerInput, speedMs, dt) {

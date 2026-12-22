@@ -115,7 +115,8 @@ test('Legacy keeps its constants and ramp logic; NVDE code paths are gated by IS
   assert.match(src, /if \(nvdeRun\) stepSimulationNvde\(i === steps - 1\);\s*else stepSimulation\(i === steps - 1\);/);
   // Legacy best-score writes go through one function that is a no-op in NVDE.
   assert.equal((src.match(/localStorage\.setItem\('highScore'/g) || []).length, 1);
-  assert.match(src, /function saveLegacyBestScore\(value\) \{\s*if \(IS_NVDE\) return;/);
+  // PH.1H: benchmark runs never save a score either.
+  assert.match(src, /function saveLegacyBestScore\(value\) \{\s*if \(IS_NVDE \|\| BENCHMARK_REQUESTED\) return;/);
 });
 
 test('NVDE never submits scores anywhere', () => {

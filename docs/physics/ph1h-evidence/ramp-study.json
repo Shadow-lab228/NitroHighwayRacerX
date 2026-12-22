@@ -1,0 +1,2760 @@
+{
+  "kind": "nvde-ph1h-ramp-study",
+  "createdAt": "2026-12-22T20:09:21.395Z",
+  "road": "straight flat test road (isolates the ramp); ramp hull identical to the game",
+  "vehicle": {
+    "id": "nitro-xgt (Aventador)",
+    "massKg": 1575,
+    "trackFrontM": 1.72,
+    "trackRearM": 1.68,
+    "comHeightM": 0.46,
+    "wheelbaseM": 2.7,
+    "suspensionTravelM": 0.15
+  },
+  "staticRolloverDeg": 61.3,
+  "oneSideLiftForRolloverM": 1.47,
+  "results": [
+    {
+      "name": "full-width launch ramp, low 20 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 0,
+        "yawDeg": 0,
+        "speedKmh": 20
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL",
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 6.333,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 6.333,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 6.8,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 6.8,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 9.233,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 9.233,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 9.767,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 9.767,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.936,
+          0.934,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          5,
+          5
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 2,
+        "maxRampContactN": 74256,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 5.47,
+      "maxPitchDeg": 55.78,
+      "cumulativeRollDeg": -2.41,
+      "peakRollRateDegS": 33.07,
+      "peakPitchRateDegS": 154.45,
+      "airtimeSec": 0.42,
+      "peakHeightM": 2.93,
+      "landing": {
+        "t": 11.533,
+        "airTimeSec": 1.767,
+        "peakLoadN": 5949,
+        "loadG": 0.39,
+        "touchdownOrder": [
+          "FL",
+          "FR"
+        ],
+        "rollAtLandingDeg": 0,
+        "cumulativeRollAtLandingDeg": -2.2
+      },
+      "rollAtTakeoffDeg": 0,
+      "onRampMaxRollDeg": 0.1,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 20.4,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "left-side ramp (left wheels), low 20 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 20
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 6.333,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 6.817,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 7.867,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 8.433,
+            "wheel": "FL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.932,
+          0.749,
+          0.768,
+          0.892
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 437,
+        "maxRampContactN": 33656,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 59.23,
+      "maxPitchDeg": 10.4,
+      "cumulativeRollDeg": -58.27,
+      "peakRollRateDegS": 49.96,
+      "peakPitchRateDegS": 22.55,
+      "airtimeSec": 0,
+      "peakHeightM": 0.82,
+      "landing": null,
+      "rollAtTakeoffDeg": null,
+      "onRampMaxRollDeg": 47.19,
+      "finalState": {
+        "upright": true,
+        "rollDeg": -56,
+        "speedKmh": 0,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "right-side ramp (right wheels), low 20 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": -3,
+        "yawDeg": 0,
+        "speedKmh": 20
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 6.333,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 6.817,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 7.85,
+            "wheel": "RR",
+            "event": "off"
+          },
+          {
+            "t": 8.45,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 8.567,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 8.633,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 9.033,
+            "wheel": "FR",
+            "event": "on"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.749,
+          0.934,
+          0.889,
+          0.768
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 30,
+        "maxRampContactN": 32266,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 57.84,
+      "maxPitchDeg": 10.41,
+      "cumulativeRollDeg": 56.77,
+      "peakRollRateDegS": 46.16,
+      "peakPitchRateDegS": 21.41,
+      "airtimeSec": 0,
+      "peakHeightM": 0.81,
+      "landing": null,
+      "rollAtTakeoffDeg": null,
+      "onRampMaxRollDeg": 55.98,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 55.2,
+        "speedKmh": 0,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "partial front-wheel contact (6° approach), low 20 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 6,
+        "yawDeg": 6,
+        "speedKmh": 20
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 6.4,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 6.85,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 6.85,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 7.15,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 7.217,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 7.283,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 7.317,
+            "wheel": "RR",
+            "event": "off"
+          },
+          {
+            "t": 7.333,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 9.283,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 9.3,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 9.8,
+            "wheel": "RR",
+            "event": "off"
+          },
+          {
+            "t": 9.817,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.932,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          0,
+          7,
+          7,
+          6
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 47,
+        "maxRampContactN": 61241,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 2.18,
+      "maxPitchDeg": 53.07,
+      "cumulativeRollDeg": 3.7,
+      "peakRollRateDegS": 65.66,
+      "peakPitchRateDegS": 153.75,
+      "airtimeSec": 0.42,
+      "peakHeightM": 2.92,
+      "landing": {
+        "t": 11.45,
+        "airTimeSec": 1.633,
+        "peakLoadN": 6322,
+        "loadG": 0.41,
+        "touchdownOrder": [
+          "FL",
+          "FR"
+        ],
+        "rollAtLandingDeg": 0,
+        "cumulativeRollAtLandingDeg": 0.6
+      },
+      "rollAtTakeoffDeg": 1,
+      "onRampMaxRollDeg": 2.18,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 20.4,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "asymmetric landing (2° yaw across the deck), low 20 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 0.8,
+        "yawDeg": 2,
+        "speedKmh": 20
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 6.333,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 6.35,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 6.8,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 6.817,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 9.233,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 9.233,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 9.75,
+            "wheel": "RR",
+            "event": "off"
+          },
+          {
+            "t": 9.767,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.847,
+          0.999,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          0,
+          1,
+          3,
+          5
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 9,
+        "maxRampContactN": 160125,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 5.03,
+      "maxPitchDeg": 53.88,
+      "cumulativeRollDeg": 14.58,
+      "peakRollRateDegS": 195.05,
+      "peakPitchRateDegS": 138.67,
+      "airtimeSec": 0.4,
+      "peakHeightM": 2.92,
+      "landing": {
+        "t": 11.4,
+        "airTimeSec": 1.633,
+        "peakLoadN": 6571,
+        "loadG": 0.43,
+        "touchdownOrder": [
+          "FL",
+          "FR"
+        ],
+        "rollAtLandingDeg": 0,
+        "cumulativeRollAtLandingDeg": 14.6
+      },
+      "rollAtTakeoffDeg": 0.5,
+      "onRampMaxRollDeg": 0.61,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 20.5,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "full-width launch ramp, medium 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 0,
+        "yawDeg": 0,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL",
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 2.133,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.133,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 3.117,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 3.117,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 3.267,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 3.267,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          7,
+          6,
+          11,
+          11
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 2,
+        "maxRampContactN": 87916,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 0.69,
+      "maxPitchDeg": 22.27,
+      "cumulativeRollDeg": 1.05,
+      "peakRollRateDegS": 39.85,
+      "peakPitchRateDegS": 163.96,
+      "airtimeSec": 1,
+      "peakHeightM": 3.5,
+      "landing": {
+        "t": 4.35,
+        "airTimeSec": 1.083,
+        "peakLoadN": 5428,
+        "loadG": 0.35,
+        "touchdownOrder": [
+          "FL"
+        ],
+        "rollAtLandingDeg": 0.6,
+        "cumulativeRollAtLandingDeg": 0.5
+      },
+      "rollAtTakeoffDeg": 0,
+      "onRampMaxRollDeg": 0.08,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 60,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "left-side ramp (left wheels), medium 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 2.133,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 2.483,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 2.483,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 2.883,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.917,
+            "wheel": "FL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.947,
+          0.885,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 15,
+        "maxRampContactN": 89924,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 11.05,
+      "cumulativeRollDeg": -177.65,
+      "peakRollRateDegS": 164.22,
+      "peakPitchRateDegS": 57.29,
+      "airtimeSec": 0.2,
+      "peakHeightM": 1.34,
+      "landing": {
+        "t": 7.733,
+        "airTimeSec": 0.2,
+        "peakLoadN": 7962,
+        "loadG": 0.52,
+        "touchdownOrder": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "rollAtLandingDeg": 0,
+        "cumulativeRollAtLandingDeg": -177.3
+      },
+      "rollAtTakeoffDeg": -47.4,
+      "onRampMaxRollDeg": 80.16,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 33.3,
+        "autoRecoveries": 1,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "right-side ramp (right wheels), medium 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": -3,
+        "yawDeg": 0,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 2.133,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 2.483,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 2.483,
+            "wheel": "RR",
+            "event": "off"
+          },
+          {
+            "t": 2.817,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 2.917,
+            "wheel": "FR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.885,
+          0.973,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 11,
+        "maxRampContactN": 91892,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 10.87,
+      "cumulativeRollDeg": 178.59,
+      "peakRollRateDegS": 162.07,
+      "peakPitchRateDegS": 58.29,
+      "airtimeSec": 0.2,
+      "peakHeightM": 1.41,
+      "landing": {
+        "t": 7.9,
+        "airTimeSec": 0.2,
+        "peakLoadN": 7962,
+        "loadG": 0.52,
+        "touchdownOrder": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "rollAtLandingDeg": 0,
+        "cumulativeRollAtLandingDeg": 178.6
+      },
+      "rollAtTakeoffDeg": 79.1,
+      "onRampMaxRollDeg": 76.69,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 27,
+        "autoRecoveries": 1,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "partial front-wheel contact (6° approach), medium 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 6,
+        "yawDeg": 6,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 2.167,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.317,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 2.317,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 2.483,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 3.133,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 3.15,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 3.3,
+            "wheel": "RR",
+            "event": "off"
+          },
+          {
+            "t": 3.317,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          6,
+          14,
+          11,
+          10
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 8,
+        "maxRampContactN": 82243,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 8.97,
+      "maxPitchDeg": 24.73,
+      "cumulativeRollDeg": -6.76,
+      "peakRollRateDegS": 284.89,
+      "peakPitchRateDegS": 151.96,
+      "airtimeSec": 0.95,
+      "peakHeightM": 3.5,
+      "landing": {
+        "t": 4.367,
+        "airTimeSec": 1.05,
+        "peakLoadN": 7417,
+        "loadG": 0.48,
+        "touchdownOrder": [
+          "FL"
+        ],
+        "rollAtLandingDeg": 7,
+        "cumulativeRollAtLandingDeg": 2.8
+      },
+      "rollAtTakeoffDeg": 0.7,
+      "onRampMaxRollDeg": 1.36,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 60.3,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "asymmetric landing (2° yaw across the deck), medium 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 0.8,
+        "yawDeg": 2,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 2.133,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 2.15,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 3.117,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 3.117,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 3.267,
+            "wheel": "RR",
+            "event": "off"
+          },
+          {
+            "t": 3.283,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          6,
+          6,
+          8,
+          9
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 2,
+        "maxRampContactN": 98531,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 6.07,
+      "maxPitchDeg": 23.24,
+      "cumulativeRollDeg": -6.44,
+      "peakRollRateDegS": 308.1,
+      "peakPitchRateDegS": 162.04,
+      "airtimeSec": 0.97,
+      "peakHeightM": 3.51,
+      "landing": {
+        "t": 4.333,
+        "airTimeSec": 1.05,
+        "peakLoadN": 7288,
+        "loadG": 0.47,
+        "touchdownOrder": [
+          "FL"
+        ],
+        "rollAtLandingDeg": 5.3,
+        "cumulativeRollAtLandingDeg": 0.9
+      },
+      "rollAtTakeoffDeg": 0.2,
+      "onRampMaxRollDeg": 0.45,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 60.5,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "full-width launch ramp, high 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 0,
+        "yawDeg": 0,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL",
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 1.083,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.083,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 1.167,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.167,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 1.6,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.6,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 1.683,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 1.683,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          11,
+          10,
+          8,
+          7
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 2,
+        "maxRampContactN": 177479,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 0.12,
+      "maxPitchDeg": 13.63,
+      "cumulativeRollDeg": 0.16,
+      "peakRollRateDegS": 4.45,
+      "peakPitchRateDegS": 213.47,
+      "airtimeSec": 1.53,
+      "peakHeightM": 4.93,
+      "landing": {
+        "t": 3.217,
+        "airTimeSec": 1.533,
+        "peakLoadN": 29075,
+        "loadG": 1.88,
+        "touchdownOrder": [
+          "FL",
+          "FR"
+        ],
+        "rollAtLandingDeg": 0,
+        "cumulativeRollAtLandingDeg": 0.1
+      },
+      "rollAtTakeoffDeg": 0,
+      "onRampMaxRollDeg": 0.12,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 120.2,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "left-side ramp (left wheels), high 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 1.083,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.2,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.3,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.317,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 1.65,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 1.65,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 1.667,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 1.767,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.949,
+          0.752,
+          0.945,
+          0.931
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 21,
+        "maxRampContactN": 204681,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 12.34,
+      "cumulativeRollDeg": -202.25,
+      "peakRollRateDegS": 215.66,
+      "peakPitchRateDegS": 113.95,
+      "airtimeSec": 0.68,
+      "peakHeightM": 2.7,
+      "landing": {
+        "t": 1.65,
+        "airTimeSec": 0.333,
+        "peakLoadN": 11899,
+        "loadG": 0.77,
+        "touchdownOrder": [
+          "FR",
+          "RR"
+        ],
+        "rollAtLandingDeg": -95.1,
+        "cumulativeRollAtLandingDeg": -94.5
+      },
+      "rollAtTakeoffDeg": -48.6,
+      "onRampMaxRollDeg": 109.87,
+      "finalState": {
+        "upright": false,
+        "rollDeg": -180,
+        "speedKmh": 0,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "right-side ramp (right wheels), high 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": -3,
+        "yawDeg": 0,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 1.083,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 1.167,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 1.283,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 1.283,
+            "wheel": "RR",
+            "event": "off"
+          },
+          {
+            "t": 1.583,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.583,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.633,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.733,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.859,
+          1,
+          0.926,
+          1
+        ],
+        "bumpStopSteps": [
+          0,
+          2,
+          0,
+          1
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 13,
+        "maxRampContactN": 187984,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 20.51,
+      "cumulativeRollDeg": 191.12,
+      "peakRollRateDegS": 290.71,
+      "peakPitchRateDegS": 118.52,
+      "airtimeSec": 0.77,
+      "peakHeightM": 2.87,
+      "landing": {
+        "t": 1.583,
+        "airTimeSec": 0.3,
+        "peakLoadN": 14124,
+        "loadG": 0.91,
+        "touchdownOrder": [
+          "FL",
+          "RL"
+        ],
+        "rollAtLandingDeg": 93.2,
+        "cumulativeRollAtLandingDeg": 90.3
+      },
+      "rollAtTakeoffDeg": 50.7,
+      "onRampMaxRollDeg": 109.88,
+      "finalState": {
+        "upright": false,
+        "rollDeg": -180,
+        "speedKmh": 0,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "partial front-wheel contact (6° approach), high 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 6,
+        "yawDeg": 6,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 1.1,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.167,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 1.183,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.283,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 1.633,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.633,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 1.717,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 1.717,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          11,
+          12,
+          14,
+          11
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 5,
+        "maxRampContactN": 165178,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 2.5,
+      "maxPitchDeg": 11.4,
+      "cumulativeRollDeg": 3.07,
+      "peakRollRateDegS": 144.8,
+      "peakPitchRateDegS": 207.5,
+      "airtimeSec": 1.5,
+      "peakHeightM": 4.78,
+      "landing": {
+        "t": 3.217,
+        "airTimeSec": 1.5,
+        "peakLoadN": 30828,
+        "loadG": 2,
+        "touchdownOrder": [
+          "FL",
+          "FR"
+        ],
+        "rollAtLandingDeg": 0,
+        "cumulativeRollAtLandingDeg": 0.5
+      },
+      "rollAtTakeoffDeg": 1,
+      "onRampMaxRollDeg": 2.5,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 120.2,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "asymmetric landing (2° yaw across the deck), high 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 0.8,
+        "yawDeg": 2,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL",
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 1.083,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.083,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 1.167,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 1.183,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.617,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.617,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 1.7,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 1.7,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          6,
+          6,
+          10,
+          11
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 3,
+        "maxRampContactN": 143020,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 1.11,
+      "maxPitchDeg": 13.21,
+      "cumulativeRollDeg": 3.04,
+      "peakRollRateDegS": 166.79,
+      "peakPitchRateDegS": 211.83,
+      "airtimeSec": 1.53,
+      "peakHeightM": 4.96,
+      "landing": {
+        "t": 3.233,
+        "airTimeSec": 1.533,
+        "peakLoadN": 28575,
+        "loadG": 1.85,
+        "touchdownOrder": [
+          "FL",
+          "FR"
+        ],
+        "rollAtLandingDeg": 0.1,
+        "cumulativeRollAtLandingDeg": 2
+      },
+      "rollAtTakeoffDeg": 0.3,
+      "onRampMaxRollDeg": 1.11,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 120.1,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "left-side ramp (left wheels), 40 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 40
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 3.2,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 3.433,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 3.717,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 3.733,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 3.983,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 4,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 4.2,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 4.45,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 4.533,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 4.883,
+            "wheel": "FR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.919,
+          0.885,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 21,
+        "maxRampContactN": 58838,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 10.98,
+      "cumulativeRollDeg": -183.81,
+      "peakRollRateDegS": 175.83,
+      "peakPitchRateDegS": 42.19,
+      "airtimeSec": 0.2,
+      "peakHeightM": 1.4,
+      "landing": {
+        "t": 4.533,
+        "airTimeSec": 0.083,
+        "peakLoadN": 9612,
+        "loadG": 0.62,
+        "touchdownOrder": [
+          "FR"
+        ],
+        "rollAtLandingDeg": -99.2,
+        "cumulativeRollAtLandingDeg": -96.9
+      },
+      "rollAtTakeoffDeg": -86,
+      "onRampMaxRollDeg": 131.39,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 40.4,
+        "autoRecoveries": 1,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "left-side ramp (left wheels), 80 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 80
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 1.6,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.767,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.9,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.9,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 2.3,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 2.45,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 2.533,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.907,
+          0.759,
+          0.936,
+          0.943
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 16,
+        "maxRampContactN": 115756,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 21.7,
+      "cumulativeRollDeg": -187.09,
+      "peakRollRateDegS": 188.97,
+      "peakPitchRateDegS": 99.74,
+      "airtimeSec": 0.25,
+      "peakHeightM": 1.67,
+      "landing": {
+        "t": 2.3,
+        "airTimeSec": 0.4,
+        "peakLoadN": 8445,
+        "loadG": 0.55,
+        "touchdownOrder": [
+          "FR",
+          "RR"
+        ],
+        "rollAtLandingDeg": -95.9,
+        "cumulativeRollAtLandingDeg": -94.9
+      },
+      "rollAtTakeoffDeg": -48.8,
+      "onRampMaxRollDeg": 120.36,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 0,
+        "autoRecoveries": 1,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "left-side ramp (left wheels), 160 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 3,
+        "slopeDeg": 10.62,
+        "deckHeightM": 3.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 160
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 0.817,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 0.9,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 0.983,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 1.2,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 1.217,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 1.25,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 1.333,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          6,
+          7,
+          7,
+          10
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 17,
+        "maxRampContactN": 245962,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 89.54,
+      "cumulativeRollDeg": -399.51,
+      "peakRollRateDegS": 366.31,
+      "peakPitchRateDegS": 197.19,
+      "airtimeSec": 1.27,
+      "peakHeightM": 4.41,
+      "landing": {
+        "t": 1.2,
+        "airTimeSec": 0.2,
+        "peakLoadN": 12150,
+        "loadG": 0.79,
+        "touchdownOrder": [
+          "FR"
+        ],
+        "rollAtLandingDeg": -85.2,
+        "cumulativeRollAtLandingDeg": -82.2
+      },
+      "rollAtTakeoffDeg": -56,
+      "onRampMaxRollDeg": 101.4,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 86.8,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "full-width mega ramp, 160 km/h",
+      "ramp": {
+        "kind": "mega",
+        "width": 9.6,
+        "length": 34,
+        "height": 7.8,
+        "slopeDeg": 12.92,
+        "deckHeightM": 7.84
+      },
+      "approach": {
+        "lateralOffsetM": 0,
+        "yawDeg": 0,
+        "speedKmh": 160
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL",
+          "FR"
+        ],
+        "sequence": [
+          {
+            "t": 0.617,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 0.617,
+            "wheel": "FR",
+            "event": "on"
+          },
+          {
+            "t": 0.683,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 0.683,
+            "wheel": "RR",
+            "event": "on"
+          },
+          {
+            "t": 1.517,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.517,
+            "wheel": "FR",
+            "event": "off"
+          },
+          {
+            "t": 1.583,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 1.583,
+            "wheel": "RR",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          12,
+          12,
+          14,
+          14
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 3,
+        "maxRampContactN": 362249,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 0.74,
+      "maxPitchDeg": 16.94,
+      "cumulativeRollDeg": -10.67,
+      "peakRollRateDegS": 600.42,
+      "peakPitchRateDegS": 328.76,
+      "airtimeSec": 2.43,
+      "peakHeightM": 12.22,
+      "landing": {
+        "t": 4.033,
+        "airTimeSec": 2.45,
+        "peakLoadN": 12074,
+        "loadG": 0.78,
+        "touchdownOrder": [
+          "FL",
+          "FR"
+        ],
+        "rollAtLandingDeg": 0.5,
+        "cumulativeRollAtLandingDeg": -0.7
+      },
+      "rollAtTakeoffDeg": 0.1,
+      "onRampMaxRollDeg": 0.47,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 160.2,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "sweep: left-side 0.5 m wedge, 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 0.5,
+        "slopeDeg": 1.79,
+        "deckHeightM": 0.54
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 2.133,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 3.1,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 3.25,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          0.813,
+          1,
+          0.844
+        ],
+        "bumpStopSteps": [
+          5,
+          0,
+          6,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 20,
+        "maxRampContactN": 9152,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 19.74,
+      "maxPitchDeg": 1.62,
+      "cumulativeRollDeg": -20.25,
+      "peakRollRateDegS": 120.68,
+      "peakPitchRateDegS": 12.04,
+      "airtimeSec": 0,
+      "peakHeightM": 0.33,
+      "landing": null,
+      "rollAtTakeoffDeg": null,
+      "onRampMaxRollDeg": 19.55,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 60,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "sweep: left-side 0.5 m wedge, 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 0.5,
+        "slopeDeg": 1.79,
+        "deckHeightM": 0.54
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 1.083,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.15,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.55,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.633,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          0.821,
+          1,
+          0.849
+        ],
+        "bumpStopSteps": [
+          6,
+          0,
+          7,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 11,
+        "maxRampContactN": 12279,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 23.07,
+      "maxPitchDeg": 1.63,
+      "cumulativeRollDeg": -23.4,
+      "peakRollRateDegS": 126.06,
+      "peakPitchRateDegS": 10.56,
+      "airtimeSec": 0,
+      "peakHeightM": 0.37,
+      "landing": null,
+      "rollAtTakeoffDeg": null,
+      "onRampMaxRollDeg": 19.99,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 120.2,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "sweep: left-side 1 m wedge, 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 1,
+        "slopeDeg": 3.58,
+        "deckHeightM": 1.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 2.133,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 2.8,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 2.8,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          0.908,
+          1,
+          0.904
+        ],
+        "bumpStopSteps": [
+          7,
+          0,
+          7,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 45,
+        "maxRampContactN": 19234,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 42.5,
+      "maxPitchDeg": 3.54,
+      "cumulativeRollDeg": -43.34,
+      "peakRollRateDegS": 147.11,
+      "peakPitchRateDegS": 23.41,
+      "airtimeSec": 0,
+      "peakHeightM": 0.65,
+      "landing": null,
+      "rollAtTakeoffDeg": null,
+      "onRampMaxRollDeg": 21.1,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 60,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "sweep: left-side 1 m wedge, 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 1,
+        "slopeDeg": 3.58,
+        "deckHeightM": 1.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 1.083,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.15,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.367,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.383,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          0.906,
+          1,
+          0.945
+        ],
+        "bumpStopSteps": [
+          9,
+          0,
+          6,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 13,
+        "maxRampContactN": 41081,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 54.69,
+      "maxPitchDeg": 3.73,
+      "cumulativeRollDeg": -54.88,
+      "peakRollRateDegS": 149.63,
+      "peakPitchRateDegS": 39.08,
+      "airtimeSec": 0.03,
+      "peakHeightM": 0.79,
+      "landing": null,
+      "rollAtTakeoffDeg": null,
+      "onRampMaxRollDeg": 20.07,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 120.1,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "sweep: left-side 1.5 m wedge, 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 1.5,
+        "slopeDeg": 5.36,
+        "deckHeightM": 1.54
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 2.133,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.317,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 2.633,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 2.65,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 3.017,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 3.033,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 3.167,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 3.367,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          1,
+          0.908,
+          1,
+          0.936
+        ],
+        "bumpStopSteps": [
+          6,
+          0,
+          6,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 26,
+        "maxRampContactN": 28510,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 65.83,
+      "maxPitchDeg": 5.35,
+      "cumulativeRollDeg": -65.78,
+      "peakRollRateDegS": 156.52,
+      "peakPitchRateDegS": 34.97,
+      "airtimeSec": 0,
+      "peakHeightM": 0.89,
+      "landing": null,
+      "rollAtTakeoffDeg": null,
+      "onRampMaxRollDeg": 59.93,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 60.3,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "sweep: left-side 1.5 m wedge, 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 1.5,
+        "slopeDeg": 5.36,
+        "deckHeightM": 1.54
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 1.083,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.167,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.333,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.333,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.942,
+          0.752,
+          0.943,
+          0.932
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 16,
+        "maxRampContactN": 65168,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 5.49,
+      "cumulativeRollDeg": -183.21,
+      "peakRollRateDegS": 173.05,
+      "peakPitchRateDegS": 58.52,
+      "airtimeSec": 0.03,
+      "peakHeightM": 1.37,
+      "landing": null,
+      "rollAtTakeoffDeg": null,
+      "onRampMaxRollDeg": 20,
+      "finalState": {
+        "upright": false,
+        "rollDeg": -180,
+        "speedKmh": 0,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "sweep: left-side 2 m wedge, 60 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 2,
+        "slopeDeg": 7.13,
+        "deckHeightM": 2.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 60
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 2.133,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.3,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 2.567,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 2.567,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 2.883,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 2.9,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 3.067,
+            "wheel": "RL",
+            "event": "off"
+          },
+          {
+            "t": 3.183,
+            "wheel": "FL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.935,
+          0.885,
+          1,
+          1
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 18,
+        "maxRampContactN": 47569,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 7.15,
+      "cumulativeRollDeg": -181.88,
+      "peakRollRateDegS": 156.73,
+      "peakPitchRateDegS": 40.28,
+      "airtimeSec": 0.2,
+      "peakHeightM": 1.34,
+      "landing": {
+        "t": 8.067,
+        "airTimeSec": 0.2,
+        "peakLoadN": 7962,
+        "loadG": 0.52,
+        "touchdownOrder": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "rollAtLandingDeg": 0,
+        "cumulativeRollAtLandingDeg": -181.2
+      },
+      "rollAtTakeoffDeg": -92.1,
+      "onRampMaxRollDeg": 71.46,
+      "finalState": {
+        "upright": true,
+        "rollDeg": 0,
+        "speedKmh": 20.7,
+        "autoRecoveries": 1,
+        "nanRecoveries": 0
+      }
+    },
+    {
+      "name": "sweep: left-side 2 m wedge, 120 km/h",
+      "ramp": {
+        "kind": "launch",
+        "width": 5.4,
+        "length": 16,
+        "height": 2,
+        "slopeDeg": 7.13,
+        "deckHeightM": 2.04
+      },
+      "approach": {
+        "lateralOffsetM": 3,
+        "yawDeg": 0,
+        "speedKmh": 120
+      },
+      "wheelContact": {
+        "firstOnRamp": [
+          "FL"
+        ],
+        "sequence": [
+          {
+            "t": 1.083,
+            "wheel": "FL",
+            "event": "on"
+          },
+          {
+            "t": 1.167,
+            "wheel": "RL",
+            "event": "on"
+          },
+          {
+            "t": 1.317,
+            "wheel": "FL",
+            "event": "off"
+          },
+          {
+            "t": 1.317,
+            "wheel": "RL",
+            "event": "off"
+          }
+        ]
+      },
+      "suspension": {
+        "maxCompression": [
+          0.94,
+          0.752,
+          0.923,
+          0.934
+        ],
+        "bumpStopSteps": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "chassis": {
+        "rampContactSteps": 13,
+        "maxRampContactN": 107616,
+        "otherContactSteps": 0
+      },
+      "maxRollDeg": 180,
+      "maxPitchDeg": 24.42,
+      "cumulativeRollDeg": -193.11,
+      "peakRollRateDegS": 256.14,
+      "peakPitchRateDegS": 89.08,
+      "airtimeSec": 0.48,
+      "peakHeightM": 1.56,
+      "landing": null,
+      "rollAtTakeoffDeg": -39.8,
+      "onRampMaxRollDeg": 19.74,
+      "finalState": {
+        "upright": false,
+        "rollDeg": 180,
+        "speedKmh": 0,
+        "autoRecoveries": 0,
+        "nanRecoveries": 0
+      }
+    }
+  ]
+}

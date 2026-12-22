@@ -19,6 +19,9 @@
 import { loadRapier, getRapierLoadStats, getWasmMemoryBytes, RAPIER_MODULE_URL } from '../physics/rapierLoader.js';
 import { createHighwaySim, mapControls, boostPowerScaleFor, ringStats, laneKeepSteer } from '../physics/highwaySim.js';
 import { LEGACY } from '../physics/units.js';
+import { quatFromEulerXYZ } from '../physics/highway.js';
+import { AVENTADOR_SPEC, withSteeringAssist } from '../physics/vehicleSpec.js';
+import { chaseHeading, chaseRoll, rotateVec, isDiscontinuity } from './cameraMath.js';
 
 export const VISUAL_SCALE = LEGACY.CAR_VISUAL_SCALE; // game models are drawn 1.28x real
 const RING = 3600;
@@ -37,7 +40,11 @@ function angleDiff(a, b) {
   return Math.atan2(Math.sin(a - b), Math.cos(a - b));
 }
 
-export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, car }) {
+export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, car, tuning = {} }) {
+  // PH.1H founder tuning (URL, development only): &steerAssist=<g> caps the
+  // digital steering lock at that kinematic lateral acceleration.
+  const steerAssistG = Number.isFinite(tuning.steerAssistG) && tuning.steerAssistG > 0 ? tuning.steerAssistG : null;
+  const spec = steerAssistG ? withSteeringAssist(AVENTADOR_SPEC, steerAssistG) : AVENTADOR_SPEC;
   const tLoad0 = performance.now();
   const { RAPIER, stats: rapierStats } = await loadRapier();
   const tLoaded = performance.now();
@@ -96,7 +103,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
     const wheelOverrides = collectPivots();
     if (!sim) {
       const t0 = performance.now();
-      sim = createHighwaySim(RAPIER, { evalRoadInto, wheelOverrides, startS, startLaneX: laneX });
+      sim = createHighwaySim(RAPIER, { evalRoadInto, wheelOverrides, startS, startLaneX: laneX, spec });
       loadInfo.nvdeCreateMs = performance.now() - t0;
       if (loadInfo.timeToPlayableMs == null) loadInfo.timeToPlayableMs = performance.now();
     } else {
@@ -120,8 +127,10 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       }
     });
     trafficCount = 0;
-    camState.init = false;
+    resetCamera();
     frameCount = 0;
+    frameLifetime.n = 0;
+    frameLifetime.sum = 0;
     sim.resetTiming();
     runActive = true;
   }
@@ -313,7 +322,13 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
     roll: 0,
     pos: new THREE.Vector3(),
     fov: 72,
+    snaps: 0,
   };
+  const lastTarget = { x: NaN, y: NaN, z: NaN };
+  function resetCamera() {
+    camState.init = false;
+    lastTarget.x = NaN;
+  }
   const euler = new THREE.Euler(0, 0, 0, 'YXZ');
   const target = new THREE.Vector3();
   const desired = new THREE.Vector3();
@@ -337,7 +352,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
     const t = sim.vehicle.telemetry;
     euler.setFromQuaternion(carGroup.quaternion, 'YXZ');
     if (!camState.init) {
-      camState.yaw = euler.y;
+      camState.yaw = chaseHeading(carGroup.quaternion, camState.yaw);
       camState.pitch = 0;
       camState.roll = 0;
       camState.fov = cfg.baseFov;
@@ -361,21 +376,36 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       camera.lookAt(localB);
       camera.up.set(0, 1, 0);
       camState.pos.copy(camera.position);
-      camState.yaw = euler.y;
+      camState.yaw = chaseHeading(carGroup.quaternion, camState.yaw);
       return;
     }
 
+    // PH.1H: heading, pitch and roll from the chassis axes (continuous through
+    // tumbles), not from an Euler decomposition that flips at ±90° pitch.
+    const cq = carGroup.quaternion;
+    const heading = chaseHeading(cq, camState.yaw);
+    const fwd = rotateVec(cq, 0, 0, -1);
+    const chassisPitch = Math.asin(Math.max(-1, Math.min(1, fwd.y)));
     const kYaw = 1 - Math.exp(-dt * (t.airborne ? 2.2 : 5.5));
-    camState.yaw += angleDiff(euler.y, camState.yaw) * kYaw;
+    camState.yaw += angleDiff(heading, camState.yaw) * kYaw;
     const kPitch = 1 - Math.exp(-dt * (t.airborne ? 0.8 : 3));
-    const wantPitch = t.airborne ? camState.pitch : Math.max(-0.25, Math.min(0.25, euler.x * 0.6));
+    const wantPitch = t.airborne ? camState.pitch : Math.max(-0.25, Math.min(0.25, chassisPitch * 0.6));
     camState.pitch += (wantPitch - camState.pitch) * kPitch;
     const kRoll = 1 - Math.exp(-dt * 3);
-    camState.roll += (Math.max(-0.08, Math.min(0.08, euler.z * 0.15)) - camState.roll) * kRoll;
+    camState.roll += (Math.max(-0.08, Math.min(0.08, chaseRoll(cq) * 0.15)) - camState.roll) * kRoll;
 
     const dist = cfg.dist / VISUAL_SCALE + speedRatio * 0.8 + (t.airborne ? 1.6 : 0) - (boost ? 0.5 : 0);
     const height = cfg.height / VISUAL_SCALE + (t.airborne ? 0.6 : 0);
     target.set(carGroup.position.x, carGroup.position.y + 0.9, carGroup.position.z);
+    // A teleport, restart or recovery is a reset, not motion: snap instead of gliding.
+    if (isDiscontinuity(lastTarget, target)) {
+      camState.pos.set(NaN, NaN, NaN);
+      camState.yaw = heading;
+      camState.snaps += 1;
+    }
+    lastTarget.x = target.x;
+    lastTarget.y = target.y;
+    lastTarget.z = target.z;
     camEuler.set(-camState.pitch * 0.5, camState.yaw, 0, 'YXZ');
     camQ.setFromEuler(camEuler);
     offset.set(0, height, dist).applyQuaternion(camQ);
@@ -401,14 +431,39 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
   }
 
   // ---- stats / report ------------------------------------------------------------
+  const frameLifetime = { n: 0, sum: 0 };
   function recordFrame(dtSec) {
     if (!runActive || !(dtSec > 0)) return;
     frameRing[frameCount % RING] = dtSec * 1000;
     frameCount += 1;
+    frameLifetime.n += 1;
+    frameLifetime.sum += dtSec * 1000;
   }
 
+  /** Window = last RING frames; lifetime* = the whole run. */
   function frameStats() {
-    return ringStats(frameRing, frameCount);
+    const w = ringStats(frameRing, frameCount);
+    return { ...w, avgFps: w.mean > 0 ? 1000 / w.mean : 0, lifetimeFrames: frameLifetime.n, lifetimeAvgFps: frameLifetime.sum > 0 ? (1000 * frameLifetime.n) / frameLifetime.sum : 0 };
+  }
+
+  /**
+   * Development scenario start (PH.1H): put the car on the road at the
+   * current road distance and lateral offset `lane`, aligned with the road
+   * plus `yawOffsetRad`, moving at `kmh`. Only the start pose and velocity
+   * are set; everything afterwards is the simulation.
+   */
+  function launchAt({ lane = 0, kmh = 0, yawOffsetRad = 0 } = {}) {
+    if (!sim) return;
+    const s = sim.state.carS;
+    sim.restart(s, lane);
+    const fr = {};
+    evalRoadInto(fr, s);
+    const q = quatFromEulerXYZ(fr.pitch, fr.yaw + yawOffsetRad, 0);
+    sim.vehicle.body.setRotation(q, true);
+    const v = kmh / 3.6;
+    const f = rotateVec(q, 0, 0, -1);
+    sim.vehicle.body.setLinvel({ x: f.x * v, y: f.y * v, z: f.z * v }, true);
+    resetCamera();
   }
 
   let autopilot = null;
@@ -435,6 +490,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       wasmMB: getWasmMemoryBytes() != null ? getWasmMemoryBytes() / 1048576 : null,
       load: loadInfo,
       controls,
+      tuning: { steerAssistG },
     };
   }
 
@@ -462,6 +518,14 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
     frameStats,
     diagnostics,
     setAutopilot,
-    recover: () => sim?.recover('manual'),
+    launchAt,
+    resetCamera,
+    get cameraSnaps() {
+      return camState.snaps;
+    },
+    recover: () => {
+      sim?.recover('manual');
+      resetCamera();
+    },
   };
 }

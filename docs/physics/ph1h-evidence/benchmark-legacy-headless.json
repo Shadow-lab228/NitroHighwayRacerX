@@ -1,0 +1,191 @@
+{
+  "kind": "nhrx-benchmark",
+  "version": "ph1h-bench-1",
+  "createdAt": "2026-12-22T20:33:08.480Z",
+  "mode": "legacy",
+  "rulesetId": "legacy-v1",
+  "conditions": {
+    "seed": 1337,
+    "durationSimSec": 10,
+    "simulatedSec": 10,
+    "wallSec": 800.4,
+    "qualityAtStart": "LOW",
+    "qualityAtEnd": "LOW",
+    "governor": "locked for the benchmark",
+    "profile": [
+      "normal-driving",
+      "high-speed-nitro",
+      "steering-slalom",
+      "braking",
+      "ramp-approach"
+    ],
+    "physicsVersion": "legacy",
+    "car": "nitro-xgt",
+    "weather": "☀ SUNNY AFTERNOON",
+    "viewport": {
+      "w": 640,
+      "h": 360,
+      "dpr": 1
+    },
+    "seededRandom": 1337,
+    "slowMotionLostSec": 380.77
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platformHint": "Linux",
+    "hardwareConcurrency": 4,
+    "deviceMemoryGB": 16,
+    "touch": false,
+    "screen": {
+      "w": 640,
+      "h": 360,
+      "dpr": 1
+    },
+    "viewport": {
+      "w": 640,
+      "h": 360
+    },
+    "gl": {
+      "webgl2": true,
+      "vendor": "Google Inc. (Google)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "maxTextureSize": 8192
+    },
+    "softwareRenderer": true,
+    "wasm": true,
+    "crossOriginIsolated": false
+  },
+  "measurementValidity": "SOFTWARE RENDERER: rendered-frame numbers do not represent real hardware. Simulation-step CPU numbers are still meaningful only for this machine.",
+  "rendered": {
+    "n": 201,
+    "mean": 3946.76,
+    "p50": 4575.4,
+    "p95": 8774.8,
+    "p99": 10641,
+    "max": 15897,
+    "min": 31.7,
+    "avgFps": 0.25,
+    "p50Fps": 0.22,
+    "p99Fps": 0.09,
+    "note": "intervals between requestAnimationFrame callbacks"
+  },
+  "frameWork": {
+    "n": 201,
+    "mean": 183.237,
+    "p50": 39.3,
+    "p95": 86.7,
+    "p99": 5373.6,
+    "max": 9623,
+    "min": 12.9,
+    "note": "main-thread CPU time inside the frame callback (simulation + scene + render submission)"
+  },
+  "simulation": {
+    "n": 600,
+    "mean": 7.5153,
+    "p50": 6.5,
+    "p95": 15.2,
+    "p99": 21.2,
+    "max": 30.3,
+    "min": 3.9,
+    "stepsMeasured": 600,
+    "droppedSec": 0,
+    "droppedSteps": 0,
+    "simulatedPerWallSecond": 0.012,
+    "note": "CPU time of each fixed 1/60 s simulation step (all steps of the run, not a window)"
+  },
+  "phases": [
+    {
+      "name": "normal-driving",
+      "startSimSec": 0,
+      "endSimSec": 1.75,
+      "frames": 36,
+      "avgFps": 0.5,
+      "frameP95Ms": 5380.7,
+      "simStepP95Ms": 17.8
+    },
+    {
+      "name": "high-speed-nitro",
+      "startSimSec": 1.75,
+      "endSimSec": 3.4,
+      "frames": 33,
+      "avgFps": 0.4,
+      "frameP95Ms": 8774.8,
+      "simStepP95Ms": 18.8
+    },
+    {
+      "name": "steering-slalom",
+      "startSimSec": 3.4,
+      "endSimSec": 5.1,
+      "frames": 34,
+      "avgFps": 0.2,
+      "frameP95Ms": 15820.9,
+      "simStepP95Ms": 14.7
+    },
+    {
+      "name": "braking",
+      "startSimSec": 5.1,
+      "endSimSec": 6,
+      "frames": 18,
+      "avgFps": 0.2,
+      "frameP95Ms": 5581.3,
+      "simStepP95Ms": 9.4
+    },
+    {
+      "name": "ramp-approach",
+      "startSimSec": 6,
+      "endSimSec": 10,
+      "frames": 80,
+      "avgFps": 0.2,
+      "frameP95Ms": 8460.8,
+      "simStepP95Ms": 10.1
+    }
+  ],
+  "qualityChanges": [],
+  "governorState": {
+    "mode": "auto",
+    "rungIndex": 0,
+    "rungCount": 4,
+    "current": {
+      "presetId": "LOW",
+      "prScale": 1
+    },
+    "emaMs": 16.67,
+    "targetMs": 16.67,
+    "overMs": 0,
+    "underMs": 0,
+    "changes": 0,
+    "lastEvent": null
+  },
+  "extremes": {
+    "maxColliders": 0,
+    "maxBodies": 0,
+    "maxActiveBodies": 0,
+    "maxTraffic": 0
+  },
+  "modeCounters": null,
+  "heapMB": {
+    "start": 17.35687255859375,
+    "end": 17.35687255859375,
+    "max": 17.35687255859375
+  },
+  "endedEarly": null,
+  "crashes": {
+    "count": 2,
+    "list": [
+      {
+        "simSec": 1.8,
+        "what": "TRAFFIC COLLISION"
+      },
+      {
+        "simSec": 9.1,
+        "what": "TRAFFIC COLLISION"
+      }
+    ],
+    "note": "Legacy crashes would end a normal run; the benchmark counts them and continues"
+  },
+  "competitive": {
+    "leaderboardSubmitted": false,
+    "scoreSaved": false,
+    "note": "benchmark runs are never eligible and never saved"
+  }
+}

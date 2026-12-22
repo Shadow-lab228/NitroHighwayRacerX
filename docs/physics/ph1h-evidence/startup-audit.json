@@ -1,0 +1,324 @@
+{
+  "startedAt": "2026-12-22T20:50:42.570Z",
+  "base": "http://127.0.0.1:8126/",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "browser": "158.0.8127.0",
+  "runs": {
+    "default": {
+      "url": "",
+      "console": [
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio"
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badStatus": [],
+      "badMime": [],
+      "requests": 116,
+      "physicsRequests": [],
+      "timings": {
+        "load": 9185
+      },
+      "lifecycle": [
+        {
+          "step": "home hub visible",
+          "ok": true,
+          "atMs": 11339
+        },
+        {
+          "step": "no physics download on the default URL",
+          "ok": true,
+          "atMs": 11339,
+          "physicsRequests": 0
+        }
+      ],
+      "capabilities": {
+        "webgl2": true,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "importMap": true,
+        "wasm": true
+      },
+      "bootGuard": {
+        "ready": true,
+        "readyAtMs": 5404,
+        "caps": {
+          "modules": true,
+          "importMap": true,
+          "webgl2": true,
+          "webgl1": false,
+          "wasm": true,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "problems": [],
+        "errors": [],
+        "overlayShown": false
+      }
+    },
+    "legacy": {
+      "url": "?physics=legacy&quality=LOW",
+      "console": [
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio"
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badStatus": [],
+      "badMime": [],
+      "requests": 119,
+      "physicsRequests": [],
+      "timings": {
+        "load": 4786,
+        "hub": 6383,
+        "raceStart": 15006
+      },
+      "lifecycle": [
+        {
+          "step": "home hub visible",
+          "ok": true,
+          "atMs": 6383
+        },
+        {
+          "step": "garage opens",
+          "ok": true,
+          "atMs": 14909
+        },
+        {
+          "step": "car list populated",
+          "ok": true,
+          "atMs": 14953
+        },
+        {
+          "step": "race HUD shown",
+          "ok": true,
+          "atMs": 15006
+        },
+        {
+          "step": "pause menu",
+          "ok": true,
+          "atMs": 82880
+        },
+        {
+          "step": "back to the Home Hub / garage",
+          "ok": true,
+          "atMs": 82886
+        }
+      ],
+      "capabilities": {
+        "webgl2": true,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "importMap": true,
+        "wasm": true
+      },
+      "bootGuard": {
+        "ready": true,
+        "readyAtMs": 2713,
+        "caps": {
+          "modules": true,
+          "importMap": true,
+          "webgl2": true,
+          "webgl1": false,
+          "wasm": true,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "problems": [],
+        "errors": [],
+        "overlayShown": false
+      }
+    },
+    "nvde": {
+      "url": "?physics=nvde&quality=LOW&diag=1",
+      "console": [
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio"
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badStatus": [],
+      "badMime": [],
+      "requests": 139,
+      "physicsRequests": [
+        "src/nvde/nvdeDiagnostics.js",
+        "src/nvde/nvdeGame.js",
+        "src/nvde/nvdeRules.js",
+        "src/nvde/nvdeScenarios.js",
+        "src/physics/rapierLoader.js",
+        "src/physics/highway.js",
+        "src/physics/units.js",
+        "src/physics/highwaySim.js",
+        "src/physics/vehicleSpec.js",
+        "src/nvde/cameraMath.js",
+        "src/physics/physicsWorld.js",
+        "src/physics/trafficBodies.js",
+        "src/physics/vehicle.js",
+        "src/physics/aerodynamics.js",
+        "src/physics/steering.js",
+        "src/physics/drivetrain.js",
+        "src/physics/surfaces.js",
+        "src/physics/telemetry.js",
+        "vendor/rapier3d-compat@0.21.0/rapier.mjs"
+      ],
+      "timings": {
+        "load": 6316,
+        "hub": 7788,
+        "physicsReady": 10045,
+        "raceStart": 15139
+      },
+      "lifecycle": [
+        {
+          "step": "home hub visible",
+          "ok": true,
+          "atMs": 7788
+        },
+        {
+          "step": "garage opens",
+          "ok": true,
+          "atMs": 7937
+        },
+        {
+          "step": "car list populated",
+          "ok": true,
+          "atMs": 8351
+        },
+        {
+          "step": "NVDE physics ready",
+          "ok": true,
+          "atMs": 10044
+        },
+        {
+          "step": "race HUD shown",
+          "ok": true,
+          "atMs": 15139
+        },
+        {
+          "step": "NVDE race running",
+          "ok": true,
+          "atMs": 15227
+        },
+        {
+          "step": "Rapier load and init measured",
+          "ok": true,
+          "atMs": 15275,
+          "rapierTotalMs": 1609.2999999998137,
+          "nvdeLoadMs": 1610.2999999998137
+        },
+        {
+          "step": "NVDE car moves",
+          "ok": true,
+          "atMs": 30314,
+          "speedKmh": 20.311434345451403
+        },
+        {
+          "step": "game-over screen",
+          "ok": true,
+          "atMs": 30319
+        },
+        {
+          "step": "restart starts a new run",
+          "ok": true,
+          "atMs": 30335
+        },
+        {
+          "step": "back to the Home Hub / garage",
+          "ok": true,
+          "atMs": 30345
+        },
+        {
+          "step": "switch-mode link present",
+          "ok": true,
+          "atMs": 30347,
+          "href": "legacy"
+        }
+      ],
+      "capabilities": {
+        "webgl2": true,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "importMap": true,
+        "wasm": true
+      },
+      "bootGuard": {
+        "ready": true,
+        "readyAtMs": 3739,
+        "caps": {
+          "modules": true,
+          "importMap": true,
+          "webgl2": true,
+          "webgl1": false,
+          "wasm": true,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "problems": [],
+        "errors": [],
+        "overlayShown": false
+      }
+    },
+    "invalid-mode": {
+      "url": "?physics=banana&weather=99&quality=ZZZ&car=../../x",
+      "console": [
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+        "warning: The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio"
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badStatus": [],
+      "badMime": [],
+      "requests": 116,
+      "physicsRequests": [],
+      "timings": {
+        "load": 6320
+      },
+      "lifecycle": [
+        {
+          "step": "home hub visible",
+          "ok": true,
+          "atMs": 7862
+        },
+        {
+          "step": "unknown physics value falls back to legacy",
+          "ok": true,
+          "atMs": 7944,
+          "mode": "legacy"
+        },
+        {
+          "step": "no physics download",
+          "ok": true,
+          "atMs": 7944
+        }
+      ],
+      "capabilities": {
+        "webgl2": true,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "importMap": true,
+        "wasm": true
+      },
+      "bootGuard": {
+        "ready": true,
+        "readyAtMs": 3673,
+        "caps": {
+          "modules": true,
+          "importMap": true,
+          "webgl2": true,
+          "webgl1": false,
+          "wasm": true,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "problems": [],
+        "errors": [],
+        "overlayShown": false
+      }
+    }
+  },
+  "finishedAt": "2026-12-22T20:51:13.028Z"
+}
