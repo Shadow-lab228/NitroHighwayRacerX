@@ -17,17 +17,9 @@ import { MultiplayerClient, computeStartDelayMs } from './src/core/multiplayer.j
 import { createFixedStepClock, FIXED_STEP_SEC } from './src/core/fixedStep.js';
 import { sortStandings } from './src/core/standings.js';
 import { createTouchControls } from './src/game/input.js';
-import {
-  createRunTracker,
-  buildSubmission,
-  checkPlausibility,
-  validatePlayerName,
-  envModeIdFromName,
-  generateRunId,
-  createLeaderboardApi,
-  LEADERBOARD_API_CONFIG,
-  PLAYER_NAME_STORAGE_KEY,
-} from './src/game/leaderboard.js';
+import { createRunTracker, envModeIdFromName, generateRunId } from './src/game/leaderboard.js';
+import { createLeaderboardClient, resolveLeaderboardConfig } from './src/game/leaderboardApi.js';
+import { createLeaderboardController } from './src/game/leaderboardController.js';
 import { resolveMenuScreen, modeCardAction } from './src/game/menuNav.js';
 import { drawMinimap as drawMinimapRadar } from './src/game/minimap.js';
 import {
@@ -168,14 +160,6 @@ const pauseOverlayUI = document.getElementById('pauseOverlay');
 const gameOverUI = document.getElementById('gameOver');
 const gameOverTitleUI = document.getElementById('gameOverTitle');
 const finalStatsUI = document.getElementById('finalStats');
-const lbPanelUI = document.getElementById('lbPanel');
-const lbPersonalBestUI = document.getElementById('lbPersonalBest');
-const lbNameInputUI = document.getElementById('lbNameInput');
-const lbSubmitBtnUI = document.getElementById('lbSubmitBtn');
-const lbSubmitStatusUI = document.getElementById('lbSubmitStatus');
-const leaderboardRowsUI = document.getElementById('leaderboardRows');
-const leaderboardEmptyUI = document.getElementById('leaderboardEmpty');
-const leaderboardMockBannerUI = document.getElementById('leaderboardMockBanner');
 const restartHintUI = document.getElementById('restartHint');
 const restartRaceBtn = document.getElementById('restartRaceBtn');
 const backToGarageBtn = document.getElementById('backToGarageBtn');
@@ -245,6 +229,8 @@ const profileBestUI = document.getElementById('profileBest');
 const profileBestValUI = document.getElementById('profileBestVal');
 const profileCarNameUI = document.getElementById('profileCarName');
 let currentMenuScreen = 'hub';
+// Phase LB.1 leaderboard controller — created once the DOM/roster are ready (see initLeaderboard).
+let leaderboard = null;
 
 function showMenuScreen(target) {
   currentMenuScreen = resolveMenuScreen(currentMenuScreen, target);
@@ -253,7 +239,7 @@ function showMenuScreen(target) {
   }
   navBtns.forEach((b) => b.classList.toggle('active', b.dataset.screen === currentMenuScreen));
   refreshProfileStrip();
-  if (currentMenuScreen === 'leaderboard') refreshLeaderboardBoard();
+  if (currentMenuScreen === 'leaderboard' && leaderboard) leaderboard.openScreen();
 }
 
 function refreshProfileStrip() {
@@ -770,11 +756,10 @@ let score = 0;
 // run can be submitted with an auditable breakdown. Fed at the scoring
 // sites below; reset per race in startRaceNow.
 const runTracker = createRunTracker();
-const leaderboardApi = createLeaderboardApi({ storage: localStorage });
 let currentClientRunId = null;
-let runStartedAtMs = 0;
-let pendingRunSubmission = null;
-let scoreSubmittedForRun = false;
+// Personal best at race start: bestScore is raised live during a run, so the
+// end-of-race "previous best" must be captured before the run begins.
+let runPrevBestScore = 0;
 let nitroFuel = 100;
 let grassTimer = 0;
 let lastTime = performance.now();
@@ -1332,6 +1317,7 @@ if (urlRoom) {
 
 renderCarRoster();
 selectCar(selectedCar.id, false);
+initLeaderboard();
 selectRiderCharacter('marco');
 // Step 5a: land on the Home Hub (or the Garage's multiplayer panel when an
 // invite-room link brought the player here).
@@ -1614,6 +1600,49 @@ let pendingRaceStartArgs = null;
 let raceStartGateToken = 0;
 const RACE_MODEL_WAIT_FAILSAFE_MS = 20000;
 
+// ======================
+// GLOBAL LEADERBOARD (PHASE LB.1)
+// ======================
+// Backend URL comes from <meta name="nhrx-leaderboard-api"> (empty = not
+// connected yet). `?lbPreview=1` loads clearly-labelled design fixtures
+// instead of the network (never submits). Errors here can never stop the
+// game: the controller is optional everywhere it is used.
+function initLeaderboard() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const config = resolveLeaderboardConfig({
+      metaContent: document.querySelector('meta[name="nhrx-leaderboard-api"]')?.content || '',
+      search: window.location.search,
+      pageHostname: window.location.hostname,
+    });
+    const make = (preview) => createLeaderboardController({
+      doc: document,
+      win: window,
+      storage: localStorage,
+      client: createLeaderboardClient({ baseUrl: preview ? '' : config.baseUrl }),
+      carRoster: CAR_ROSTER,
+      carName: (id) => (getCarById(id) || {}).name || id,
+      getDefaultName: getLocalName,
+      isRacing: () => gamePhase === 'racing' || gamePhase === 'countdown' || gamePhase === 'paused',
+      playClick: () => sound.playUIClick(),
+      preview,
+    });
+    if (params.get('lbPreview') === '1') {
+      import('./src/game/leaderboardPreview.js')
+        .then((m) => {
+          leaderboard = make({ entries: m.createPreviewEntries(), ownIndex: 6 });
+          if (currentMenuScreen === 'leaderboard' && leaderboard) leaderboard.openScreen();
+        })
+        .catch((err) => console.warn('[leaderboard] preview fixtures failed to load', err));
+    } else {
+      leaderboard = make(null);
+    }
+  } catch (err) {
+    console.warn('[leaderboard] disabled:', err);
+    leaderboard = null;
+  }
+}
+
 function startRace(args) {
   if (playerCar.isActiveModelPending()) {
     pendingRaceStartArgs = args;
@@ -1742,9 +1771,8 @@ function startRaceNow({ multiplayer, seed, sprintKm, settings = null, withCountd
   score = 0;
   runTracker.reset();
   currentClientRunId = generateRunId();
-  runStartedAtMs = performance.now();
-  pendingRunSubmission = null;
-  scoreSubmittedForRun = false;
+  runPrevBestScore = bestScore;
+  if (leaderboard) leaderboard.onRaceStart();
   nitroFuel = isMultiplayer && activeMpSettings.nitroMode === 'off' ? 0 : 100;
   grassTimer = 0;
   currentSteerAngle = 0;
@@ -1875,113 +1903,24 @@ function finishRace(title, subtitle) {
     updateRematchAvailability();
   }
 
-  // Leaderboard submission is single-player endless only (contract v1):
-  // freeze this run's auditable breakdown and offer name entry + submit.
-  if (!isMultiplayer && sprintGoalKm === 0) {
-    pendingRunSubmission = {
+  // Leaderboard (Phase LB.1): solo Endless runs only (contract v1). The
+  // controller records the run locally and offers submission; it never
+  // touches the simulation and all network work is async.
+  if (leaderboard) {
+    const snap = runTracker.snapshot();
+    leaderboard.onRaceFinished({
+      eligible: !isMultiplayer && sprintGoalKm === 0,
       score: Math.floor(score),
+      previousBest: runPrevBestScore,
       distanceKm: distance,
-      durationMs: Math.max(0, Math.round(performance.now() - runStartedAtMs)),
+      durationMs: snap.simulatedMs,
       carId: selectedCar.id,
       envMode: envModeIdFromName(ENVIRONMENT_MODES[envModeIdx].name),
-      trackerSnapshot: runTracker.snapshot(),
+      trackerSnapshot: snap,
       clientRunId: currentClientRunId,
       finishedAt: new Date().toISOString(),
-    };
-    setupLeaderboardPanel();
-  } else if (lbPanelUI) {
-    lbPanelUI.style.display = 'none';
-    pendingRunSubmission = null;
+    });
   }
-}
-
-function setupLeaderboardPanel() {
-  if (!lbPanelUI) return;
-  lbPanelUI.style.display = 'block';
-  if (lbPersonalBestUI) {
-    lbPersonalBestUI.innerText = `This run: ${Math.floor(score).toLocaleString()} pts · Your best: ${bestScore.toLocaleString()} pts${leaderboardApi.isMock ? ' · Board: local mock' : ''}`;
-  }
-  if (lbNameInputUI && !lbNameInputUI.value) {
-    lbNameInputUI.value = localStorage.getItem(PLAYER_NAME_STORAGE_KEY) || getLocalName();
-  }
-  if (lbSubmitBtnUI) lbSubmitBtnUI.disabled = scoreSubmittedForRun;
-  if (lbSubmitStatusUI) {
-    lbSubmitStatusUI.innerText = scoreSubmittedForRun ? 'Score submitted for this run.' : '';
-  }
-}
-
-async function submitPendingRunScore() {
-  if (!pendingRunSubmission || scoreSubmittedForRun) return;
-  const nameCheck = validatePlayerName(lbNameInputUI ? lbNameInputUI.value : '');
-  if (!nameCheck.ok) {
-    if (lbSubmitStatusUI) lbSubmitStatusUI.innerText = '⚠ Enter a name (1–20 characters) to submit.';
-    return;
-  }
-  localStorage.setItem(PLAYER_NAME_STORAGE_KEY, nameCheck.value);
-  const payload = buildSubmission({ ...pendingRunSubmission, playerName: nameCheck.value });
-  // Client-side mirror of the server guardrails: an honest run never
-  // reaches the board service with a score it would reject.
-  const mirror = checkPlausibility(payload);
-  if (!mirror.ok) {
-    if (lbSubmitStatusUI) lbSubmitStatusUI.innerText = "⚠ This score couldn't be verified, so it wasn't submitted.";
-    return;
-  }
-  if (lbSubmitBtnUI) lbSubmitBtnUI.disabled = true;
-  try {
-    const res = await leaderboardApi.submitScore(payload);
-    if (res.status === 201 || res.status === 200) {
-      scoreSubmittedForRun = true;
-      if (lbSubmitStatusUI) {
-        lbSubmitStatusUI.innerText = res.body && res.body.rank
-          ? `🏆 Ranked #${res.body.rank} on the ${leaderboardApi.isMock ? 'mock ' : ''}board!`
-          : '🏆 Score submitted!';
-      }
-    } else {
-      // 422 from the service: show the generic message, never the reason.
-      if (lbSubmitStatusUI) lbSubmitStatusUI.innerText = "⚠ This score couldn't be verified, so it wasn't submitted.";
-      if (lbSubmitBtnUI) lbSubmitBtnUI.disabled = false;
-    }
-  } catch {
-    if (lbSubmitStatusUI) lbSubmitStatusUI.innerText = '⚠ Submission failed — the board service is unreachable.';
-    if (lbSubmitBtnUI) lbSubmitBtnUI.disabled = false;
-  }
-}
-
-if (lbSubmitBtnUI) {
-  lbSubmitBtnUI.addEventListener('click', () => {
-    sound.playUIClick();
-    submitPendingRunScore();
-  });
-}
-
-async function refreshLeaderboardBoard() {
-  if (!leaderboardRowsUI) return;
-  if (leaderboardMockBannerUI) {
-    leaderboardMockBannerUI.style.display = leaderboardApi.isMock ? 'block' : 'none';
-  }
-  let entries = [];
-  try {
-    const res = await leaderboardApi.fetchScores({ limit: 50, carId: 'all' });
-    entries = (res.body && res.body.entries) || [];
-  } catch {
-    entries = [];
-  }
-  if (leaderboardEmptyUI) leaderboardEmptyUI.style.display = entries.length ? 'none' : 'block';
-  leaderboardRowsUI.innerHTML = entries
-    .map((e, idx) => {
-      const rank = e.rank || idx + 1;
-      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-      const rankClass = rank <= 3 ? `rank-${rank}` : '';
-      const carName = (getCarById(e.carId) || {}).name || e.carId;
-      return `
-        <div class="podium-row lb-row-static ${rankClass}" style="--rank-idx:${idx}">
-          <span class="podium-rank-pill">${medal}</span>
-          <span class="podium-row-main">${escapeHtml(e.playerName)}${e.mock ? ' <span class="lb-mock-tag">MOCK</span>' : ''}</span>
-          <span class="podium-row-stats">${Math.floor(e.score).toLocaleString()} pts · ${Number(e.distanceKm).toFixed(2)} km · ${escapeHtml(carName)}</span>
-        </div>
-      `;
-    })
-    .join('');
 }
 
 function returnToGarage() {
@@ -2659,6 +2598,7 @@ function animate() {
 function stepSimulation(isLastStep) {
   const dt = FIXED_STEP_SEC;
   const step = dt * 60;
+  runTracker.addSimulatedTime(dt);
   const now = performance.now();
   const elapsedSec = now * 0.001;
   const envMode = ENVIRONMENT_MODES[envModeIdx];

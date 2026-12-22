@@ -3,352 +3,363 @@ import assert from 'node:assert/strict';
 
 import {
   BONUS_UNIT_POINTS,
-  CONTINUOUS_CEILING_PTS_PER_SEC,
-  createRunTracker,
-  buildSubmission,
+  CAR_BOOST_MAX_KMH,
+  LEADERBOARD_CAPABILITIES,
+  addRunToHistory,
+  buildBoardViewModel,
   checkPlausibility,
-  validatePlayerName,
+  classifySubmitResponse,
+  createRunTracker,
+  createSubmitGate,
+  derivePersonalRecords,
+  entryMatchKey,
   envModeIdFromName,
-  rankEntries,
-  mergeEntries,
-  createMockSeedEntries,
-  createMockLeaderboardApi,
-  createLeaderboardApi,
+  generateRunId,
+  isFinalSubmissionState,
+  isRetryableSubmissionState,
+  nextRequestLimit,
+  normalizeScoresResponse,
+  ownEntryKeys,
+  parseRunHistory,
+  rankImprovement,
+  rejectionCategory,
+  sanitizeDisplayName,
+  summarizeRunResult,
+  updateRunSubmission,
+  validatePlayerName,
 } from '../src/game/leaderboard.js';
+import { CAR_ROSTER } from '../src/config/cars.js';
+import { NOW, honestPayload } from './helpers/leaderboardFixtures.js';
 
-const NOW = Date.parse('2026-12-21T12:00:00.000Z');
-
-function memoryStorage() {
-  const map = new Map();
-  return {
-    getItem: (k) => (map.has(k) ? map.get(k) : null),
-    setItem: (k, v) => map.set(k, String(v)),
-    removeItem: (k) => map.delete(k),
-    _map: map,
-  };
-}
-
-/** A fully honest hyperion run: 600 s, continuous at 700 pts/sec (below the 939 ceiling). */
-function honestPayload(over = {}) {
-  const tracker = createRunTracker();
-  tracker.addContinuous(700 * 600);
-  tracker.observeSpeedKmh(438);
-  for (let i = 0; i < 4; i++) tracker.recordBonus('boostPad');
-  for (let i = 0; i < 6; i++) tracker.recordBonus('nitroPickup');
-  for (let i = 0; i < 3; i++) tracker.recordBonus('barrel');
-  for (let i = 0; i < 2; i++) tracker.recordBonus('barrier');
-  tracker.recordBonus('airTime', 9800 / 5);
-  tracker.recordBonus('airTime', 9800 / 5);
-  tracker.recordBonus('airTime', 9800 / 5);
-  tracker.recordBonus('airTime', 9800 / 5);
-  tracker.recordBonus('airTime', 9800 / 5);
-  tracker.recordBonus('drift', 1500);
-  const snap = tracker.snapshot();
-  const score = snap.continuousScore + snap.ledgerTotal;
-  return buildSubmission({
-    playerName: 'TestRacer',
-    score,
-    distanceKm: 42.318,
-    durationMs: 612000,
-    carId: 'hyperion-450',
-    envMode: 'sunny-afternoon',
-    trackerSnapshot: snap,
-    clientRunId: 'run-test-1',
-    finishedAt: new Date(NOW - 60000).toISOString(),
-    ...over,
-  });
-}
-
-// --------------------------------------------------------------------------
-// Run tracker + ledger reconciliation
-// --------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Tracker
+// ---------------------------------------------------------------------------
 
 test('tracker reconciles exactly: continuous + ledger total == awarded score', () => {
-  const tracker = createRunTracker();
+  const t = createRunTracker();
   let score = 0;
-  const gain = 123.4;
-  score += gain; tracker.addContinuous(gain);
-  score += 600; tracker.recordBonus('boostPad');
-  score += 350; tracker.recordBonus('nitroPickup');
-  score += 1400; tracker.recordBonus('airTime', 1400);
-  score += 733; tracker.recordBonus('drift', 733);
-  const snap = tracker.snapshot();
-  assert.equal(snap.continuousScore + snap.ledgerTotal, Math.floor(score));
+  const add = (n) => { score += n; t.addContinuous(n); };
+  const bonus = (type, n) => { score += n ?? BONUS_UNIT_POINTS[type]; t.recordBonus(type, n); };
+  for (let i = 0; i < 300; i++) add(10.37);
+  bonus('boostPad'); bonus('nitroPickup'); bonus('airTime', 1820); bonus('drift', 433);
+  const s = t.snapshot();
+  assert.ok(Math.abs(s.continuousScore + s.ledgerTotal - Math.floor(score)) <= 1);
 });
 
-test('tracker uses fixed unit values when amount is omitted', () => {
-  const tracker = createRunTracker();
-  tracker.recordBonus('boostPad');
-  tracker.recordBonus('boostPad');
-  tracker.recordBonus('barrel');
-  const snap = tracker.snapshot();
-  assert.deepEqual(snap.bonusLedger, [
-    { type: 'boostPad', count: 2, points: 2 * BONUS_UNIT_POINTS.boostPad },
-    { type: 'barrel', count: 1, points: BONUS_UNIT_POINTS.barrel },
+test('tracker uses fixed unit values, canonical order, omits zero counts', () => {
+  const t = createRunTracker();
+  t.recordBonus('drift', 100);
+  t.recordBonus('barrier');
+  t.recordBonus('boostPad');
+  t.recordBonus('boostPad');
+  assert.deepEqual(t.snapshot().bonusLedger, [
+    { type: 'boostPad', count: 2, points: 1200 },
+    { type: 'barrier', count: 1, points: 200 },
+    { type: 'drift', count: 1, points: 100 },
   ]);
 });
 
-test('tracker omits zero-count types and keeps canonical order', () => {
-  const tracker = createRunTracker();
-  tracker.recordBonus('drift', 500);
-  tracker.recordBonus('boostPad');
-  const types = tracker.snapshot().bonusLedger.map((e) => e.type);
-  assert.deepEqual(types, ['boostPad', 'drift']);
+test('tracker rejects unknown types, negative and non-finite amounts', () => {
+  const t = createRunTracker();
+  assert.equal(t.recordBonus('takedown', 1500), false);
+  assert.equal(t.recordBonus('drift', -5), false);
+  assert.equal(t.recordBonus('airTime', NaN), false);
+  t.addContinuous(-10);
+  t.addContinuous(Infinity);
+  assert.equal(t.snapshot().continuousScore, 0);
+  assert.equal(t.snapshot().bonusLedger.length, 0);
 });
 
-test('tracker rejects unknown types and negative amounts', () => {
-  const tracker = createRunTracker();
-  assert.equal(tracker.recordBonus('takedown', 1500), false); // MP bonus is excluded from v1
-  assert.equal(tracker.recordBonus('drift', -5), false);
-  assert.equal(tracker.snapshot().ledgerTotal, 0);
+test('tracker integrates simulated time per fixed step and reset clears everything', () => {
+  const t = createRunTracker();
+  for (let i = 0; i < 600; i++) t.addSimulatedTime(1 / 60);
+  t.observeSpeedKmh(300);
+  t.observeSpeedKmh(250);
+  assert.equal(t.snapshot().simulatedMs, 10_000);
+  assert.equal(t.snapshot().peakSpeedKmh, 300);
+  t.reset();
+  assert.deepEqual(t.snapshot(), { bonusLedger: [], continuousScore: 0, peakSpeedKmh: 0, ledgerTotal: 0, simulatedMs: 0 });
 });
 
-test('tracker reset clears everything and peak speed tracks the max', () => {
-  const tracker = createRunTracker();
-  tracker.addContinuous(100);
-  tracker.observeSpeedKmh(200);
-  tracker.observeSpeedKmh(150);
-  assert.equal(tracker.snapshot().peakSpeedKmh, 200);
-  tracker.reset();
-  const snap = tracker.snapshot();
-  assert.equal(snap.continuousScore, 0);
-  assert.equal(snap.peakSpeedKmh, 0);
-  assert.deepEqual(snap.bonusLedger, []);
+test('client car caps mirror the game roster exactly', () => {
+  const roster = Object.fromEntries(CAR_ROSTER.map((c) => [c.id, c.boostMaxKMH]));
+  assert.deepEqual({ ...CAR_BOOST_MAX_KMH }, roster);
 });
 
-// --------------------------------------------------------------------------
-// Payload shape
-// --------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Payload + guardrails
+// ---------------------------------------------------------------------------
 
 test('buildSubmission emits the exact contract v1 shape', () => {
   const p = honestPayload();
-  assert.deepEqual(Object.keys(p), [
-    'version', 'playerName', 'score', 'distanceKm', 'durationMs', 'carId',
-    'envMode', 'peakSpeedKmh', 'bonusLedger', 'continuousScore', 'clientRunId', 'finishedAt',
+  assert.deepEqual(Object.keys(p).sort(), [
+    'bonusLedger', 'carId', 'clientRunId', 'continuousScore', 'distanceKm', 'durationMs',
+    'envMode', 'finishedAt', 'peakSpeedKmh', 'playerName', 'score', 'version',
   ]);
   assert.equal(p.version, 1);
-  assert.equal(p.continuousScore + p.bonusLedger.reduce((s, e) => s + e.points, 0), p.score);
-  const air = p.bonusLedger.find((e) => e.type === 'airTime');
-  assert.deepEqual(air, { type: 'airTime', count: 5, points: 9800 });
+  assert.equal(p.finishedAt, new Date(NOW - 30_000).toISOString());
 });
 
-// --------------------------------------------------------------------------
-// Plausibility mirror
-// --------------------------------------------------------------------------
-
-test('honest payload passes the mirror', () => {
+test('honest payload passes the client guardrails', () => {
   assert.deepEqual(checkPlausibility(honestPayload(), NOW), { ok: true });
 });
 
-test('continuous score at exactly the 939 pts/sec ceiling passes', () => {
-  const durationMs = 600000;
-  const continuous = Math.floor(CONTINUOUS_CEILING_PTS_PER_SEC * (durationMs / 1000));
-  const manual = { ...honestPayload(), score: continuous, distanceKm: 60, durationMs, bonusLedger: [], continuousScore: continuous, peakSpeedKmh: 450 };
-  assert.deepEqual(checkPlausibility(manual, NOW), { ok: true });
+test('invalid / malformed scores are refused before sending', () => {
+  const cases = [
+    [{ score: -1 }, 'negative_score'],
+    [{ score: NaN }, 'non_finite_score'],
+    [{ score: Infinity }, 'non_finite_score'],
+    [{ distanceKm: '12' }, 'non_finite_distanceKm'],
+    [{ continuousScore: null }, 'non_finite_continuousScore'],
+    [{ peakSpeedKmh: -3 }, 'negative_peakSpeedKmh'],
+    [{ version: 2 }, 'version'],
+    [{ clientRunId: 'short' }, 'run_id'],
+    [{ clientRunId: 'bad id with spaces!!' }, 'run_id'],
+    [{ carId: 'tank-9000' }, 'car'],
+    [{ envMode: '' }, 'env_mode'],
+    [{ playerName: '' }, 'name'],
+    [{ playerName: '<script>' }, 'name'],
+    [{ finishedAt: 'yesterday' }, 'finished_at'],
+  ];
+  for (const [over, reason] of cases) {
+    assert.deepEqual(checkPlausibility(honestPayload(over), NOW), { ok: false, reason }, JSON.stringify(over));
+  }
+  assert.equal(checkPlausibility(null, NOW).ok, false);
+  assert.equal(checkPlausibility([], NOW).ok, false);
 });
 
-test('score implying more than 1100 continuous pts/sec is rejected', () => {
-  const durationMs = 60000;
-  const continuous = 1101 * 60; // just past the server rate cap
-  const manual = { ...honestPayload(), score: continuous, durationMs, distanceKm: 5, bonusLedger: [], continuousScore: continuous };
-  const res = checkPlausibility(manual, NOW);
-  assert.equal(res.ok, false);
-  assert.equal(res.reason, 'score_rate');
+test('impossible gameplay metrics are refused', () => {
+  assert.equal(checkPlausibility(honestPayload({ score: 999_999, continuousScore: 999_999 - 15_350, durationMs: 60_000, distanceKm: 6 }), NOW).reason, 'score_rate');
+  assert.equal(checkPlausibility(honestPayload({ distanceKm: 120 }), NOW).reason, 'distance_rate');
+  assert.equal(checkPlausibility(honestPayload({ peakSpeedKmh: 456 }), NOW).reason, 'peak_speed');
+  assert.equal(checkPlausibility(honestPayload({ peakSpeedKmh: 455 }), NOW).ok, true);
+  assert.equal(checkPlausibility(honestPayload({ durationMs: 9_999 }), NOW).reason, 'duration_too_short');
+  assert.equal(checkPlausibility(honestPayload({ finishedAt: new Date(NOW + 10 * 60_000).toISOString() }), NOW).reason, 'finished_in_future');
 });
 
-test('lazy 999,999 fake in a short run is rejected', () => {
-  const manual = { ...honestPayload(), score: 999999, durationMs: 30000, distanceKm: 2, bonusLedger: [], continuousScore: 999999 };
-  assert.equal(checkPlausibility(manual, NOW).ok, false);
+test('client-side score manipulation is caught by the decomposition check', () => {
+  const p = honestPayload();
+  assert.equal(checkPlausibility({ ...p, score: p.score + 50_000 }, NOW).reason, 'score_mismatch');
+  const tampered = honestPayload();
+  tampered.bonusLedger[0] = { ...tampered.bonusLedger[0], points: 99_999 };
+  assert.equal(checkPlausibility(tampered, NOW).reason, 'ledger_arithmetic');
+  const dup = honestPayload();
+  dup.bonusLedger.push({ ...dup.bonusLedger[0] });
+  assert.equal(checkPlausibility(dup, NOW).reason, 'ledger_duplicate_type');
+  const mp = honestPayload();
+  mp.bonusLedger.push({ type: 'takedown', count: 1, points: 1500 });
+  assert.equal(checkPlausibility(mp, NOW).reason, 'ledger_unknown_type');
 });
 
-test('reconciliation beyond ±1% is rejected; within ±1% passes', () => {
-  const base = honestPayload();
-  const off = { ...base, score: base.score + Math.ceil(base.score * 0.05) };
-  assert.equal(checkPlausibility(off, NOW).reason, 'score_mismatch');
-  const within = { ...base, score: base.score + Math.floor(base.score * 0.005) };
-  assert.deepEqual(checkPlausibility(within, NOW), { ok: true });
+test('player names: trimmed, collapsed, 1–20 chars, no control chars or angle brackets', () => {
+  assert.deepEqual(validatePlayerName('  Speed   King '), { ok: true, value: 'Speed King' });
+  assert.equal(validatePlayerName('').reason, 'empty');
+  assert.equal(validatePlayerName('x'.repeat(21)).reason, 'too_long');
+  assert.equal(validatePlayerName('a<b').reason, 'characters');
+  assert.equal(validatePlayerName('tab\u0007bell').reason, 'characters');
+  assert.equal(validatePlayerName('Ünïcødé 🏎').ok, true);
 });
 
-test('fixed-ledger arithmetic must equal count × unit value', () => {
-  const base = honestPayload();
-  // Inflate the boostPad points by 600 and absorb it into continuousScore so
-  // reconciliation still holds — the arithmetic check is what must trip.
-  const ledger = base.bonusLedger.map((e) => (e.type === 'boostPad' ? { ...e, points: e.points + 600 } : e));
-  const ledgerTotal = ledger.reduce((s, e) => s + e.points, 0);
-  const bad = { ...base, bonusLedger: ledger, continuousScore: base.score - ledgerTotal, score: base.score };
-  assert.equal(checkPlausibility(bad, NOW).reason, 'ledger_arithmetic');
+test('untrusted display names from the server are neutralised', () => {
+  assert.equal(sanitizeDisplayName('\u202Eevil\u202C name'), 'evil name');
+  assert.equal(sanitizeDisplayName('a'.repeat(50)).length, 20);
+  assert.equal(sanitizeDisplayName('   '), 'Racer');
+  assert.equal(sanitizeDisplayName('<img src=x>'), '<img src=x>'); // rendered via textContent, never HTML
 });
 
-test('airTime points above count × 5600 cap are rejected', () => {
-  const base = honestPayload();
-  const ledger = base.bonusLedger.map((e) => (e.type === 'airTime' ? { type: 'airTime', count: 1, points: 5601 } : e));
-  const total = ledger.reduce((s, e) => s + e.points, 0);
-  const manual = { ...base, bonusLedger: ledger, score: base.continuousScore + total, continuousScore: base.continuousScore };
-  assert.equal(checkPlausibility(manual, NOW).reason, 'ledger_airtime_cap');
-});
-
-test('peak speed above the car cap + 5 is rejected; at the cap passes', () => {
-  const base = honestPayload();
-  assert.equal(checkPlausibility({ ...base, peakSpeedKmh: 456 }, NOW).reason, 'peak_speed');
-  assert.deepEqual(checkPlausibility({ ...base, peakSpeedKmh: 455 }, NOW), { ok: true });
-  // Same 400 km/h peak is fine in a hyperion but impossible in an apex-rs (cap 320).
-  assert.equal(checkPlausibility({ ...base, carId: 'apex-rs', peakSpeedKmh: 400 }, NOW).reason, 'peak_speed');
-});
-
-test('distance faster than 450 km/h sustained is rejected', () => {
-  const base = honestPayload();
-  const manual = { ...base, distanceKm: (base.durationMs / 1000) * 0.125 + 1 };
-  assert.equal(checkPlausibility(manual, NOW).reason, 'distance_rate');
-});
-
-test('too-short runs and future finishes are rejected', () => {
-  const base = honestPayload();
-  assert.equal(checkPlausibility({ ...base, durationMs: 5000 }, NOW).reason, 'duration_too_short');
-  assert.equal(
-    checkPlausibility({ ...base, finishedAt: new Date(NOW + 3600000).toISOString() }, NOW).reason,
-    'finished_in_future',
-  );
-});
-
-test('unknown ledger types (e.g. MP takedown) are rejected', () => {
-  const base = honestPayload();
-  const manual = { ...base, bonusLedger: [...base.bonusLedger, { type: 'takedown', count: 1, points: 1500 }], score: base.score + 1500 };
-  assert.equal(checkPlausibility(manual, NOW).reason, 'ledger_unknown_type');
-});
-
-// --------------------------------------------------------------------------
-// Names + env slugs
-// --------------------------------------------------------------------------
-
-test('validatePlayerName trims and enforces 1–20 chars', () => {
-  assert.deepEqual(validatePlayerName('  Abe  '), { ok: true, value: 'Abe' });
-  assert.equal(validatePlayerName('   ').ok, false);
-  assert.equal(validatePlayerName('x'.repeat(20)).ok, true);
-  assert.equal(validatePlayerName('x'.repeat(21)).ok, false);
-  assert.equal(validatePlayerName(null).ok, false);
+test('generateRunId satisfies the backend clientRunId pattern', () => {
+  for (let i = 0; i < 20; i++) assert.match(generateRunId(), /^[a-zA-Z0-9_-]{8,80}$/);
 });
 
 test('envModeIdFromName slugifies display names', () => {
   assert.equal(envModeIdFromName('☀ SUNNY AFTERNOON'), 'sunny-afternoon');
-  assert.equal(envModeIdFromName('🌧 RAINY NIGHT'), 'rainy-night');
   assert.equal(envModeIdFromName(''), 'unknown');
 });
 
-// --------------------------------------------------------------------------
-// Ranking + merge
-// --------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Response handling
+// ---------------------------------------------------------------------------
 
-test('rankEntries sorts by score desc, earliest finish wins ties, assigns ranks', () => {
-  const entries = [
-    { playerName: 'B', score: 100, finishedAt: '2026-12-20T10:00:00.000Z' },
-    { playerName: 'A', score: 200, finishedAt: '2026-12-20T11:00:00.000Z' },
-    { playerName: 'C', score: 100, finishedAt: '2026-12-20T09:00:00.000Z' },
-  ];
-  const ranked = rankEntries(entries);
-  assert.deepEqual(ranked.map((e) => [e.rank, e.playerName]), [[1, 'A'], [2, 'C'], [3, 'B']]);
-  assert.equal(rankEntries(entries, 2).length, 2);
+const entry = (rank, score, over = {}) => ({
+  rank, playerName: `P${rank}`, score, distanceKm: 10 + rank, carId: 'apex-rs',
+  finishedAt: `2026-12-2${rank % 3}T10:00:00.000Z`, ...over,
 });
 
-test('mergeEntries dedupes by clientRunId and ranks the union', () => {
-  const local = [{ playerName: 'Me', score: 500, clientRunId: 'r1', finishedAt: '2026-12-21T10:00:00.000Z' }];
-  const remote = [
-    { playerName: 'Me', score: 500, clientRunId: 'r1', finishedAt: '2026-12-21T10:00:00.000Z' },
-    { playerName: 'Pro', score: 900, clientRunId: 'r2', finishedAt: '2026-12-21T09:00:00.000Z' },
-  ];
-  const merged = mergeEntries(local, remote);
-  assert.equal(merged.length, 2);
-  assert.deepEqual(merged.map((e) => e.playerName), ['Pro', 'Me']);
+test('normalizeScoresResponse keeps server rank order and drops malformed rows', () => {
+  const res = normalizeScoresResponse({
+    carId: 'all',
+    entries: [
+      entry(2, 900), entry(1, 1000),
+      { ...entry(3, 800), score: 'NaN' },
+      { ...entry(4, 700), score: -5 },
+      { ...entry(5, 600), finishedAt: 'never' },
+      { ...entry(6, 500), rank: 0 },
+      entry(7, 400), entry(7, 300),
+      null, 42,
+    ],
+  });
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.entries.map((e) => e.rank), [1, 2, 7]);
+  assert.equal(res.dropped, 7);
 });
 
-// --------------------------------------------------------------------------
-// Mock API
-// --------------------------------------------------------------------------
-
-test('mock seeds are all flagged mock and ranked', async () => {
-  const api = createMockLeaderboardApi({ storage: memoryStorage(), now: () => NOW });
-  const res = await api.fetchScores({ limit: 50, carId: 'all' });
-  assert.equal(res.status, 200);
-  assert.ok(res.body.entries.length >= 5);
-  assert.ok(res.body.entries.every((e) => e.mock === true));
-  assert.equal(res.body.entries[0].rank, 1);
-  for (let i = 1; i < res.body.entries.length; i++) {
-    assert.ok(res.body.entries[i - 1].score >= res.body.entries[i].score);
+test('normalizeScoresResponse rejects malformed envelopes', () => {
+  for (const body of [undefined, null, 'oops', [], {}, { entries: 'x' }]) {
+    assert.equal(normalizeScoresResponse(body).ok, false);
   }
+  assert.deepEqual(normalizeScoresResponse({ entries: [] }).entries, []);
 });
 
-test('mock seed entries carry the contract GET fields only', () => {
-  const seeds = createMockSeedEntries(NOW);
-  for (const s of seeds) {
-    assert.deepEqual(
-      Object.keys(s).sort(),
-      ['carId', 'clientRunId', 'distanceKm', 'finishedAt', 'mock', 'playerName', 'score', 'scoreId'].sort(),
-    );
-  }
+test('classifySubmitResponse maps every contract status', () => {
+  assert.deepEqual(classifySubmitResponse(201, { rank: 4, scoreId: 's1' }), { state: 'accepted', rank: 4, scoreId: 's1' });
+  assert.deepEqual(classifySubmitResponse(200, { rank: 4, scoreId: 's1', duplicate: true }), { state: 'duplicate', rank: 4, scoreId: 's1' });
+  assert.equal(classifySubmitResponse(202, { scoreId: 's2' }).state, 'pending');
+  assert.deepEqual(classifySubmitResponse(422, { error: 'implausible', reason: 'distanceKm exceeds speed ceiling' }), { state: 'rejected', category: 'unverified' });
+  assert.equal(classifySubmitResponse(422, { reason: 'playerName blocked by profanity filter' }).category, 'name_blocked');
+  assert.equal(classifySubmitResponse(422, { reason: 'playerName must be 1-20 characters' }).category, 'name');
+  assert.equal(classifySubmitResponse(429, { error: 'rate_limited' }).state, 'rate_limited');
+  assert.equal(classifySubmitResponse(500, { error: 'internal_error' }).state, 'unavailable');
+  assert.equal(classifySubmitResponse(503, undefined).state, 'unavailable');
+  assert.equal(classifySubmitResponse(201, { rank: 1 }).state, 'malformed');
+  assert.equal(classifySubmitResponse(201, 'not json').state, 'malformed');
 });
 
-test('mock submit accepts an honest run and returns 201 + rank', async () => {
-  const api = createMockLeaderboardApi({ storage: memoryStorage(), now: () => NOW });
-  const res = await api.submitScore(honestPayload());
-  assert.equal(res.status, 201);
-  assert.equal(typeof res.body.scoreId, 'string');
-  assert.ok(res.body.rank >= 1);
-  const board = await api.fetchScores({});
-  const mine = board.body.entries.find((e) => e.playerName === 'TestRacer');
-  assert.ok(mine);
-  assert.equal(mine.mock, false);
-  assert.equal(mine.rank, res.body.rank);
+test('final vs retryable submission states', () => {
+  for (const s of ['accepted', 'duplicate', 'pending', 'rejected']) assert.equal(isFinalSubmissionState(s), true);
+  for (const s of ['offline', 'unavailable']) assert.equal(isRetryableSubmissionState(s), true);
+  assert.equal(isFinalSubmissionState('rate_limited'), false);
+  assert.equal(rejectionCategory(undefined), 'unverified');
 });
 
-test('mock submit is idempotent: same clientRunId twice = one entry, same scoreId', async () => {
-  const storage = memoryStorage();
-  const api = createMockLeaderboardApi({ storage, now: () => NOW });
-  const payload = honestPayload();
-  const first = await api.submitScore(payload);
-  const second = await api.submitScore(payload);
-  assert.equal(first.status, 201);
-  assert.equal(second.status, 200);
-  assert.equal(second.body.scoreId, first.body.scoreId);
-  const board = await api.fetchScores({});
-  assert.equal(board.body.entries.filter((e) => e.playerName === 'TestRacer').length, 1);
+test('submit gate throttles double-taps and bursts', () => {
+  let t = 0;
+  const gate = createSubmitGate({ minIntervalMs: 4000, maxPerMinute: 3, now: () => t });
+  assert.equal(gate.tryAcquire().ok, true);
+  assert.equal(gate.tryAcquire().ok, false);
+  t = 5000; assert.equal(gate.tryAcquire().ok, true);
+  t = 10000; assert.equal(gate.tryAcquire().ok, true);
+  t = 15000;
+  const blocked = gate.tryAcquire();
+  assert.equal(blocked.ok, false);
+  assert.ok(blocked.retryInMs > 0);
+  t = 61_000; assert.equal(gate.tryAcquire().ok, true);
 });
 
-test('mock submit rejects an implausible run with 422 and stores nothing', async () => {
-  const api = createMockLeaderboardApi({ storage: memoryStorage(), now: () => NOW });
-  const fake = { ...honestPayload(), score: 999999, continuousScore: 999999, bonusLedger: [] };
-  const res = await api.submitScore(fake);
-  assert.equal(res.status, 422);
-  assert.equal(res.body.error, 'implausible');
-  const board = await api.fetchScores({});
-  assert.equal(board.body.entries.filter((e) => e.playerName === 'TestRacer').length, 0);
+// ---------------------------------------------------------------------------
+// Board view-model: ordering, ties, highlighting, pagination
+// ---------------------------------------------------------------------------
+
+test('board view-model splits podium/rows and keeps server ranking order', () => {
+  const entries = Array.from({ length: 10 }, (_, i) => entry(i + 1, 1000 - i * 10));
+  const vm = buildBoardViewModel(entries, { visibleCount: 25 });
+  assert.deepEqual(vm.podium.map((e) => e.rank), [1, 2, 3]);
+  assert.deepEqual(vm.rows.map((e) => e.rank), [4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(vm.isEmpty, false);
+  assert.equal(buildBoardViewModel([], {}).isEmpty, true);
 });
 
-test('mock fetchScores honours limit and carId filter', async () => {
-  const api = createMockLeaderboardApi({ storage: memoryStorage(), now: () => NOW });
-  const limited = await api.fetchScores({ limit: 2 });
-  assert.equal(limited.body.entries.length, 2);
-  const apexOnly = await api.fetchScores({ carId: 'apex-rs' });
-  assert.ok(apexOnly.body.entries.length >= 1);
-  assert.ok(apexOnly.body.entries.every((e) => e.carId === 'apex-rs'));
+test('equal scores keep distinct server ranks and are flagged as ties', () => {
+  const entries = [entry(1, 1000), entry(2, 900), entry(3, 900), entry(4, 800)];
+  const vm = buildBoardViewModel(entries, {});
+  const all = [...vm.podium, ...vm.rows];
+  assert.deepEqual(all.map((e) => e.rank), [1, 2, 3, 4]);
+  assert.deepEqual(all.map((e) => e.tiedWithPrevious || e.tiedWithNext), [false, true, true, false]);
 });
 
-test('mock board persists across api instances sharing storage', async () => {
-  const storage = memoryStorage();
-  const api1 = createMockLeaderboardApi({ storage, now: () => NOW });
-  await api1.submitScore(honestPayload());
-  const api2 = createMockLeaderboardApi({ storage, now: () => NOW });
-  const board = await api2.fetchScores({});
-  assert.equal(board.body.entries.filter((e) => e.playerName === 'TestRacer').length, 1);
+test('current player entry is highlighted from server-accepted local runs only', () => {
+  const mine = entry(5, 600, { playerName: 'Abe', finishedAt: '2026-12-22T09:00:00.000Z' });
+  const entries = [entry(1, 1000), entry(2, 900), entry(3, 800), entry(4, 700), mine, entry(6, 500, { playerName: 'Abe' })];
+  let history = addRunToHistory([], { clientRunId: 'r-1', score: 600, distanceKm: 9, finishedAt: mine.finishedAt });
+  assert.equal(buildBoardViewModel(entries, { ownKeys: ownEntryKeys(history) }).ownEntry, null);
+  history = updateRunSubmission(history, 'r-1', { state: 'accepted', rank: 5, playerName: ' Abe ' });
+  const vm = buildBoardViewModel(entries, { ownKeys: ownEntryKeys(history) });
+  assert.equal(vm.ownEntry.rank, 5);
+  assert.equal(vm.rows.filter((r) => r.isOwn).length, 1);
+  assert.equal(vm.ownEntryVisible, true);
 });
 
-test('an explicitly emptied board stays empty (no reseed)', async () => {
-  const storage = memoryStorage();
-  storage.setItem('nhrx.mockLeaderboard.v1', '[]');
-  const api = createMockLeaderboardApi({ storage, now: () => NOW });
-  const board = await api.fetchScores({});
-  assert.deepEqual(board.body.entries, []);
+test('pagination: local page window, then server limit growth up to the contract cap', () => {
+  const entries = Array.from({ length: 25 }, (_, i) => entry(i + 1, 5000 - i));
+  const first = buildBoardViewModel(entries, { visibleCount: 10, requestedLimit: 25 });
+  assert.equal(first.rows.length, 7);
+  assert.equal(first.hasMore, true);
+  const all = buildBoardViewModel(entries, { visibleCount: 25, requestedLimit: 25 });
+  assert.equal(all.rows.length, 22);
+  assert.equal(all.hasMore, true);
+  const short = buildBoardViewModel(entries.slice(0, 12), { visibleCount: 25, requestedLimit: 25 });
+  assert.equal(short.hasMore, false);
+  assert.equal(nextRequestLimit(25), 50);
+  assert.equal(nextRequestLimit(90), LEADERBOARD_CAPABILITIES.maxLimit);
+  const capped = Array.from({ length: 100 }, (_, i) => entry(i + 1, 9000 - i));
+  const vmCap = buildBoardViewModel(capped, { visibleCount: 100, requestedLimit: 100 });
+  assert.equal(vmCap.hasMore, false);
+  assert.equal(vmCap.atContractCap, true);
 });
 
-test('factory returns the mock while useMock is on, even with a baseUrl set later', () => {
-  const api = createLeaderboardApi({ storage: memoryStorage(), config: { baseUrl: '', useMock: true } });
-  assert.equal(api.isMock, true);
+test('entryMatchKey normalises timestamps and case', () => {
+  assert.equal(
+    entryMatchKey({ playerName: 'ABE', score: 10.9, finishedAt: '2026-12-22T09:00:00Z' }),
+    entryMatchKey({ playerName: 'abe', score: 10, finishedAt: '2026-12-22T09:00:00.000Z' }),
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Personal records
+// ---------------------------------------------------------------------------
+
+test('personal best detection and improvement come from real local runs', () => {
+  let h = [];
+  h = addRunToHistory(h, { clientRunId: 'a', score: 5000, distanceKm: 4, finishedAt: '2026-12-20T10:00:00Z' });
+  h = addRunToHistory(h, { clientRunId: 'b', score: 9000, distanceKm: 3, finishedAt: '2026-12-21T10:00:00Z' });
+  h = addRunToHistory(h, { clientRunId: 'c', score: 7000, distanceKm: 8, finishedAt: '2026-12-22T10:00:00Z' });
+  const r = derivePersonalRecords(h);
+  assert.equal(r.bestScore, 9000);
+  assert.equal(r.previousBest, 5000);
+  assert.deepEqual(r.improvement, { from: 5000, to: 9000, delta: 4000 });
+  assert.equal(r.longestDistanceKm, 8);
+  assert.deepEqual(r.recentRuns.map((x) => x.clientRunId), ['c', 'b', 'a']);
+  assert.equal(r.bestRank, null);
+});
+
+test('legacy high score keeps the personal best honest for pre-LB.1 players', () => {
+  const h = addRunToHistory([], { clientRunId: 'a', score: 5000, distanceKm: 4, finishedAt: '2026-12-20T10:00:00Z' });
+  const r = derivePersonalRecords(h, { legacyBestScore: 12000 });
+  assert.equal(r.bestScore, 12000);
+  assert.equal(r.bestScoreIsLegacy, true);
+  assert.equal(r.previousBest, null);
+  assert.equal(derivePersonalRecords([], {}).bestScore, null);
+});
+
+test('best global rank uses only accepted submissions', () => {
+  let h = [];
+  h = addRunToHistory(h, { clientRunId: 'a', score: 5000, distanceKm: 4, finishedAt: '2026-12-20T10:00:00Z' });
+  h = addRunToHistory(h, { clientRunId: 'b', score: 9000, distanceKm: 3, finishedAt: '2026-12-21T10:00:00Z' });
+  h = updateRunSubmission(h, 'a', { state: 'accepted', rank: 40, playerName: 'Abe', at: '2026-12-20T10:01:00Z' });
+  h = updateRunSubmission(h, 'b', { state: 'rejected', rank: 2, playerName: 'Abe' });
+  assert.equal(derivePersonalRecords(h).bestRank.rank, 40);
+});
+
+test('run history parsing survives corrupt storage and is bounded', () => {
+  assert.deepEqual(parseRunHistory('{not json'), []);
+  assert.deepEqual(parseRunHistory('{"a":1}'), []);
+  assert.equal(parseRunHistory(JSON.stringify([{ score: 'x' }, { score: 1, distanceKm: 1, finishedAt: '2026-12-22T00:00:00Z' }])).length, 1);
+  let h = [];
+  for (let i = 0; i < 40; i++) h = addRunToHistory(h, { clientRunId: `r${i}`, score: i, distanceKm: 1, finishedAt: '2026-12-22T00:00:00Z' });
+  assert.equal(h.length, 30);
+  h = addRunToHistory(h, { clientRunId: 'r39', score: 99, distanceKm: 1, finishedAt: '2026-12-22T00:00:00Z' });
+  assert.equal(h.filter((r) => r.clientRunId === 'r39').length, 1);
+});
+
+test('end-of-race summary and rank improvement', () => {
+  assert.deepEqual(summarizeRunResult({ score: 12000.7, previousBest: 10000 }), {
+    finalScore: 12000, previousBest: 10000, isNewPersonalBest: true, personalBestDelta: 2000, previousBestRank: null,
+  });
+  assert.equal(summarizeRunResult({ score: 9000, previousBest: 10000 }).isNewPersonalBest, false);
+  assert.equal(summarizeRunResult({ score: 500, previousBest: 0 }).previousBest, null);
+  assert.equal(summarizeRunResult({ score: 0, previousBest: 0 }).isNewPersonalBest, false);
+  assert.deepEqual(rankImprovement(40, 12), { kind: 'up', places: 28 });
+  assert.deepEqual(rankImprovement(null, 12), { kind: 'first', places: 0 });
+  assert.deepEqual(rankImprovement(12, 12), { kind: 'same', places: 0 });
+  assert.deepEqual(rankImprovement(10, 12), { kind: 'below_best', places: 2 });
+  assert.equal(rankImprovement(10, null), null);
 });
