@@ -152,6 +152,9 @@ export function createVehicle(physics, {
 
   // ---- Preallocated scratch -------------------------------------------------
   const input = { throttle: 0, brake: 0, steer: 0 };
+  // PH.1 auxiliary controls kept apart from the PH.0 input contract.
+  const aux = { handbrake: 0, powerScale: 1 };
+  const driveIn = { throttle: 0, brake: 0, handbrake: 0, powerScale: 1 };
   const forces = { drive: new Float64Array(4), brake: new Float64Array(4) };
   const wheelIn = layout.map((w) => ({ front: w.front, load: 0, gripMu: spec.tyre.mu, inContact: false }));
   const wheelAngles = new Float64Array(2);
@@ -229,6 +232,33 @@ export function createVehicle(physics, {
     input.steer = Number.isFinite(steer) ? Math.max(-1, Math.min(1, steer)) : 0;
   }
 
+  /** PH.1 auxiliary controls: rear handbrake (0..1) and power scale (nitro). */
+  function setAux(handbrake = 0, powerScale = 1) {
+    aux.handbrake = Number.isFinite(handbrake) ? Math.max(0, Math.min(1, handbrake)) : 0;
+    aux.powerScale = Number.isFinite(powerScale) && powerScale > 0 ? Math.min(3, powerScale) : 1;
+  }
+
+  /**
+   * Floating origin support: the world was shifted by (-dx, -dy, -dz)
+   * (physicsWorld.shiftOrigin). Move the stored render poses and the last
+   * safe pose by the same amount so interpolation and NaN recovery stay
+   * in the new frame.
+   */
+  function shiftFrame(dx, dy, dz) {
+    for (const p of [pose.prev.p, pose.curr.p, safePose.p]) {
+      p.x -= dx;
+      p.y -= dy;
+      p.z -= dz;
+    }
+    for (const wr of wheelRender) {
+      wr.contactPoint.x -= dx; wr.contactPoint.y -= dy; wr.contactPoint.z -= dz;
+      wr.hardPoint.x -= dx; wr.hardPoint.y -= dy; wr.hardPoint.z -= dz;
+    }
+    telemetry.position.x -= dx;
+    telemetry.position.y -= dy;
+    telemetry.position.z -= dz;
+  }
+
   function forwardSpeed() {
     body.rotation(q);
     body.linvel(v);
@@ -278,7 +308,11 @@ export function createVehicle(physics, {
     controller.setWheelSteering(3, 0);
 
     // Drive and brakes.
-    drivetrain.update(input, speedFwd, wheelIn, forces);
+    driveIn.throttle = input.throttle;
+    driveIn.brake = input.brake;
+    driveIn.handbrake = aux.handbrake;
+    driveIn.powerScale = aux.powerScale;
+    drivetrain.update(driveIn, speedFwd, wheelIn, forces);
     for (let i = 0; i < 4; i++) {
       controller.setWheelEngineForce(i, forces.drive[i]);
       // Rapier's brake value is the per-step impulse cap, so force × dt.
@@ -465,6 +499,7 @@ export function createVehicle(physics, {
     telemetry.yaw = ypr.yaw;
     telemetry.roll = ypr.roll;
     telemetry.steerAngle = steering.angle;
+    telemetry.nitro = drivetrain.state.powerScale > 1 ? drivetrain.state.powerScale : 0;
   }
 
   /** Teleport (recovery / test setup). Zeroes all motion. */
@@ -526,7 +561,10 @@ export function createVehicle(physics, {
     wheelRender,
     touchdown,
     input,
+    aux,
     setInput,
+    setAux,
+    shiftFrame,
     preStep,
     postStep,
     reset,

@@ -52,6 +52,11 @@ export function createPhysicsWorld(RAPIER, {
     surfaceByCollider.set(collider.handle, surfaceId);
   }
 
+  /** Forget a collider's surface tag; call when the collider is removed (PH.1 streaming). */
+  function untagSurface(collider) {
+    if (collider) surfaceByCollider.delete(collider.handle);
+  }
+
   function surfaceOf(colliderOrHandle) {
     if (colliderOrHandle == null) return null;
     const handle = typeof colliderOrHandle === 'number' ? colliderOrHandle : colliderOrHandle.handle;
@@ -129,6 +134,25 @@ export function createPhysicsWorld(RAPIER, {
     });
   }
 
+  /**
+   * PH.1: make colliders created or moved since the last step visible to
+   * scene queries (the vehicle's wheel rays) before the next step. Rapier
+   * refreshes its broad-phase only inside world.step(), so without this the
+   * first step after spawning or shifting the origin casts against stale
+   * bounds and the wheels see no ground for one step. Rapier skips a step
+   * of exactly zero length, so this runs a 1 µs step (a body at 100 m/s
+   * moves 0.1 mm); it is not counted in simTime or the step statistics.
+   */
+  const REFRESH_DT = 1e-6;
+  function refreshQueries() {
+    assertLive();
+    const dt = world.timestep;
+    world.timestep = REFRESH_DT;
+    world.step(eventQueue);
+    world.timestep = dt;
+    eventQueue.clear();
+  }
+
   function counts() {
     if (disposed) return { bodies: 0, colliders: 0, activeBodies: 0 };
     let active = 0;
@@ -155,13 +179,19 @@ export function createPhysicsWorld(RAPIER, {
     stepHz,
     maxSteps,
     tagSurface,
+    untagSurface,
     surfaceOf,
     onCollision,
     stepOnce,
     advance,
     shiftOrigin,
+    refreshQueries,
     counts,
     dispose,
+    /** Number of collider surface tags held (PH.1 leak check). */
+    get surfaceTagCount() {
+      return surfaceByCollider.size;
+    },
     get alpha() {
       return accumulator / stepSec;
     },

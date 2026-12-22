@@ -1,0 +1,107 @@
+/**
+ * Physics-mode selection and competitive-rules separation (PH.1).
+ *
+ * Two isolated modes:
+ *   legacy - the existing game simulation, unchanged. The default, and the
+ *            only mode production players get.
+ *   nvde   - the NVDE (Rapier) rigid-body car on the real highway. Opt-in
+ *            for development with ?physics=nvde. Never default until the
+ *            founder authorises a migration.
+ *
+ * This module is tiny and dependency-free on purpose: the default game
+ * imports it, and it must not pull in any physics code (Rapier and the
+ * NVDE modules are loaded with a dynamic import only in nvde mode).
+ */
+export const PHYSICS_MODES = Object.freeze({ LEGACY: 'legacy', NVDE: 'nvde' });
+export const DEFAULT_PHYSICS_MODE = PHYSICS_MODES.LEGACY;
+
+/** Scoring / physics rule sets. Results are only comparable within one id. */
+export const RULESETS = Object.freeze({
+  legacy: Object.freeze({
+    id: 'legacy-v1',
+    physicsVersion: 'legacy',
+    leaderboardEligible: true,
+    label: 'Legacy',
+  }),
+  nvde: Object.freeze({
+    id: 'nvde-ph1-experimental',
+    physicsVersion: 'nvde-0.2.0-ph1',
+    leaderboardEligible: false,
+    label: 'NVDE Experimental (PH.1)',
+  }),
+});
+
+/** Car with an approved NVDE physics configuration (PH.1 is Aventador-only). */
+export const NVDE_CAR_ID = 'nitro-xgt';
+
+/** Resolve the mode from a query string. Anything unknown → legacy. */
+export function resolvePhysicsMode(search = '') {
+  let value = null;
+  try {
+    value = new URLSearchParams(search).get('physics');
+  } catch {
+    value = null;
+  }
+  const v = String(value || '').trim().toLowerCase();
+  return v === PHYSICS_MODES.NVDE ? PHYSICS_MODES.NVDE : DEFAULT_PHYSICS_MODE;
+}
+
+/** True when the URL explicitly asks for a mode (founder comparison). */
+export function isExplicitModeRequest(search = '') {
+  try {
+    return new URLSearchParams(search).has('physics');
+  } catch {
+    return false;
+  }
+}
+
+export function rulesetFor(mode) {
+  return mode === PHYSICS_MODES.NVDE ? RULESETS.nvde : RULESETS.legacy;
+}
+
+/**
+ * The single gate any global-leaderboard submission must pass. NVDE runs
+ * are experimental and must never reach Omkumar's leaderboard.
+ */
+export function isLeaderboardEligible(mode) {
+  return rulesetFor(mode).leaderboardEligible === true;
+}
+
+/** localStorage keys: NVDE never reads or writes the legacy best score. */
+export function storageKeys(mode) {
+  return mode === PHYSICS_MODES.NVDE
+    ? { bestScore: 'nhrx_nvde_ph1_best', results: 'nhrx_nvde_ph1_results' }
+    : { bestScore: 'highScore', results: null };
+}
+
+/**
+ * URL for the same page in the other mode, keeping the comparison
+ * settings (car, weather, quality) so both runs are like for like.
+ */
+export function buildModeSwitchUrl(href, targetMode, { car = null, weather = null, quality = null } = {}) {
+  const url = new URL(href);
+  url.searchParams.set('physics', targetMode === PHYSICS_MODES.NVDE ? PHYSICS_MODES.NVDE : PHYSICS_MODES.LEGACY);
+  if (car) url.searchParams.set('car', car);
+  if (weather != null && Number.isFinite(Number(weather))) url.searchParams.set('weather', String(Number(weather)));
+  if (quality) url.searchParams.set('quality', String(quality));
+  return url.toString();
+}
+
+/** Comparison settings carried in the URL (only honoured with an explicit ?physics=). */
+export function readComparisonParams(search = '') {
+  let p;
+  try {
+    p = new URLSearchParams(search);
+  } catch {
+    return { car: null, weather: null, quality: null };
+  }
+  const w = p.get('weather');
+  const weather = w != null && /^\d+$/.test(w) ? Number(w) : null;
+  const car = p.get('car');
+  const quality = p.get('quality');
+  return {
+    car: car && /^[a-z0-9-]{1,40}$/i.test(car) ? car : null,
+    weather,
+    quality: quality && /^[A-Z_0-9]{2,12}$/i.test(quality) ? quality.toUpperCase() : null,
+  };
+}

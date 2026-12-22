@@ -684,9 +684,14 @@ export function createRampAsset(scene) {
     return false;
   }
 
+  /** Read-only view of the live challenges (NVDE PH.1 builds colliders from it). */
+  function getChallenges() {
+    return challenges;
+  }
   return {
     update,
     resetWithSeed,
+    getChallenges,
     evaluatePlayerInteraction,
     getClearLaneForTraffic,
     isBlockedForTrafficSpawn,

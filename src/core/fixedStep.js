@@ -78,6 +78,11 @@ export function createFixedStepClock({ stepHz = FIXED_STEP_HZ, maxSteps = FIXED_
       droppedSec = 0;
     },
 
+    /** Fraction of a step waiting in the accumulator (0..1), for render interpolation. */
+    get alpha() {
+      return Math.max(0, Math.min(1, accumulator / stepSec));
+    },
+
     getState() {
       return {
         stepHz,
