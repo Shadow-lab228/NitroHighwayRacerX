@@ -182,7 +182,13 @@ holds speed with throttle; nothing is scripted afterwards):
 The banner afterwards shows total roll and airtime; the diagnostics report
 includes the full scenario record (contact sequence, bump-stop steps,
 chassis contacts, landing). Verified in the real game in headless Chromium
-(left-wheel scenario at 60 km/h: teleport, ramp climb, roll; see evidence).
+(evidence 08, 09): `ramp-left` at 60 km/h on the real highway gave total roll
+190°, peak roll rate 162°/s, airtime 0.2 s, front-left wheel first, 17
+chassis contacts and one automatic recovery, against 178°, 164°/s, 0.2 s,
+front-left first and 15 contacts in the Node study on a flat road. The
+in-game "AIRBORNE" banner can show while the car tips over the ramp edge
+with no wheel touching; the telemetry is right, the banner wording is
+Legacy's.
 
 ## 6. Diagnostics (NVDE, F8 or `&diag=1`)
 
@@ -231,8 +237,10 @@ sampling is a typed-array write.
   exercised by the drive itself.
 - Measures separately: **rendered frames** (rAF intervals: FPS and
   percentiles, GPU/display dependent), **frame work** (main-thread CPU per
-  frame) and **simulation** (CPU time of every fixed step, same timer in
-  both modes), plus dropped steps, simulated-per-wall-second ratio,
+  frame) and **simulation** (CPU time of every fixed step: the whole game
+  update for that step, i.e. physics plus gameplay, traffic AI, scenery
+  scrolling and HUD, same timer in both modes; the physics-only cost is in
+  the NVDE diagnostics and the Node CPU benchmark), plus dropped steps, simulated-per-wall-second ratio,
   slow-motion seconds, quality changes, colliders/bodies (NVDE), heap, and
   per-phase figures.
 - Never saves or submits a score: best-score writes are disabled while it
@@ -245,6 +253,18 @@ sampling is a typed-array write.
   numbers do not represent real hardware.
 - Output: results panel with *Download JSON*, *Copy JSON*, *Run again*;
   `window.__NHRX_BENCH__` for automation; the JSON is also logged.
+
+Headless check (`ph1h-evidence/benchmark-legacy-headless.json`, screenshot
+07): the Legacy benchmark completed the full 10 s profile (600 steps, all
+five phases, 2 crashes counted and continued, quality locked at LOW, no
+score saved) and flagged the software renderer. Its numbers (0.3 FPS,
+Legacy step p50 6.5 ms with SwiftShader on the same 4 CPUs, 381 s of slow
+motion) describe this VM, not any real device; they show the tool works.
+The NVDE benchmark (`benchmark-nvde-headless.json`) also completed: 601
+steps, all five phases, quality locked, timer resolution 0.1 ms, whole-step
+p50 6.4 ms against Legacy's 6.5 ms on the same VM (so NVDE's complete game
+step costs about the same as Legacy's here), max 61 colliders, 11 bodies,
+no crash ends a run.
 
 ## 8. CPU and download measurements
 
@@ -283,7 +303,19 @@ and an invalid mode).
 page load, Home Hub, Garage, car list, physics initialisation (NVDE), race
 start, restart, return to the Home Hub, mode switch, invalid URL values;
 every response's status and MIME type; console errors and page errors.
-Results are in `ph1h-evidence/startup-audit.json` and §9 of the report.
+Results (`ph1h-evidence/startup-audit.json`):
+
+| Run | Requests | Failed / 4xx-5xx | Wrong MIME | Console errors | Physics files | Lifecycle |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/` | 116 | 0 | 0 | 0 | 0 | Home Hub |
+| `?physics=legacy` | 119 | 0 | 0 | 0 | 0 | Hub, Garage, cars, race, pause, back to Hub |
+| `?physics=nvde&diag=1` | 139 | 0 | 0 | 0 | 19 | Hub, Garage, physics ready, race, drives, end run, restart, back to Hub, switch link |
+| invalid values | 116 | 0 | 0 | 0 | 0 | falls back to Legacy |
+
+Only Chromium's autoplay warnings appear (audio contexts are created
+suspended and resumed on the first input, as browsers require). Error
+screens were captured without WebGL and with Rapier blocked (evidence 01,
+02).
 
 Not verifiable here and marked UNVERIFIED: Safari (macOS and iOS), real
 GPUs, touch hardware, Android browsers, audio activation on real devices.
@@ -401,7 +433,30 @@ in `test/physics-isolation.test.js`, and the LB.1 eligibility test.
 7. Digital steering saturates the tyres at speed; optional assist only.
 8. No hosted preview: Vercel refused project creation (§15).
 
-## 15. Hosted preview
+## 15. Evidence files (`docs/physics/ph1h-evidence/`)
+
+| File | What it shows |
+| --- | --- |
+| 01_no_webgl_error_screen.jpg | boot guard with WebGL disabled |
+| 02_nvde_load_failure_screen.jpg | NVDE with the Rapier file blocked |
+| 03_home_hub_legacy.jpg, 04_legacy_racing_with_mode_panel.jpg | Legacy Home Hub and racing, mode panel with the checklist button |
+| 05_nvde_racing_diagnostics.jpg | NVDE racing with the extended overlay (real frame times, timer resolution) |
+| 06_acceptance_checklist.jpg | the checklist, 18 items Not tested |
+| 07_benchmark_result_legacy.jpg | Legacy benchmark result panel |
+| 07_benchmark_result_nvde.jpg | NVDE benchmark result panel |
+| 08_scenario_left_wheels_on_ramp.jpg, 09_scenario_result.jpg | `ramp-left` at 60 km/h in the real game |
+| startup-audit.json, browser-evidence.json | audit and capture logs |
+| benchmark-legacy-headless.json, benchmark-nvde-headless.json | full benchmark results (software renderer) |
+| cpu-bench.json, ramp-study.json/.txt, handling-study.json | Node measurements |
+
+All browser evidence is headless Chromium 158 with SwiftShader: frames take
+seconds, so screenshots show behaviour and layout, never performance.
+Weather changes, all camera modes, traffic collisions and mobile layout
+were not captured as screenshots in the time available (a single scenario
+takes about 8 minutes to render); they are covered by code review, tests
+and the founder checklist.
+
+## 16. Hosted preview
 
 `create_project nitrox-ph1-highway` on the connected Vercel team returned
 **403 forbidden: "You don't have permission to create the project."**

@@ -1,0 +1,195 @@
+{
+  "kind": "nhrx-benchmark",
+  "version": "ph1h-bench-1",
+  "createdAt": "2026-12-22T20:41:30.137Z",
+  "mode": "nvde",
+  "rulesetId": "nvde-ph1-experimental",
+  "conditions": {
+    "seed": 1337,
+    "durationSimSec": 10,
+    "simulatedSec": 10.02,
+    "wallSec": 447.1,
+    "qualityAtStart": "LOW",
+    "qualityAtEnd": "LOW",
+    "governor": "locked for the benchmark",
+    "profile": [
+      "normal-driving",
+      "high-speed-nitro",
+      "steering-slalom",
+      "braking",
+      "ramp-approach"
+    ],
+    "physicsVersion": "nvde-0.2.0-ph1",
+    "car": "nitro-xgt",
+    "weather": "☀ SUNNY AFTERNOON",
+    "viewport": {
+      "w": 640,
+      "h": 360,
+      "dpr": 1
+    },
+    "seededRandom": 1337,
+    "slowMotionLostSec": 393.13
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platformHint": "Linux",
+    "hardwareConcurrency": 4,
+    "deviceMemoryGB": 16,
+    "touch": false,
+    "screen": {
+      "w": 640,
+      "h": 360,
+      "dpr": 1
+    },
+    "viewport": {
+      "w": 640,
+      "h": 360
+    },
+    "gl": {
+      "webgl2": true,
+      "vendor": "Google Inc. (Google)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "maxTextureSize": 8192
+    },
+    "softwareRenderer": true,
+    "wasm": true,
+    "crossOriginIsolated": false,
+    "timerResolutionMs": 0.1
+  },
+  "measurementValidity": "SOFTWARE RENDERER: rendered-frame numbers do not represent real hardware. Simulation-step CPU numbers are still meaningful only for this machine.",
+  "rendered": {
+    "n": 205,
+    "mean": 2150.68,
+    "p50": 2301.2,
+    "p95": 4679.2,
+    "p99": 7360.4,
+    "max": 9639.2,
+    "min": 17.2,
+    "avgFps": 0.46,
+    "p50Fps": 0.43,
+    "p99Fps": 0.14,
+    "note": "intervals between requestAnimationFrame callbacks"
+  },
+  "frameWork": {
+    "n": 205,
+    "mean": 105.516,
+    "p50": 31.1,
+    "p95": 64.4,
+    "p99": 86.5,
+    "max": 9634,
+    "min": 12.6,
+    "note": "main-thread CPU time inside the frame callback (simulation + scene + render submission)"
+  },
+  "simulation": {
+    "n": 601,
+    "mean": 7.525,
+    "p50": 6.4,
+    "p95": 14,
+    "p99": 18.7,
+    "max": 22.1,
+    "min": 4,
+    "stepsMeasured": 601,
+    "droppedSec": 0,
+    "droppedSteps": 0,
+    "simulatedPerWallSecond": 0.022,
+    "note": "CPU time of each fixed 1/60 s simulation step (all steps of the run, not a window)"
+  },
+  "phases": [
+    {
+      "name": "normal-driving",
+      "startSimSec": 0,
+      "endSimSec": 1.733,
+      "frames": 38,
+      "avgFps": 0.5,
+      "frameP95Ms": 4910.5,
+      "simStepP95Ms": 15.1
+    },
+    {
+      "name": "high-speed-nitro",
+      "startSimSec": 1.733,
+      "endSimSec": 3.417,
+      "frames": 34,
+      "avgFps": 0.4,
+      "frameP95Ms": 3852.9,
+      "simStepP95Ms": 12.1
+    },
+    {
+      "name": "steering-slalom",
+      "startSimSec": 3.417,
+      "endSimSec": 5.1,
+      "frames": 34,
+      "avgFps": 0.4,
+      "frameP95Ms": 4841.3,
+      "simStepP95Ms": 15.9
+    },
+    {
+      "name": "braking",
+      "startSimSec": 5.1,
+      "endSimSec": 6.033,
+      "frames": 19,
+      "avgFps": 0.4,
+      "frameP95Ms": 5166,
+      "simStepP95Ms": 12.9
+    },
+    {
+      "name": "ramp-approach",
+      "startSimSec": 6.033,
+      "endSimSec": 10.017,
+      "frames": 80,
+      "avgFps": 0.5,
+      "frameP95Ms": 4377.9,
+      "simStepP95Ms": 13.1
+    }
+  ],
+  "qualityChanges": [],
+  "governorState": {
+    "mode": "auto",
+    "rungIndex": 0,
+    "rungCount": 4,
+    "current": {
+      "presetId": "LOW",
+      "prScale": 1
+    },
+    "emaMs": 16.67,
+    "targetMs": 16.67,
+    "overMs": 0,
+    "underMs": 0,
+    "changes": 0,
+    "lastEvent": null
+  },
+  "extremes": {
+    "maxColliders": 61,
+    "maxBodies": 11,
+    "maxActiveBodies": 1,
+    "maxTraffic": 0
+  },
+  "modeCounters": {
+    "bodies": 11,
+    "colliders": 61,
+    "activeBodies": 1,
+    "surfaceTags": 57,
+    "roadSegments": 8,
+    "obstacleColliders": 1,
+    "highwayColliders": 57,
+    "trafficBodiesActive": 0,
+    "trafficPool": 10,
+    "rebases": 0,
+    "cameraSnaps": 1
+  },
+  "heapMB": {
+    "start": 18.405914306640625,
+    "end": 18.405914306640625,
+    "max": 18.405914306640625
+  },
+  "endedEarly": null,
+  "crashes": {
+    "count": 0,
+    "list": [],
+    "note": "NVDE collisions are physical and never end a run"
+  },
+  "competitive": {
+    "leaderboardSubmitted": false,
+    "scoreSaved": false,
+    "note": "benchmark runs are never eligible and never saved"
+  }
+}

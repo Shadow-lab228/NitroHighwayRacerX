@@ -10,6 +10,8 @@ function fmt(n, d = 2) {
 }
 
 const RAD2DEG = 180 / Math.PI;
+/** Whole numbers above 10 FPS, one decimal below (slow devices read as 0 otherwise). */
+const fmtFps = (n) => fmt(n, Number.isFinite(n) && n < 10 ? 1 : 0);
 
 /**
  * Warnings derived from measurements (PH.1H). Thresholds follow the
@@ -105,7 +107,7 @@ export function createNvdeDiagnostics(root = document.body) {
     const warn = [...(extra.warnings || []), ...deriveWarnings(d, extra)].filter(Boolean);
     body.textContent = [
       `NVDE ${d.physicsVersion} · ${d.rulesetId}`,
-      `FPS now ${fmt(extra.fps, 0)} · avg ${fmt(fr.avgFps, 0)} (60 s) · run avg ${fmt(fr.lifetimeAvgFps, 0)}`,
+      `FPS now ${fmtFps(extra.fps)} · avg ${fmtFps(fr.avgFps)} (60 s) · run avg ${fmtFps(fr.lifetimeAvgFps)}`,
       `frame ms p50 ${fmt(fr.p50, 1)} p95 ${fmt(fr.p95, 1)} p99 ${fmt(fr.p99, 1)} max ${fmt(fr.max, 1)}`,
       `physics step ms p50 ${fmt(st.p50, 3)} p95 ${fmt(st.p95, 3)} p99 ${fmt(st.p99, 3)} max ${fmt(st.max, 3)}`,
       `streaming ms mean ${fmt(d.timing.streaming.mean, 3)} · dropped ${extra.droppedSteps ?? 0} steps (${fmt(extra.droppedSec, 2)} s)`,
