@@ -9,6 +9,7 @@ was unreachable. The exact pinned builds are now vendored here and
 | --- | --- | --- | --- |
 | Three.js | 0.165.0 | npm `three@0.165.0` | MIT |
 | PeerJS | 1.5.4 | npm `peerjs@1.5.4` | MIT |
+| Rapier 3D (compat) | 0.21.0 | npm `@dimforge/rapier3d-compat@0.21.0` | Apache-2.0 |
 
 ## Contents
 
@@ -23,10 +24,21 @@ was unreachable. The exact pinned builds are now vendored here and
 - `peerjs@1.5.4/peerjs.min.js` — the PeerJS browser bundle
   (exposes `window.Peer`, as before).
 
+- `rapier3d-compat@0.21.0/rapier.mjs` — Rapier's official JS bindings with
+  the WebAssembly inlined as base64 (one ES module, no bundler needed), copied
+  byte-for-byte from the npm package's `dist/rapier.mjs`, plus its Apache-2.0
+  `LICENSE`. **Development-only for now:** it is loaded lazily by the NVDE
+  physics lab (`physics-lab.html`) and the `node:test` suites. `index.html`
+  never loads it (asserted by `test/physics-isolation.test.js`). The file's
+  last line references a source map that is not vendored; browsers only ask
+  for it when devtools are open. 4,340,292 bytes raw, 1,652,936 gzip -9,
+  1,196,057 brotli -q 11.
+
 ## Integrity (SHA-256 of the vendored files)
 
 ```
 5916c8dfb5f4e3eede312de305345868d4a0a8105383b080c6985565d6e79b46  three@0.165.0/build/three.module.js
+02dc6a4e2fffc013bab08fbb44fa68f501d8303615e9afe4c7d89ad4eedda0d0  rapier3d-compat@0.21.0/rapier.mjs
 ad5d8870d1e389914f9cba8d35be313c4327c69ee0a221e482e9bf7621136fe5  peerjs@1.5.4/peerjs.min.js
 cc54e930544deb21180d2b3425138556b7e4d27a01c8f58caf132eb8d8b731a5  three@0.165.0/examples/jsm/loaders/DRACOLoader.js
 32e8ea1535e3016302dec82371beccd60e9cd371ee09fd8daee2ac45e8148a56  three@0.165.0/examples/jsm/loaders/GLTFLoader.js
