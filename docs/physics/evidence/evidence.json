@@ -1,0 +1,1296 @@
+{
+  "note": "Scenario telemetry and screenshots: run 2 (scenario 8 re-captured after a capture-condition fix). Lab timing, render-free benchmarks: run 1 (same build of the physics code apart from telemetry/capture fixes that do not change stepping). Headless Chromium 158 on Linux x64 with SwiftShader software WebGL: frame rates are NOT representative of real GPUs.",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "hardwareConcurrency": 4,
+    "deviceMemory": 16,
+    "webgl2": true,
+    "gpuRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "scenarios": {
+    "normalDriving": {
+      "t": {
+        "version": 1,
+        "simTime": 4.133333333333324,
+        "speedMs": 28.433482656901685,
+        "speedKmh": 102.36053756484607,
+        "throttle": 0,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 0,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          -3.334474370657486e-09,
+          -3.3343272663620667e-09,
+          -7.933134521544434e-09,
+          -7.932981694309818e-09
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          2.155366128235228e-06,
+          2.155359165401548e-06,
+          2.5021135673165603e-06,
+          2.502110022306034e-06
+        ],
+        "wheelSurface": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "suspensionCompression": [
+          0.7285194993019103,
+          0.7285185058911641,
+          0.6785841186841328,
+          0.6785833239555358
+        ],
+        "wheelLoadN": [
+          3792.525146484375,
+          3792.504638671875,
+          4064.49755859375,
+          4064.47509765625
+        ],
+        "wheelInContact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "groundedWheels": 4,
+        "airborne": false,
+        "chassisContact": false,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 0,
+        "position": {
+          "x": 2.4271350866911234e-06,
+          "y": 0.0006282627582550049,
+          "z": -60.33632278442383
+        },
+        "linearVelocity": {
+          "x": 1.7960674085770734e-06,
+          "y": -0.05983863025903702,
+          "z": -28.433557510375977
+        },
+        "angularVelocity": {
+          "x": 0.016891197615612735,
+          "y": -4.53794962954141e-08,
+          "z": -5.42329512721557e-07
+        },
+        "pitch": -0.005241630739056187,
+        "yaw": -6.091920589141805e-08,
+        "roll": 4.885291424508733e-07,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [],
+        "firstTime": 0,
+        "spreadSec": 0,
+        "peakLoadN": 0,
+        "active": false
+      }
+    },
+    "terrain": {
+      "t": {
+        "version": 1,
+        "simTime": 10.300000000000091,
+        "speedMs": 12.718391701547537,
+        "speedKmh": 45.78621012557113,
+        "throttle": 0,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 0,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          0.002206721765396307,
+          0.0011005594640017171,
+          0.015374507162833296,
+          0.016127089289291685
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0.7605718265218308,
+          0.010658933957951332,
+          1.0000000864817125,
+          0
+        ],
+        "wheelSurface": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "suspensionCompression": [
+          0.6725264986356099,
+          0.8150149782498677,
+          0.5766307711601256,
+          0.5505571166674295
+        ],
+        "wheelLoadN": [
+          1595.7579345703125,
+          3834.45556640625,
+          3866.326171875,
+          0
+        ],
+        "wheelInContact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "groundedWheels": 4,
+        "airborne": false,
+        "chassisContact": false,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 0,
+        "position": {
+          "x": 39.991661071777344,
+          "y": 0.284419983625412,
+          "z": -41.7444953918457
+        },
+        "linearVelocity": {
+          "x": -0.24647878110408783,
+          "y": 0.09010691195726395,
+          "z": -12.71639347076416
+        },
+        "angularVelocity": {
+          "x": 0.05769041290248045,
+          "y": 0.05678253213600466,
+          "z": 0.500643746040608
+        },
+        "pitch": 0.0055130686280664455,
+        "yaw": 0.008919056231804771,
+        "roll": -0.03138490933863953,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [],
+        "firstTime": 0,
+        "spreadSec": 0,
+        "peakLoadN": 0,
+        "active": false
+      }
+    },
+    "fullRampAir": {
+      "t": {
+        "version": 1,
+        "simTime": 15.600000000000355,
+        "speedMs": 30.59828610128847,
+        "speedKmh": 110.15382996463849,
+        "throttle": 0,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 0,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wheelSurface": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "suspensionCompression": [
+          0.49999996026357,
+          0.49999996026357,
+          0.49999996026357,
+          0.49999996026357
+        ],
+        "wheelLoadN": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wheelInContact": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "groundedWheels": 0,
+        "airborne": true,
+        "chassisContact": false,
+        "airTimeSec": 0.08333333333333333,
+        "landingIntensity": 0,
+        "collisionIntensity": 0,
+        "position": {
+          "x": -40.03207015991211,
+          "y": 2.043551206588745,
+          "z": -73.43701171875
+        },
+        "linearVelocity": {
+          "x": -0.048335473984479904,
+          "y": 3.706976890563965,
+          "z": -30.37811851501465
+        },
+        "angularVelocity": {
+          "x": -0.15177503008524845,
+          "y": 0.0003055396414445788,
+          "z": 0.004217408794531029
+        },
+        "pitch": 0.1398859951589118,
+        "yaw": 0.0014968535181833212,
+        "roll": 0.0008725330515468285,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [],
+        "firstTime": 0,
+        "spreadSec": 0,
+        "peakLoadN": 0,
+        "active": false
+      }
+    },
+    "fullRampLanding": {
+      "t": {
+        "version": 1,
+        "simTime": 17.133333333333642,
+        "speedMs": 30.178820854008457,
+        "speedKmh": 108.64375507443044,
+        "throttle": 1,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 14576.709357133137,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          9.84278309077682e-07,
+          9.840241265524333e-07,
+          2.781420132112887e-06,
+          2.7812917384760883e-06
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0.4125999174098254,
+          0.4119829538118453,
+          0.4404630260166391,
+          0.44007666274083707
+        ],
+        "wheelSurface": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "suspensionCompression": [
+          0.6127768158912658,
+          0.6129621863365172,
+          0.695517599582672,
+          0.6956968108812966
+        ],
+        "wheelLoadN": [
+          2304.061767578125,
+          2307.51220703125,
+          5036.0615234375,
+          5040.48291015625
+        ],
+        "wheelInContact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "groundedWheels": 4,
+        "airborne": false,
+        "chassisContact": false,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 0,
+        "position": {
+          "x": -40.10379409790039,
+          "y": 0.014106452465057373,
+          "z": -118.90162658691406
+        },
+        "linearVelocity": {
+          "x": -0.04198045656085014,
+          "y": -0.22475047409534454,
+          "z": -30.182371139526367
+        },
+        "angularVelocity": {
+          "x": 0.03100369979369463,
+          "y": 2.0759304994705373e-05,
+          "z": 7.790812390449373e-05
+        },
+        "pitch": 0.009667855226989572,
+        "yaw": 0.0013907750459918936,
+        "roll": -3.067291430488327e-05,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "firstTime": 16.716666666667,
+        "spreadSec": 0.01666666666666572,
+        "peakLoadN": 31456.810546875,
+        "active": false,
+        "airTimeSec": 1.183333333333334
+      }
+    },
+    "rightRamp60": {
+      "t": {
+        "version": 1,
+        "simTime": 21.93333333333337,
+        "speedMs": 16.46134852198919,
+        "speedKmh": 59.260854679161085,
+        "throttle": 1,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 18000,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          0,
+          0,
+          0.0016222485819990865,
+          0.010270457613611714
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0,
+          0,
+          0.5929290537521874,
+          0
+        ],
+        "wheelSurface": [
+          null,
+          null,
+          "asphalt",
+          "concrete"
+        ],
+        "suspensionCompression": [
+          0.49999996026357,
+          0.49999996026357,
+          0.7076042294502257,
+          0.5006690224011738
+        ],
+        "wheelLoadN": [
+          0,
+          0,
+          3268.285400390625,
+          0
+        ],
+        "wheelInContact": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "groundedWheels": 2,
+        "airborne": false,
+        "chassisContact": true,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 8074.1640625,
+        "position": {
+          "x": -79.9200210571289,
+          "y": 0.5142101645469666,
+          "z": -67.53975677490234
+        },
+        "linearVelocity": {
+          "x": -0.2782564163208008,
+          "y": 0.9974789023399353,
+          "z": -16.448633193969727
+        },
+        "angularVelocity": {
+          "x": -0.017323726728702776,
+          "y": 8.132238506039502e-05,
+          "z": 1.4066997978394802
+        },
+        "pitch": 0.10637372063324109,
+        "yaw": -0.0007656203027879118,
+        "roll": 0.43265159435478373,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "firstTime": 16.716666666667,
+        "spreadSec": 0.01666666666666572,
+        "peakLoadN": 31456.810546875,
+        "active": false,
+        "airTimeSec": 1.183333333333334
+      }
+    },
+    "leftRamp60": {
+      "t": {
+        "version": 1,
+        "simTime": 28.266666666666342,
+        "speedMs": 16.23489330911513,
+        "speedKmh": 58.44561591281447,
+        "throttle": 1,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 18000,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          0,
+          0,
+          -0.005986014494397486,
+          0.00154311189730463
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0,
+          0,
+          0,
+          0.9310987733799779
+        ],
+        "wheelSurface": [
+          null,
+          null,
+          "concrete",
+          "asphalt"
+        ],
+        "suspensionCompression": [
+          0.49999996026357,
+          0.49999996026357,
+          0.5110841393470763,
+          0.7240366339683532
+        ],
+        "wheelLoadN": [
+          0,
+          0,
+          0,
+          3668.31005859375
+        ],
+        "wheelInContact": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "groundedWheels": 2,
+        "airborne": false,
+        "chassisContact": true,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 10266.1416015625,
+        "position": {
+          "x": -120.0680160522461,
+          "y": 0.5023635625839233,
+          "z": -67.45063018798828
+        },
+        "linearVelocity": {
+          "x": 0.3312692940235138,
+          "y": 0.9986268877983093,
+          "z": -16.218711853027344
+        },
+        "angularVelocity": {
+          "x": 0.027462332019601667,
+          "y": -0.0004218521207102477,
+          "z": -1.2379337713262328
+        },
+        "pitch": 0.10491447186004546,
+        "yaw": -0.002533497325263955,
+        "roll": -0.42560888595142743,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "firstTime": 16.716666666667,
+        "spreadSec": 0.01666666666666572,
+        "peakLoadN": 31456.810546875,
+        "active": false,
+        "airTimeSec": 1.183333333333334
+      }
+    },
+    "rightRamp120": [
+      {
+        "roll": 0.8540926688526603,
+        "pitch": 0.0954818461883416,
+        "yaw": -0.004079511676774785,
+        "airborne": true,
+        "chassisContact": false,
+        "angularVelocity": {
+          "x": -0.13199235612371643,
+          "y": 0.12988480986463444,
+          "z": 2.596123450842087
+        },
+        "groundedWheels": 0,
+        "speedKmh": 117.22444321382945
+      },
+      {
+        "roll": 3.141592239441949,
+        "pitch": -0.04905777994735244,
+        "yaw": -0.12292346824607528,
+        "airborne": false,
+        "chassisContact": true,
+        "angularVelocity": {
+          "x": -0.6852060955760664,
+          "y": 1.4966899091322164e-05,
+          "z": 0.00020941793241797957
+        },
+        "groundedWheels": 0,
+        "speedKmh": 83.84551454131564
+      },
+      {
+        "roll": -3.1415915971686412,
+        "pitch": 2.6267737892154666e-06,
+        "yaw": -0.12295818604287254,
+        "airborne": false,
+        "chassisContact": true,
+        "angularVelocity": {
+          "x": -1.3277433113821051e-06,
+          "y": -5.095737045351724e-09,
+          "z": 5.439847353032478e-06
+        },
+        "groundedWheels": 0,
+        "speedKmh": -3.154657521405049e-06
+      }
+    ],
+    "unevenLandingTouch": {
+      "t": {
+        "version": 1,
+        "simTime": 42.79999999999885,
+        "speedMs": 24.864572254861926,
+        "speedKmh": 89.51246011750294,
+        "throttle": 1,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 17530.663075048436,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wheelSurface": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "suspensionCompression": [
+          0.49999996026357,
+          0.49999996026357,
+          0.49999996026357,
+          0.49999996026357
+        ],
+        "wheelLoadN": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wheelInContact": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "groundedWheels": 0,
+        "airborne": false,
+        "chassisContact": true,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 13450.1044921875,
+        "position": {
+          "x": -79.87972259521484,
+          "y": 0.8041529655456543,
+          "z": -76.8655776977539
+        },
+        "linearVelocity": {
+          "x": -0.47218289971351624,
+          "y": 0.10957428067922592,
+          "z": -24.868309020996094
+        },
+        "angularVelocity": {
+          "x": -9.981089917959264e-05,
+          "y": -0.00028647205478906333,
+          "z": 0.5097180582285933
+        },
+        "pitch": 5.855356195883107e-06,
+        "yaw": -0.0067211292561856865,
+        "roll": 1.052309455791783,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [
+          "FL"
+        ],
+        "firstTime": 42.76666666666552,
+        "spreadSec": 0,
+        "peakLoadN": 0,
+        "active": false,
+        "airTimeSec": 0.16666666666666666
+      }
+    },
+    "unevenLanding": {
+      "t": {
+        "version": 1,
+        "simTime": 44.56666666666542,
+        "speedMs": 26.835097992236268,
+        "speedKmh": 96.60635277205057,
+        "throttle": 0,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 0,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          -3.90191577832186e-07,
+          -3.9202219171742e-07,
+          -9.210574981522369e-07,
+          -9.189083582115506e-07
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0.0003287808639746993,
+          0.0003290067865279878,
+          0.00033234729428274616,
+          0.00033260515376786566
+        ],
+        "wheelSurface": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "suspensionCompression": [
+          0.7385275165239968,
+          0.7385920882225036,
+          0.6943805416425068,
+          0.6944435238838195
+        ],
+        "wheelLoadN": [
+          3968.8642578125,
+          3966.138916015625,
+          4497.5390625,
+          4494.05224609375
+        ],
+        "wheelInContact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "groundedWheels": 4,
+        "airborne": false,
+        "chassisContact": false,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 0,
+        "position": {
+          "x": -78.44276428222656,
+          "y": -0.003238111734390259,
+          "z": -119.81732940673828
+        },
+        "linearVelocity": {
+          "x": 1.502747893333435,
+          "y": -0.06341668218374252,
+          "z": -26.7929744720459
+        },
+        "angularVelocity": {
+          "x": 0.02103393640912417,
+          "y": -8.057927449091949e-06,
+          "z": 0.0006267438874078793
+        },
+        "pitch": -0.004532472610094847,
+        "yaw": -0.05603996814195934,
+        "roll": -3.3890247336599316e-07,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [
+          "FL",
+          "RL",
+          "RR",
+          "FR"
+        ],
+        "firstTime": 43.08333333333217,
+        "spreadSec": 0.8499999999999517,
+        "peakLoadN": 19369.552734375,
+        "active": false,
+        "airTimeSec": 0.3
+      }
+    },
+    "dropLanding": {
+      "t": {
+        "version": 1,
+        "simTime": 4.766666666666655,
+        "speedMs": 15.917835516715124,
+        "speedKmh": 57.30420786017445,
+        "throttle": 0,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 0,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          -0.00034162369771110465,
+          -0.0003418501185691782,
+          0,
+          0
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0.008673821577156444,
+          0.008617300699254298,
+          0,
+          0
+        ],
+        "wheelSurface": [
+          "asphalt",
+          "asphalt",
+          null,
+          null
+        ],
+        "suspensionCompression": [
+          0.6617974638938903,
+          0.660201052824656,
+          0.49999996026357,
+          0.49999996026357
+        ],
+        "wheelLoadN": [
+          4254.24365234375,
+          4281.9833984375,
+          0,
+          0
+        ],
+        "wheelInContact": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "groundedWheels": 2,
+        "airborne": false,
+        "chassisContact": false,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 0,
+        "position": {
+          "x": -170.0004425048828,
+          "y": 0.21289902925491333,
+          "z": -36.772239685058594
+        },
+        "linearVelocity": {
+          "x": -0.0019172164611518383,
+          "y": -2.2680790424346924,
+          "z": -15.759377479553223
+        },
+        "angularVelocity": {
+          "x": 1.2567730743805652,
+          "y": -0.008376000477722094,
+          "z": -0.011689562555954339
+        },
+        "pitch": -0.1651142685308784,
+        "yaw": -0.0004960644755505943,
+        "roll": 0.000110274099084623,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [
+          "FL",
+          "FR"
+        ],
+        "firstTime": 4.716666666666655,
+        "spreadSec": 0,
+        "peakLoadN": 13030.0732421875,
+        "active": true,
+        "airTimeSec": 0.26666666666666666
+      }
+    },
+    "barrier": {
+      "t": {
+        "version": 1,
+        "simTime": 59.56666666666457,
+        "speedMs": -0.06451368972730527,
+        "speedKmh": -0.23224928301829897,
+        "throttle": 1,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 18000,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0.5019989261457916,
+          0.5023182366383878,
+          0.500097425071858,
+          0.5001252749090538
+        ],
+        "wheelSurface": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "suspensionCompression": [
+          0.6273332635561624,
+          0.6192645827929177,
+          0.741894781589508,
+          0.7340847849845885
+        ],
+        "wheelLoadN": [
+          2215.761474609375,
+          2074.69873046875,
+          5354.875,
+          5173.8798828125
+        ],
+        "wheelInContact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "groundedWheels": 4,
+        "airborne": false,
+        "chassisContact": true,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 8774.5703125,
+        "position": {
+          "x": 129.97702026367188,
+          "y": 0.009117096662521362,
+          "z": -116.54931640625
+        },
+        "linearVelocity": {
+          "x": -0.0022118447814136744,
+          "y": -0.05849955230951309,
+          "z": 0.06377673149108887
+        },
+        "angularVelocity": {
+          "x": -0.001903690627438945,
+          "y": 0.000790918168819659,
+          "z": 0.002396248995613947
+        },
+        "pitch": 0.012687257005011854,
+        "yaw": 4.1450506299428256e-05,
+        "roll": 0.00137109227227818,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "firstTime": 48.749999999998515,
+        "spreadSec": 0.09999999999999432,
+        "peakLoadN": 13048.30078125,
+        "active": false,
+        "airTimeSec": 0.26666666666666666
+      },
+      "peakCollisionN": 562668.8125
+    },
+    "dropLandingAfter": {
+      "t": {
+        "version": 1,
+        "simTime": 6.633333333333315,
+        "speedMs": 16.67683344632629,
+        "speedKmh": 60.03660040677465,
+        "throttle": 0,
+        "brake": 0,
+        "reversing": false,
+        "driveForceN": 0,
+        "engineRpm": null,
+        "gear": null,
+        "engineLoad": null,
+        "nitro": null,
+        "wheelSlipAngle": [
+          -1.3488880470730887e-05,
+          -1.348640101010166e-05,
+          1.8156903121068856e-05,
+          1.815881637766697e-05
+        ],
+        "wheelSlipRatio": null,
+        "wheelFrictionUse": [
+          0.013901813482302275,
+          0.013609912206348034,
+          0.0019747925939312813,
+          0.001966674054888536
+        ],
+        "wheelSurface": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "suspensionCompression": [
+          0.9847237070401509,
+          0.9848984479904174,
+          0.7613640427589415,
+          0.7615329225858052
+        ],
+        "wheelLoadN": [
+          3601.108154296875,
+          3617.375244140625,
+          5315.31298828125,
+          5336.1669921875
+        ],
+        "wheelInContact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "groundedWheels": 4,
+        "airborne": false,
+        "chassisContact": false,
+        "airTimeSec": 0,
+        "landingIntensity": 0,
+        "collisionIntensity": 0,
+        "position": {
+          "x": -169.94871520996094,
+          "y": 0.0117759108543396,
+          "z": -68.08123016357422
+        },
+        "linearVelocity": {
+          "x": 0.03216492384672165,
+          "y": 0.49395179748535156,
+          "z": -16.670677185058594
+        },
+        "angularVelocity": {
+          "x": 0.32942659451540457,
+          "y": 0.00021105747104674716,
+          "z": -0.0007753051456346343
+        },
+        "pitch": 0.017656142018006995,
+        "yaw": -0.0019093339479844625,
+        "roll": -4.326374114926812e-05,
+        "steerAngle": 0,
+        "finite": true
+      },
+      "td": {
+        "order": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "firstTime": 4.716666666666655,
+        "spreadSec": 0.16666666666666607,
+        "peakLoadN": 22605.65234375,
+        "active": false,
+        "airTimeSec": 0.26666666666666666
+      }
+    }
+  },
+  "labTiming_LOW": {
+    "fps": 16.130823142979395,
+    "frameMeanMs": 144.301265837271,
+    "frameP50Ms": 250,
+    "frameP95Ms": 250,
+    "frameP99Ms": 250,
+    "stepMeanMs": 0.1408000028729439,
+    "stepP50Ms": 0.10000000149011612,
+    "stepP95Ms": 0.4000000059604645,
+    "stepP99Ms": 0.5,
+    "stepMaxMs": 2.2000000001862645,
+    "stepSamples": 250,
+    "frameSamples": 79,
+    "totalSteps": 255,
+    "droppedSec": 7.416399999999996,
+    "counts": {
+      "bodies": 7,
+      "colliders": 25,
+      "activeBodies": 1
+    },
+    "heapMB": 48.065185546875,
+    "wasmMB": 1.3125,
+    "rapierLoad": {
+      "version": "0.21.0",
+      "importMs": 405.1999999997206,
+      "initMs": 45.200000000186265,
+      "totalMs": 450.39999999990687
+    },
+    "quality": "LOW",
+    "nanRecoveries": 0,
+    "renderer": {
+      "frameMs": 193.4,
+      "calls": 142,
+      "triangles": 201568,
+      "geometries": 154,
+      "textures": 26,
+      "heapMB": 48.1,
+      "governor": {
+        "mode": "auto",
+        "rungIndex": 3,
+        "rungCount": 4,
+        "current": {
+          "presetId": "LOW",
+          "prScale": 0.72
+        },
+        "emaMs": 199.3,
+        "targetMs": 16.67,
+        "overMs": 5183,
+        "underMs": 0,
+        "changes": 3,
+        "lastEvent": {
+          "rungIndex": 3,
+          "reason": "shed",
+          "emaMs": 185.39,
+          "presetId": "LOW",
+          "prScale": 0.72
+        }
+      }
+    }
+  },
+  "labTiming_HIGH_requested": {
+    "fps": 21.176162114785225,
+    "frameMeanMs": 122.43269260113055,
+    "frameP50Ms": 16.700000762939453,
+    "frameP95Ms": 250,
+    "frameP99Ms": 250,
+    "stepMeanMs": 0.18620690014855615,
+    "stepP50Ms": 0.10000000149011612,
+    "stepP95Ms": 0.5,
+    "stepP99Ms": 0.800000011920929,
+    "stepMaxMs": 1.1000000000931323,
+    "stepSamples": 145,
+    "frameSamples": 52,
+    "totalSteps": 155,
+    "droppedSec": 4.133266666666677,
+    "counts": {
+      "bodies": 7,
+      "colliders": 25,
+      "activeBodies": 1
+    },
+    "heapMB": 48.065185546875,
+    "wasmMB": 1.25,
+    "rapierLoad": {
+      "version": "0.21.0",
+      "importMs": 340.10000000009313,
+      "initMs": 42.39999999990687,
+      "totalMs": 382.5
+    },
+    "quality": "MEDIUM",
+    "nanRecoveries": 0,
+    "renderer": {
+      "frameMs": 168.6,
+      "calls": 150,
+      "triangles": 202158,
+      "geometries": 155,
+      "textures": 29,
+      "heapMB": 48.1,
+      "governor": {
+        "mode": "auto",
+        "rungIndex": 3,
+        "rungCount": 7,
+        "current": {
+          "presetId": "MEDIUM",
+          "prScale": 0.88
+        },
+        "emaMs": 179.72,
+        "targetMs": 18.18,
+        "overMs": 417,
+        "underMs": 0,
+        "changes": 3,
+        "lastEvent": {
+          "rungIndex": 3,
+          "reason": "shed",
+          "emaMs": 192.07,
+          "presetId": "MEDIUM",
+          "prScale": 0.88
+        }
+      }
+    }
+  },
+  "benchPhysics": {
+    "steps": {
+      "samples": 3000,
+      "meanMs": 0.08510000000024835,
+      "p50Ms": 0,
+      "p95Ms": 0.10000000009313226,
+      "p99Ms": 0.7999999998137355,
+      "maxMs": 12.5
+    },
+    "warmup": {
+      "firstStepMs": 1.7000000001862645,
+      "meanMs": 0.10666666666899498
+    },
+    "simulatedSeconds": 50,
+    "bodies": 7,
+    "colliders": 25,
+    "extraDynamicBodies": 0,
+    "nanRecoveries": 0,
+    "finite": true
+  },
+  "benchPhysicsTraffic40": {
+    "steps": {
+      "samples": 3000,
+      "meanMs": 0.0757666666659837,
+      "p50Ms": 0,
+      "p95Ms": 0.19999999972060323,
+      "p99Ms": 0.2999999998137355,
+      "maxMs": 23.699999999720603
+    },
+    "warmup": {
+      "firstStepMs": 0.39999999990686774,
+      "meanMs": 0.3566666666651145
+    },
+    "simulatedSeconds": 50,
+    "bodies": 47,
+    "colliders": 65,
+    "extraDynamicBodies": 40,
+    "nanRecoveries": 0,
+    "finite": true
+  },
+  "labStartup_run1": {
+    "version": "0.21.0",
+    "importMs": 467.29999999981374,
+    "initMs": 40.700000000186265,
+    "totalMs": 508
+  },
+  "labStartup_run2": {
+    "version": "0.21.0",
+    "importMs": 447.09999999962747,
+    "initMs": 50.60000000009313,
+    "totalMs": 497.6999999997206
+  },
+  "physicsRequests": [
+    {
+      "url": "http://127.0.0.1:8125/src/physics/rapierLoader.js",
+      "bodyBytes": 2741,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/physicsWorld.js",
+      "bodyBytes": 5594,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/testTrack.js",
+      "bodyBytes": 8910,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/vehicle.js",
+      "bodyBytes": 20402,
+      "headerBytes": 195
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/units.js",
+      "bodyBytes": 2683,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/benchmark.js",
+      "bodyBytes": 3632,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/vehicleSpec.js",
+      "bodyBytes": 6290,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/drivetrain.js",
+      "bodyBytes": 3491,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/steering.js",
+      "bodyBytes": 1856,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/aerodynamics.js",
+      "bodyBytes": 635,
+      "headerBytes": 193
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/surfaces.js",
+      "bodyBytes": 1013,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/src/physics/telemetry.js",
+      "bodyBytes": 3572,
+      "headerBytes": 194
+    },
+    {
+      "url": "http://127.0.0.1:8125/vendor/rapier3d-compat@0.21.0/rapier.mjs",
+      "bodyBytes": 4340292,
+      "headerBytes": 197
+    }
+  ],
+  "defaultGame_run1": {
+    "requests": 331,
+    "physicsRequests": []
+  },
+  "defaultGame_run2": {
+    "requests": 279,
+    "physicsRequests": []
+  },
+  "console_run2": [
+    "info: [NVDE] wheel positions from model (m): [{\"x\":-0.8831368490905573,\"z\":-1.2620085472629436},{\"x\":0.8831371560048157,\"z\":-1.262105162514598},{\"x\":-0.8548005224747499,\"z\":1.4502896762395578},{\"x\":0.8548006959917389,\"z\":1.450192951523728}]"
+  ]
+}

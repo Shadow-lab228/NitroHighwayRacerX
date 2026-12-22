@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>NVDE PH.0 Physics Lab · Nitro Highway Racer X (development only)</title>
+  <!--
+    DEVELOPMENT-ONLY ENTRY POINT. The NitroX Vehicle Dynamics Engine (NVDE)
+    prototype runs here, isolated from the game. index.html does not link to
+    this page, and the game never loads Rapier.
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three@0.165.0/build/three.module.js",
+        "three/addons/": "./vendor/three@0.165.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1220; font-family: system-ui, -apple-system, Segoe UI, sans-serif; touch-action: none; }
+    canvas { display: block; }
+    #nvde-status { position: fixed; inset: 0; display: grid; place-items: center; color: #e2e8f0; font-size: 15px; pointer-events: none; }
+    #nvde-status:empty { display: none; }
+    #nvde-hint { display: none; position: fixed; top: 40%; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: rgba(15, 23, 42, 0.85); color: #fde68a; font-weight: 600; }
+    #nvde-help { position: fixed; left: 12px; bottom: 12px; color: #cbd5e1; font-size: 11.5px; line-height: 1.5; background: rgba(2, 6, 23, 0.72); padding: 8px 10px; border-radius: 8px; max-width: 460px; }
+    #nvde-help b { color: #f8fafc; }
+    #nvde-overlay { position: fixed; top: 10px; right: 10px; width: 380px; max-height: calc(100% - 20px); overflow: auto; color: #e2e8f0; font-size: 11.5px; background: rgba(2, 6, 23, 0.78); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; padding: 10px 12px; font-variant-numeric: tabular-nums; }
+    .nv-title { font-weight: 700; font-size: 12.5px; margin-bottom: 6px; color: #f8fafc; }
+    .nv-dev { font-size: 10px; color: #0b1220; background: #f59e0b; border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
+    .nv-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+    .nv-grid span { color: #94a3b8; }
+    .nv-grid b { font-weight: 600; text-align: right; }
+    .nv-sep { height: 1px; background: rgba(148, 163, 184, 0.2); margin: 7px 0; }
+    .nv-wheel { display: grid; grid-template-columns: 24px 70px 58px 56px 64px 1fr; gap: 6px; align-items: center; padding: 2px 0; }
+    .nv-wheel.off { color: #fca5a5; }
+    .nv-wid { font-weight: 700; }
+    .nv-bar { height: 7px; background: rgba(148, 163, 184, 0.25); border-radius: 4px; overflow: hidden; }
+    .nv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); }
+    .nv-small { color: #94a3b8; font-size: 10.5px; margin-top: 3px; }
+    #nvde-touch { display: none; }
+    #nvde-touch.visible { display: block; }
+    #nvde-touch button { font: 700 14px system-ui; color: #f8fafc; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 14px; user-select: none; -webkit-user-select: none; }
+    #nvde-touch button.on { background: rgba(249, 115, 22, 0.6); }
+    .nv-touch-left { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: 18px; display: flex; gap: 12px; }
+    .nv-touch-right { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: 18px; display: flex; gap: 12px; }
+    .nv-touch-left button, .nv-touch-right button { width: 78px; height: 78px; }
+    .nv-touch-top { position: fixed; left: 50%; transform: translateX(-50%); top: 10px; display: flex; gap: 8px; }
+    .nv-touch-top button { padding: 8px 12px; font-size: 12px; }
+    @media (pointer: coarse) { #nvde-help { display: none; } #nvde-overlay { width: 300px; font-size: 10px; opacity: 0.9; } }
+  </style>
+</head>
+<body>
+  <div id="nvde-status">Loading…</div>
+  <div id="nvde-hint">Vehicle is upside down: press R to recover</div>
+  <div id="nvde-help">
+    <b>W/↑</b> throttle · <b>S/↓/Space</b> brake (hold at a stop to reverse) · <b>A/D</b> steer ·
+    <b>R</b> recover upright · <b>T</b> restart zone · <b>C</b> camera ·
+    <b>1</b> flat · <b>2</b> straight · <b>3</b> full ramp · <b>4</b> right-wheel ramp · <b>5</b> left-wheel ramp ·
+    <b>6</b> terrain · <b>7</b> banked · <b>8</b> barrier · <b>9</b> landing · <b>0</b> handling ·
+    <b>O</b> overlay · <b>G</b> colliders · <b>J</b> wheel rays · <b>K</b> centre of mass · <b>X</b> axes · <b>P</b> pause · <b>.</b> step
+  </div>
+  <script type="module" src="./src/physics-lab/lab.js"></script>
+</body>
+</html>

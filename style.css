@@ -1700,6 +1700,42 @@ body.is-mobile #gameOver {
   flex-shrink: 0;
 }
 
+.lobby-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+
+.lobby-theme-btn {
+  border: none;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.78);
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.lobby-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.lobby-theme-btn.active {
+  background: linear-gradient(90deg, #ff6a2a, #2aa8ff);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 106, 42, 0.35);
+}
+
 .nav-btn {
   border: none;
   background: transparent;
@@ -1863,5 +1899,749 @@ body.is-mobile #gameOver {
   }
   .profile-strip {
     top: 118px;
+  }
+}
+
+/* ===================================================
+   STAGE 4 & 5 — AAA PRO LOBBY UI/UX & POLISH
+=================================================== */
+.aaa-profile-strip {
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.aaa-profile-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: rgba(10, 15, 28, 0.82);
+  border: 1px solid rgba(42, 168, 255, 0.35);
+  backdrop-filter: blur(10px);
+}
+
+.aaa-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ff6a2a, #2aa8ff);
+  font-size: 15px;
+}
+
+.aaa-profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 120px;
+}
+
+.aaa-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.aaa-rank-badge {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 106, 42, 0.22);
+  color: #ffb085;
+  border: 1px solid rgba(255, 106, 42, 0.45);
+}
+
+.aaa-xp-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.aaa-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6a2a, #2aa8ff);
+  transition: width 0.45s ease;
+}
+
+.aaa-currencies {
+  display: inline-flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.aaa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  background: rgba(12, 17, 30, 0.85);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.aaa-chip.nitro-chip {
+  border-color: rgba(42, 168, 255, 0.4);
+}
+
+.aaa-plus {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 106, 42, 0.85);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* Mode cards — sleek horizontal strip leaving room for huge START RACE button */
+.aaa-mode-cards {
+  left: 20px;
+  right: 268px;
+  bottom: 72px;
+  transform: none;
+  justify-content: flex-start;
+  max-width: none;
+  gap: 10px;
+}
+
+.mode-card-tag {
+  align-self: flex-start;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+}
+
+.tag-live {
+  background: rgba(34, 197, 94, 0.22);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.tag-mp {
+  background: rgba(42, 168, 255, 0.22);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.tag-soon {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.aaa-mode-live:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 106, 42, 0.75);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(255, 106, 42, 0.22);
+}
+
+.aaa-mode-locked {
+  opacity: 0.72;
+}
+
+/* Huge Asphalt-style START RACE Button */
+.aaa-start-btn {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  width: 230px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 220, 185, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ff5520 0%, #ff7a18 55%, #ea3a28 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  overflow: hidden;
+  pointer-events: auto;
+  box-shadow: 0 12px 32px rgba(255, 90, 30, 0.48), 0 0 0 2px rgba(255, 106, 42, 0.2);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.aaa-start-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 16px 40px rgba(255, 90, 30, 0.65);
+}
+
+.aaa-start-btn:active {
+  transform: scale(0.98);
+}
+
+.aaa-start-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: aaaShine 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes aaaShine {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.aaa-start-main {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+}
+
+.aaa-start-sub {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Bottom Icon Dock */
+.aaa-icon-dock {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(10, 15, 28, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.dock-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dock-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dock-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff6a2a;
+}
+
+.dock-key-hint {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(148, 163, 184, 0.8);
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  margin-left: 4px;
+}
+
+/* Garage Camera Angle Selector */
+.garage-cam-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.cam-pill-btn {
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.72);
+  color: rgba(226, 232, 240, 0.8);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cam-pill-btn.active {
+  background: linear-gradient(90deg, #ff6a2a, #2aa8ff);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Settings & Modal */
+.aaa-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.aaa-setting-row input[type="range"] {
+  width: 150px;
+  accent-color: #ff6a2a;
+}
+
+.aaa-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 7, 15, 0.65);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 40;
+  pointer-events: auto;
+}
+
+.aaa-modal-card {
+  width: min(460px, 92vw);
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(14, 20, 34, 0.96);
+  border: 1px solid rgba(42, 168, 255, 0.35);
+  color: #f8fafc;
+}
+
+.aaa-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.aaa-modal-head h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.aaa-modal-body {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.aaa-store-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.aaa-leaderboard-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.aaa-lb-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 13px;
+}
+
+body.reduce-motion .aaa-start-shine {
+  animation: none;
+}
+
+/* ===================================================
+   REFRAME OVERHAUL — FLOATING SPACE-EFFICIENT GLASS UI
+=================================================== */
+#lobbyTopBar {
+  height: 48px;
+  padding: 5px 14px !important;
+  gap: 10px !important;
+  background: rgba(8, 12, 22, 0.56) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap !important;
+}
+
+#lobbyTopBar h1 {
+  font-size: 14px !important;
+  letter-spacing: 0.7px;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.top-right-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Profile chip top-left, currency chips top-right (center 100% open for brand wall!) */
+.aaa-profile-strip {
+  position: absolute !important;
+  top: 66px !important;
+  left: 16px !important;
+  right: 16px !important;
+  transform: none !important;
+  width: auto !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  pointer-events: none;
+}
+
+.aaa-profile-strip .profile-item {
+  display: none !important;
+}
+
+.aaa-profile-left {
+  background: rgba(8, 12, 22, 0.52) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(42, 168, 255, 0.32) !important;
+  padding: 4px 10px 4px 5px !important;
+  pointer-events: auto;
+}
+
+.aaa-currencies {
+  pointer-events: auto;
+}
+
+.aaa-chip {
+  background: rgba(8, 12, 22, 0.52) !important;
+  padding: 5px 9px !important;
+  font-size: 11px !important;
+}
+
+/* Play view: slim vertical stack of 5 compact mode tiles on right edge */
+.aaa-mode-cards {
+  position: absolute !important;
+  top: 50% !important;
+  right: 16px !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 158px !important;
+  gap: 7px !important;
+  pointer-events: auto;
+}
+
+.aaa-mode-cards .mode-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 7px 10px !important;
+  background: rgba(8, 12, 22, 0.54) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  gap: 2px;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.aaa-mode-cards .mode-card:hover {
+  transform: translateX(-3px);
+  background: rgba(14, 22, 38, 0.78) !important;
+  border-color: rgba(255, 106, 42, 0.65);
+}
+
+.aaa-mode-cards .mode-card-desc,
+.aaa-mode-cards .mode-card-cta,
+.aaa-mode-cards .mode-card-badge {
+  display: none;
+}
+
+.aaa-mode-cards .mode-card:hover .mode-card-desc {
+  display: block;
+  font-size: 10px;
+}
+
+.aaa-mode-cards .mode-card-title {
+  font-size: 12px !important;
+}
+
+/* Bottom-left icon-only dock */
+.aaa-icon-dock {
+  left: 16px !important;
+  bottom: 16px !important;
+  padding: 4px 8px !important;
+  gap: 4px !important;
+  background: rgba(8, 12, 22, 0.54) !important;
+}
+
+.aaa-icon-dock .dock-icon-btn span {
+  display: none;
+}
+
+.aaa-icon-dock .dock-icon-btn {
+  padding: 7px 9px !important;
+  font-size: 15px !important;
+}
+
+.aaa-start-btn {
+  right: 16px !important;
+  bottom: 16px !important;
+  width: 204px !important;
+  padding: 12px 14px !important;
+}
+
+.aaa-start-main {
+  font-size: 17px !important;
+}
+
+/* Garage floating components (NO tall full-height side panels!) */
+#screenGarage #leftDock.floating-garage-left {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  pointer-events: none;
+}
+
+.floating-rider-strip {
+  position: fixed !important;
+  left: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  width: auto !important;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+.floating-car-carousel {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 14px !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 6px !important;
+  width: auto !important;
+  max-width: 56vw !important;
+  overflow-x: auto !important;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+.floating-car-carousel .car-card {
+  width: 128px !important;
+  min-width: 112px !important;
+  padding: 6px 8px !important;
+  background: rgba(8, 12, 22, 0.56) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 10px !important;
+}
+
+.floating-car-carousel .car-card-class {
+  display: none !important;
+}
+
+.floating-car-carousel .car-card-name {
+  font-size: 10px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.floating-tt-toolbar {
+  position: fixed;
+  left: 16px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(8, 12, 22, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+  z-index: 14;
+}
+
+.floating-cam-pills {
+  position: fixed !important;
+  left: 16px !important;
+  bottom: 58px !important;
+  display: inline-flex !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border-radius: 9px;
+  background: rgba(8, 12, 22, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+  z-index: 14;
+}
+
+.tt-btn {
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  border-radius: 7px;
+  min-width: 28px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tt-btn-wide {
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.tt-btn.active {
+  background: linear-gradient(90deg, #ff6a2a, #2aa8ff);
+  border-color: transparent;
+}
+
+.tt-slider {
+  width: 68px;
+  accent-color: #ff6a2a;
+}
+
+#screenGarage #rightDock {
+  top: 66px !important;
+  right: 16px !important;
+  bottom: auto !important;
+  height: auto !important;
+  width: 258px !important;
+  max-height: calc(100vh - 150px) !important;
+  padding: 10px !important;
+  background: rgba(8, 12, 22, 0.54) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  border-radius: 12px !important;
+}
+
+#screenGarage #soloMapDesc,
+#screenGarage .info-chips,
+#screenGarage .spec-tagline {
+  display: none !important;
+}
+
+/* Auto-fade UI to 20% while dragging/spinning car in Garage */
+body.garage-rotating #screenGarage > * {
+  opacity: 0.2;
+  transition: opacity 0.22s ease;
+}
+
+/* Photo Mode / Hide UI (H key or eye icon) */
+body.hide-ui #lobbyOverlay > * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease;
+}
+
+/* Compact side-docked cards for Trophies & Settings so 3D props stay unobstructed */
+#screenTrophies .shell-panel,
+#screenSettings .shell-panel {
+  left: 16px !important;
+  top: 68px !important;
+  transform: none !important;
+  width: min(300px, 32vw) !important;
+  background: rgba(8, 12, 22, 0.62) !important;
+  backdrop-filter: blur(12px);
+}
+
+#screenLeaderboard .shell-panel {
+  left: 16px !important;
+  top: 68px !important;
+  transform: none !important;
+  width: min(290px, 30vw) !important;
+  background: rgba(8, 12, 22, 0.62) !important;
+  backdrop-filter: blur(12px);
+}
+
+/* Mobile landscape 844x390 polish */
+@media (max-width: 900px) and (max-height: 500px) {
+  #lobbyTopBar {
+    height: 40px;
+    padding: 3px 10px !important;
+  }
+  .aaa-mode-cards {
+    top: 48px !important;
+    right: 10px !important;
+    transform: none !important;
+    width: 116px !important;
+    gap: 3px !important;
+  }
+  .aaa-mode-cards .mode-card {
+    padding: 3px 6px !important;
+  }
+  .aaa-mode-cards .mode-card-tag {
+    display: none !important;
+  }
+  .aaa-profile-strip {
+    display: none !important;
+  }
+  .aaa-start-btn {
+    width: 148px !important;
+    padding: 8px 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+  }
+  .floating-car-carousel {
+    max-width: 50vw !important;
+  }
+  .floating-cam-pills {
+    bottom: 52px !important;
+  }
+  #screenGarage #rightDock {
+    width: 205px !important;
+    top: 48px !important;
+    right: 10px !important;
   }
 }

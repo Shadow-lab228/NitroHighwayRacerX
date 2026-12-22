@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "nitro-highway-leaderboard",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-22",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nitro-highway-leaderboard",
+      "database_id": "79bee337-c4ef-4f37-be0a-9796b37567a8"
+    }
+  ]
+}

@@ -405,15 +405,31 @@ export function createLightingSystem(scene, renderer) {
     sunLight.castShadow = preset.shadowMapSize >= 512;
   }
 
-  function setShowcaseMode(enabled, centerX = 0, groundY = 0) {
-    studioGroup.visible = Boolean(enabled);
-    // Step 5a: the dark garage replaces the sky in the menu — hide the
-    // fallback sky dome while showcasing; restore it for races only if no
-    // HDR sky has loaded yet (the HDR texture replaces it otherwise).
+  function setShowcaseMode(enabled, centerX = 0, groundY = 0, useExternalShowroom = false) {
+    // When the Stage 1 enclosed showroom hall is active, keep the legacy flat
+    // disc/cylinder enclosure hidden and suppress outdoor sun/hemi so the
+    // showroom's own calibrated lighting rig owns the look cleanly.
+    studioGroup.visible = Boolean(enabled) && !useExternalShowroom;
     fallbackSky.visible = enabled ? false : !hdrLoaded;
-    if (enabled) {
+    sunLight.visible = !enabled;
+    hemiLight.visible = !enabled;
+    if (enabled && !useExternalShowroom) {
       studioGroup.position.set(centerX, groundY, 0);
     }
+  }
+
+  let lobbyHdrSerial = 0;
+  function applyLobbyHdr(hdrUrl, envIntensity = 1.1) {
+    const token = ++lobbyHdrSerial;
+    loadHdrEntry(hdrUrl)
+      .then((entry) => {
+        if (token !== lobbyHdrSerial) return;
+        scene.environment = entry.envTex;
+        if ('environmentIntensity' in scene) {
+          scene.environmentIntensity = envIntensity;
+        }
+      })
+      .catch(() => {});
   }
 
   function updateShadowTarget(carX) {
@@ -439,6 +455,7 @@ export function createLightingSystem(scene, renderer) {
 
   return {
     applyMode,
+    applyLobbyHdr,
     updateQuality,
     updateShadowTarget,
     setShowcaseMode,
