@@ -1,5 +1,5 @@
 /**
- * NVDE PH.1 diagnostics overlay and downloadable JSON report.
+ * NVDE diagnostics overlay and downloadable JSON report (PH.1, extended in PH.1H).
  *
  * Shows measured values only. The report contains technical measurements
  * and non-personal environment facts (user agent, screen size, renderer
@@ -10,6 +10,23 @@ function fmt(n, d = 2) {
 }
 
 const RAD2DEG = 180 / Math.PI;
+
+/**
+ * Warnings derived from measurements (PH.1H). Thresholds follow the
+ * commission's budgets: 16.67 ms frames on desktop, 1-2 ms physics steps.
+ */
+export function deriveWarnings(d, extra = {}) {
+  const w = [];
+  if (!d) return w;
+  if (extra.softwareRenderer) w.push('software renderer: FPS not representative');
+  if ((extra.droppedSteps || 0) > 0) w.push(`${extra.droppedSteps} simulation steps dropped (frames slower than 5 steps)`);
+  if ((extra.slowMotionLostSec || 0) > 0.5) w.push(`${extra.slowMotionLostSec.toFixed(1)} s of slow motion (frames over 50 ms)`);
+  if (d.timing?.step?.p99 > 2) w.push(`physics step p99 ${d.timing.step.p99.toFixed(2)} ms > 2 ms budget`);
+  if (d.frame?.n > 60 && d.frame.p95 > 33.4) w.push(`frame p95 ${d.frame.p95.toFixed(1)} ms (< 30 FPS)`);
+  if ((d.nanRecoveries || 0) > 0) w.push(`${d.nanRecoveries} invalid-state recoveries`);
+  if ((extra.qualityChanges || 0) > 0) w.push(`graphics quality changed ${extra.qualityChanges}× by the governor`);
+  return w;
+}
 
 export function createNvdeDiagnostics(root = document.body) {
   const el = document.createElement('div');
@@ -26,7 +43,22 @@ export function createNvdeDiagnostics(root = document.body) {
   btn.type = 'button';
   btn.textContent = 'Download JSON report';
   btn.style.cssText = 'margin-top:6px;font:11px system-ui;padding:3px 8px;border-radius:5px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;cursor:pointer';
-  el.append(body, btn);
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.textContent = 'Copy JSON';
+  copyBtn.style.cssText = btn.style.cssText + ';margin-left:6px';
+  copyBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (!reportFn) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(reportFn(), null, 2));
+      copyBtn.textContent = 'Copied';
+    } catch {
+      copyBtn.textContent = 'Copy blocked';
+    }
+    setTimeout(() => (copyBtn.textContent = 'Copy JSON'), 2000);
+  });
+  el.append(body, btn, copyBtn);
   root.appendChild(el);
 
   let visible = false;
@@ -40,7 +72,7 @@ export function createNvdeDiagnostics(root = document.body) {
     const blob = new Blob([json], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `nvde-ph1-diagnostics-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    a.download = `nvde-ph1h-diagnostics-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
@@ -70,12 +102,15 @@ export function createNvdeDiagnostics(root = document.body) {
     const comp = Array.from(t.suspensionCompression).map((x) => fmt(x, 2)).join(' ');
     const v = t.linearVelocity;
     const w = t.angularVelocity;
-    const warn = (extra.warnings || []).filter(Boolean);
+    const warn = [...(extra.warnings || []), ...deriveWarnings(d, extra)].filter(Boolean);
     body.textContent = [
       `NVDE ${d.physicsVersion} · ${d.rulesetId}`,
-      `FPS ${fmt(extra.fps, 0)} · frame ms p50 ${fmt(fr.p50, 1)} p95 ${fmt(fr.p95, 1)} p99 ${fmt(fr.p99, 1)}`,
-      `physics step ms mean ${fmt(st.mean, 3)} p95 ${fmt(st.p95, 3)} p99 ${fmt(st.p99, 3)}`,
-      `streaming ms mean ${fmt(d.timing.streaming.mean, 3)} · dropped sim ${fmt(extra.droppedSec, 2)} s`,
+      `FPS now ${fmt(extra.fps, 0)} · avg ${fmt(fr.avgFps, 0)} (60 s) · run avg ${fmt(fr.lifetimeAvgFps, 0)}`,
+      `frame ms p50 ${fmt(fr.p50, 1)} p95 ${fmt(fr.p95, 1)} p99 ${fmt(fr.p99, 1)} max ${fmt(fr.max, 1)}`,
+      `physics step ms p50 ${fmt(st.p50, 3)} p95 ${fmt(st.p95, 3)} p99 ${fmt(st.p99, 3)} max ${fmt(st.max, 3)}`,
+      `streaming ms mean ${fmt(d.timing.streaming.mean, 3)} · dropped ${extra.droppedSteps ?? 0} steps (${fmt(extra.droppedSec, 2)} s)`,
+      `quality ${extra.quality ?? '—'} · governor ${extra.governor ?? '—'} · ${extra.renderer ?? 'renderer unknown'}`,
+      `load: page ${fmt(extra.pageLoadSec, 1)} s · ${extra.resources ?? '—'} files ${fmt(extra.transferMB, 1)} MB · physics ready ${fmt((d.load.loadMs ?? NaN) / 1000, 2)} s`,
       `speed ${fmt(Math.abs(s.speedKmh), 1)} km/h · ground ${fmt(s.groundSpeedMs * 3.6, 1)} km/h`,
       `distance ${fmt(s.distanceM / 1000, 3)} km (road s ${fmt(s.carS, 1)} m)`,
       `wheels grounded ${t.groundedWheels}/4 · susp ${comp}`,

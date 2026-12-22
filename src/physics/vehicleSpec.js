@@ -148,3 +148,15 @@ export function toControllerUnits(corner, chassisMass) {
     relaxation: corner.dampRebound / chassisMass,
   };
 }
+
+/**
+ * PH.1H: the same car with the digital-input steering assist set (see
+ * steering.js). g = null or 0 gives the PH.1 steering unchanged.
+ */
+export function withSteeringAssist(spec = AVENTADOR_SPEC, lateralLimitG = null) {
+  const g = Number(lateralLimitG);
+  return Object.freeze({ ...spec, steering: Object.freeze({ ...spec.steering, lateralLimitG: Number.isFinite(g) && g > 0 ? g : null }) });
+}
+
+/** Default assist for keyboard / touch steering in NVDE (founder can override with &steerAssist=). */
+export const DEFAULT_STEER_ASSIST_G = 1.0;
