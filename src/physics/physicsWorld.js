@@ -52,6 +52,11 @@ export function createPhysicsWorld(RAPIER, {
     surfaceByCollider.set(collider.handle, surfaceId);
   }
 
+  /** Forget a collider's surface tag; call when the collider is removed (PH.1 streaming). */
+  function untagSurface(collider) {
+    if (collider) surfaceByCollider.delete(collider.handle);
+  }
+
   function surfaceOf(colliderOrHandle) {
     if (colliderOrHandle == null) return null;
     const handle = typeof colliderOrHandle === 'number' ? colliderOrHandle : colliderOrHandle.handle;
@@ -174,6 +179,7 @@ export function createPhysicsWorld(RAPIER, {
     stepHz,
     maxSteps,
     tagSurface,
+    untagSurface,
     surfaceOf,
     onCollision,
     stepOnce,
@@ -182,6 +188,10 @@ export function createPhysicsWorld(RAPIER, {
     refreshQueries,
     counts,
     dispose,
+    /** Number of collider surface tags held (PH.1 leak check). */
+    get surfaceTagCount() {
+      return surfaceByCollider.size;
+    },
     get alpha() {
       return accumulator / stepSec;
     },

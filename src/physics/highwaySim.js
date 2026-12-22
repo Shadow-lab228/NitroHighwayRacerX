@@ -349,6 +349,7 @@ export function createHighwaySim(RAPIER, {
     const c = physics.counts();
     return {
       ...c,
+      surfaceTags: physics.surfaceTagCount,
       roadSegments: highway.segmentCount,
       obstacleColliders: highway.obstacleCount,
       highwayColliders: highway.colliderCount(),

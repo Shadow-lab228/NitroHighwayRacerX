@@ -203,6 +203,7 @@ export function createHighwayColliders(physics, {
   function removeColliders(list) {
     for (const c of list) {
       handleKind.delete(c.handle);
+      physics.untagSurface(c);
       if (!physics.disposed) world.removeCollider(c, false);
     }
   }

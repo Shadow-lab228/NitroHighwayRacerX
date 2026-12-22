@@ -456,6 +456,7 @@ test('restarts and long runs do not grow colliders, bodies or WASM memory', () =
     const c = sim.counts();
     assert.ok(c.colliders <= baseline.colliders + 12, `colliders ${c.colliders}`);
     assert.equal(c.bodies, baseline.bodies, 'body count is fixed (car + pooled traffic)');
+    assert.ok(c.surfaceTags <= c.colliders, `surface tags ${c.surfaceTags} vs colliders ${c.colliders}`);
     if (r >= 5) mem.push(getWasmMemoryBytes());
   }
   assert.ok(Math.max(...mem) - Math.min(...mem) <= 2 * 65536 * 16, 'WASM memory is flat after warm-up');
