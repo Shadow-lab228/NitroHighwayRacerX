@@ -27,7 +27,7 @@ node --expose-gc scripts/ph1h-cpu-bench.mjs 10 out.json   # 10 min NVDE CPU benc
 | `/?physics=legacy` · `/?physics=nvde` | the two modes with the comparison panel |
 | `/?physics=nvde&diag=1` | NVDE with the diagnostics overlay open (F8 toggles it) |
 | `/?physics=nvde&benchmark=1` · `/?physics=legacy&benchmark=1` | reproducible benchmark (§7) |
-| `/?physics=nvde&scenario=ramp-left&speed=60` | reproducible test scenario (§5), T repeats it |
+| `/?physics=nvde&scenario=ramp-left&speed=60` | reproducible test scenario (§5), Y repeats it |
 | `/?physics=nvde&steerAssist=1.0` | NVDE with the optional digital-steering assist (§4) |
 | `/?accept=1` (any mode) | opens the founder acceptance checklist (§11) |
 | `/physics-lab.html` | the PH.0 laboratory, unchanged |
@@ -51,6 +51,7 @@ node --expose-gc scripts/ph1h-cpu-bench.mjs 10 out.json   # 10 min NVDE CPU benc
 | 1 | A browser without WebGL 2, import maps or modules, or a failed module download, left a black page; NVDE load failures left "PHYSICS LOAD FAILED" on the countdown with no way forward. | `src/boot/bootGuard.js`: a classic script in `<head>` checks capabilities before the module graph loads, catches start-up errors and shows an explanation with *Reload* and *Play with Legacy physics*. A 60 s watchdog shows a dismissible "still loading" notice. NVDE failures (including a browser without WebAssembly) go to the same screen. Evidence: screenshots 01 and 02. |
 | 2 | Chase camera heading came from a 'YXZ' Euler decomposition, which flips by 180° when the chassis pitches through ±90° (tumbles); camera roll flipped sign when the car rolled past 90°; after a teleport or recovery the camera glided from the old position. | `src/nvde/cameraMath.js`: heading from the chassis forward axis (held while the nose is vertical), roll from the right axis (continuous, level when upside down), pitch from the forward axis; the camera snaps when its target jumps more than 12 m in a frame, and on Recover. Tests: continuity through a full nose-over and a full barrel roll. |
 | 3 | Frames longer than 50 ms are clamped before the fixed-step clock, so below 20 FPS the race runs in slow motion; that time was not reported anywhere (the clock's `droppedSec` only counts the 5-step cap). | Counted as `slowMotionLostSec` in diagnostics and benchmarks, with a warning. Behaviour unchanged (it is a Legacy rule shared by both modes). |
+| 4a | NVDE diagnostics recorded the 50 ms-clamped `dt` as the frame time, so the overlay could never show a frame slower than 50 ms (found in the headless screenshot, which read "FPS 20, p95 50.0 ms" although software-rendered frames take far longer). The Legacy HUD FPS counter has the same clamp. | NVDE diagnostics and the benchmark use the real rAF interval. The Legacy HUD counter is unchanged (Legacy UI); use the diagnostics or benchmark figures on slow devices. |
 | 4 | Diagnostics lacked average FPS, step median and maximum, dropped-step count, resource loading, capability facts, quality/governor state and derived warnings; the JSON could only be downloaded (blocked in some embedded browsers). | Overlay and report extended (§6); *Copy JSON* added. |
 | 5 | No reproducible benchmark or controlled in-game scenarios. | Benchmark mode (§7) and scenarios (§5). |
 | 6 | The repository is 113 MB (66 MB of docs/evidence); a whole-repo static deployment would exceed the Vercel Hobby upload limit and upload tooling. | `vercel.json` (no build, correct MIME for `.mjs`/`.wasm`/`.glb`, long cache for `vendor/`) and `.vercelignore` (deploys the 173 files / 43 MB the browser loads). |
@@ -162,7 +163,7 @@ design choice for the founder: lower or chamfered ramp side edges, wider
 ramps that cannot be hit with one side, or accepting roll-overs (NVDE
 recovers the car automatically after 3 s upside down).
 
-In-game scenarios (`?physics=nvde&scenario=<id>&speed=<km/h>`, T to repeat;
+In-game scenarios (`?physics=nvde&scenario=<id>&speed=<km/h>`, Y to repeat;
 the car starts 45 m before the next suitable ramp at least 120 m ahead,
 aligned with the road plus the scenario's yaw, at the given speed, and
 holds speed with throttle; nothing is scripted afterwards):

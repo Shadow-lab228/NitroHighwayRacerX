@@ -7,8 +7,8 @@
  * then holds a speed with throttle (lane-keeping, or a fixed steering input
  * for the angled and barrier cases) until the event is over. It never
  * writes the chassis pose after the start: rotations, airtime and landings
- * are the simulation's own. T repeats the scenario; any driving key hands
- * control back to the player once the event is over.
+ * are the simulation's own. Control returns to the player when the event
+ * is over; Y repeats the scenario (T is the game's sky key).
  *
  * Geometry (matches scripts/ph1h-ramp-study.mjs):
  *   lateral offset +3.0 m from the ramp centre puts the car's LEFT wheels on

@@ -2651,7 +2651,7 @@ document.addEventListener('keydown', (e) => {
     showStuntBanner('↺ RECOVERED', 0.9);
   }
 
-  if (IS_NVDE && (e.key === 't' || e.key === 'T') && nvdeScenario && gamePhase === 'racing' && document.activeElement?.tagName !== 'INPUT') {
+  if (IS_NVDE && (e.key === 'y' || e.key === 'Y') && nvdeScenario && gamePhase === 'racing' && document.activeElement?.tagName !== 'INPUT') {
     startNvdeScenario();
   }
 
@@ -2965,7 +2965,7 @@ function animate() {
     if (benchmark) benchmark.afterStep(performance.now() - tStep);
     if (gamePhase !== 'racing') break;
   }
-  if (nvdeRun) presentNvdeFrame(dt, now);
+  if (nvdeRun) presentNvdeFrame(dt, now, frameIntervalMs);
   renderFrame();
   if (benchmark) benchmark.onFrame(frameIntervalMs, performance.now() - now);
 }
@@ -4060,6 +4060,7 @@ let nvdePanelEl = null;
 let nvdeWarnUntil = 0;
 let nvdeLastWarning = '';
 let nvdePerf = null;
+let nvdeRealFps = 0;
 let nvdeStaticFacts = null;
 let nvdeQualityLog = [];
 let nvdeLastQuality = null;
@@ -4103,7 +4104,7 @@ function stepNvdeScenario(st, tel) {
   nvdeScenarioResult = { id: run.id, speedKmh: run.plan.kmh, lane: +run.plan.lane.toFixed(2), yawDeg: +(run.plan.yawOffsetRad * 57.2958).toFixed(1), target: run.plan.target, ...run.recorder.summary() };
   window.__NHRX_SCENARIO__ = nvdeScenarioResult;
   const r = nvdeScenarioResult;
-  showStuntBanner(`ROLL ${Math.abs(r.cumulativeRollDeg).toFixed(0)}° · AIR ${r.airtimeSec.toFixed(2)} S · PRESS T TO REPEAT`, 3.0);
+  showStuntBanner(`ROLL ${Math.abs(r.cumulativeRollDeg).toFixed(0)}° · AIR ${r.airtimeSec.toFixed(2)} S · PRESS Y TO REPEAT`, 3.0);
 }
 
 function bootNvde() {
@@ -4509,7 +4510,7 @@ function stepSimulationNvde(isLastStep) {
 }
 
 // Once per rendered frame: interpolated car pose, camera, diagnostics.
-function presentNvdeFrame(dt, now) {
+function presentNvdeFrame(dt, now, frameIntervalMs = dt * 1000) {
   nvdeGame.syncVisuals(simClock.alpha);
   const camCfg = CAMERA_VIEWS[camViewIdx];
   roofGroup.visible = camCfg.mode !== 'cockpit';
@@ -4522,7 +4523,12 @@ function presentNvdeFrame(dt, now) {
     cockpitOffsets: playerCar.getCameraOffsets(),
   });
   lighting.updateShadowTarget(carGroup.position.x);
-  nvdeGame.recordFrame(dt);
+  // Real frame intervals, not the 50 ms-clamped dt: below 20 FPS the
+  // clamped value would hide how slow the frames actually are.
+  if (frameIntervalMs > 0 && frameIntervalMs < 10000) {
+    nvdeGame.recordFrame(frameIntervalMs / 1000);
+    nvdeRealFps = nvdeRealFps ? nvdeRealFps * 0.9 + (1000 / frameIntervalMs) * 0.1 : 1000 / frameIntervalMs;
+  }
   const q = getActivePreset()?.id ?? null;
   if (q !== nvdeLastQuality) {
     if (nvdeLastQuality != null && nvdeQualityLog.length < 50) nvdeQualityLog.push({ atSec: +(now / 1000).toFixed(1), from: nvdeLastQuality, to: q });
@@ -4545,7 +4551,7 @@ function presentNvdeFrame(dt, now) {
     }
     const gov = getQualityGovernorState?.();
     nvdeDiag.update(now, nvdeGame.diagnostics(), {
-      fps: fpsSmooth,
+      fps: nvdeRealFps,
       droppedSec: clock.droppedSec,
       droppedSteps: Math.round(clock.droppedSec * 60),
       slowMotionLostSec,
