@@ -129,6 +129,25 @@ export function createPhysicsWorld(RAPIER, {
     });
   }
 
+  /**
+   * PH.1: make colliders created or moved since the last step visible to
+   * scene queries (the vehicle's wheel rays) before the next step. Rapier
+   * refreshes its broad-phase only inside world.step(), so without this the
+   * first step after spawning or shifting the origin casts against stale
+   * bounds and the wheels see no ground for one step. Rapier skips a step
+   * of exactly zero length, so this runs a 1 µs step (a body at 100 m/s
+   * moves 0.1 mm); it is not counted in simTime or the step statistics.
+   */
+  const REFRESH_DT = 1e-6;
+  function refreshQueries() {
+    assertLive();
+    const dt = world.timestep;
+    world.timestep = REFRESH_DT;
+    world.step(eventQueue);
+    world.timestep = dt;
+    eventQueue.clear();
+  }
+
   function counts() {
     if (disposed) return { bodies: 0, colliders: 0, activeBodies: 0 };
     let active = 0;
@@ -160,6 +179,7 @@ export function createPhysicsWorld(RAPIER, {
     stepOnce,
     advance,
     shiftOrigin,
+    refreshQueries,
     counts,
     dispose,
     get alpha() {

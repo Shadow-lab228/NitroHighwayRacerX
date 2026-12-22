@@ -12,6 +12,7 @@ import {
   createRoadFrame,
   createBiomeResult,
   getActiveTrack,
+  evaluateRoadAtDistanceInto,
 } from './src/core/roadSpline.js';
 import { MultiplayerClient, computeStartDelayMs } from './src/core/multiplayer.js';
 import { createFixedStepClock, FIXED_STEP_SEC } from './src/core/fixedStep.js';
@@ -43,6 +44,16 @@ import {
   BASE_SPEED_KMH_UNIT,
 } from './src/config/cars.js';
 import { ENDLESS_HIGHWAY } from './src/config/tracks.js';
+import {
+  PHYSICS_MODES,
+  NVDE_CAR_ID,
+  resolvePhysicsMode,
+  isExplicitModeRequest,
+  readComparisonParams,
+  buildModeSwitchUrl,
+  rulesetFor,
+  storageKeys,
+} from './src/game/physicsMode.js';
 
 import {
   createAsphaltPBR,
@@ -75,6 +86,34 @@ import { createLobbyShowroomAsset, LOBBY_THEMES, getSavedLobbyTheme } from './sr
 import { createLobbyCameraRig } from './src/game/lobbyCameraRig.js';
 import { createLobbyTurntable } from './src/game/lobbyTurntable.js';
 import { createLobbyAudio } from './src/game/lobbyAudio.js';
+
+// ======================
+// PHYSICS MODE (PH.1)
+// ======================
+// Legacy is the default and the only mode production players get. NVDE
+// (Rapier rigid-body car) is opt-in with ?physics=nvde; its code and the
+// Rapier build are loaded with a dynamic import only in that mode.
+const PHYSICS_MODE = resolvePhysicsMode(window.location.search);
+const IS_NVDE = PHYSICS_MODE === PHYSICS_MODES.NVDE;
+const EXPLICIT_PHYSICS_MODE = isExplicitModeRequest(window.location.search);
+const COMPARE_PARAMS = EXPLICIT_PHYSICS_MODE
+  ? readComparisonParams(window.location.search)
+  : { car: null, weather: null, quality: null };
+const ACTIVE_RULESET = rulesetFor(PHYSICS_MODE);
+const BEST_SCORE_KEY = storageKeys(PHYSICS_MODE).bestScore;
+window.__NHRX_PHYSICS__ = { mode: PHYSICS_MODE, rulesetId: ACTIVE_RULESET.id, leaderboardEligible: ACTIVE_RULESET.leaderboardEligible };
+// Legacy best score is written only by the Legacy simulation; NVDE saves
+// its own results under NVDE-only keys (src/nvde/nvdeRules.js).
+// NVDE runtime handles (assigned by the NVDE boot below, declared early because
+// setEnvironmentMode() and the race start read them during boot).
+let nvdeGame = null;
+let nvdeDiag = null;
+let nvdeLoadError = null;
+let nvdeReady = Promise.resolve(null);
+function saveLegacyBestScore(value) {
+  if (IS_NVDE) return;
+  localStorage.setItem('highScore', value);
+}
 
 // ======================
 // SCENE, CAMERA & RENDER PIPELINE
@@ -403,8 +442,8 @@ const vsPositionBadgeUI = document.getElementById('vsPositionBadge');
 const stopMatchBtn = document.getElementById('stopMatchBtn');
 const vsStandingsListUI = document.getElementById('vsStandingsList');
 
-let bestScore = Number(localStorage.getItem('highScore')) || 0;
-bestScoreUI.innerText = 'Best : ' + bestScore;
+let bestScore = Number(localStorage.getItem(BEST_SCORE_KEY)) || 0;
+bestScoreUI.innerText = (IS_NVDE ? 'Best (NVDE) : ' : 'Best : ') + bestScore;
 
 let stuntBannerTimer = 0;
 function showStuntBanner(text, duration = 1.6) {
@@ -760,6 +799,7 @@ function cycleEnvironmentMode() {
   if (gamePhase === 'racing') {
     showStuntBanner(ENVIRONMENT_MODES[envModeIdx].name, 1.3);
   }
+  if (IS_NVDE && typeof nvdeGame !== 'undefined' && nvdeGame) nvdeGame.setWeather(ENVIRONMENT_MODES[envModeIdx]);
 }
 
 const QUALITY_ORDER = ['LOW', 'MEDIUM', 'HIGH', 'ULTRA', 'EXTREME'];
@@ -1198,6 +1238,11 @@ function syncHostSettings() {
 }
 
 function selectCar(carId, notifyPeer = true) {
+  if (IS_NVDE && carId !== NVDE_CAR_ID) {
+    // PH.1: only the Aventador has an approved NVDE physics configuration.
+    if (typeof showStuntBanner === 'function') showStuntBanner('NVDE PH.1 · AVENTADOR ONLY (OTHER CARS: LEGACY MODE)', 2.0);
+    carId = NVDE_CAR_ID;
+  }
   selectedCar = getCarById(carId);
   playerCar.applyCarConfig(selectedCar);
   playerCar.setPlateName(getLocalName(), '#38bdf8');
@@ -1843,7 +1888,7 @@ function handlePlayerCrash(sourceLabel = 'COLLISION') {
     if (score > bestScore) {
       bestScore = Math.floor(score);
       bestScoreUI.innerText = 'Best : ' + bestScore;
-      localStorage.setItem('highScore', bestScore);
+      saveLegacyBestScore(bestScore);
     }
     finishRace(
       '💥 WRECKED!',
@@ -1912,6 +1957,26 @@ let raceStartGateToken = 0;
 const RACE_MODEL_WAIT_FAILSAFE_MS = 20000;
 
 function startRace(args) {
+  if (IS_NVDE && args.multiplayer) {
+    showStuntBanner('MULTIPLAYER USES LEGACY PHYSICS · NVDE PH.1 IS SOLO ONLY', 2.2);
+    return;
+  }
+  if (IS_NVDE && !nvdeGame) {
+    // Hold the start until Rapier and NVDE have loaded (dynamic import).
+    pendingRaceStartArgs = args;
+    countdownUI.style.display = 'block';
+    countdownUI.innerText = nvdeLoadError ? 'PHYSICS LOAD FAILED' : 'LOADING PHYSICS…';
+    if (!nvdeLoadError) {
+      nvdeReady.then(() => {
+        if (!pendingRaceStartArgs || !nvdeGame) return;
+        const pending = pendingRaceStartArgs;
+        pendingRaceStartArgs = null;
+        countdownUI.style.display = 'none';
+        startRace(pending);
+      });
+    }
+    return;
+  }
   if (playerCar.isActiveModelPending()) {
     pendingRaceStartArgs = args;
     const token = ++raceStartGateToken;
@@ -2140,10 +2205,12 @@ function startRaceNow({ multiplayer, seed, sprintKm, settings = null, withCountd
     countdownUI.style.display = 'none';
     showStuntBanner(`🏎 ${selectedCar.name.toUpperCase()} · ${selectedTrack.name.toUpperCase()}`, 1.8);
   }
+  if (IS_NVDE && nvdeGame) beginNvdeRun();
   syncMobileControlsVisibility();
 }
 
 function finishRace(title, subtitle) {
+  if (IS_NVDE) recordNvdeRun();
   gamePhase = 'gameover';
   syncMobileControlsVisibility();
   speed = 0;
@@ -2173,6 +2240,10 @@ function finishRace(title, subtitle) {
 }
 
 function returnToGarage() {
+  if (IS_NVDE) {
+    recordNvdeRun();
+    nvdeGame?.restoreVisuals();
+  }
   gamePhase = 'lobby';
   speed = 0;
   mpBlinkTimer = 0;
@@ -2552,6 +2623,16 @@ document.addEventListener('keydown', (e) => {
     toggleAppFullscreen();
   }
 
+  if (IS_NVDE && (e.key === 'r' || e.key === 'R') && gamePhase === 'racing' && document.activeElement?.tagName !== 'INPUT') {
+    nvdeGame?.recover();
+    showStuntBanner('↺ RECOVERED', 0.9);
+  }
+
+  if (IS_NVDE && (e.key === 'F8' || e.key === '`')) {
+    e.preventDefault?.();
+    nvdeDiag?.setVisible(!nvdeDiag.visible);
+  }
+
   if (gamePhase === 'gameover' && e.key === 'Enter') {
     if (!restartRaceBtn.disabled) {
       restartRaceBtn.click();
@@ -2815,7 +2896,7 @@ function animate() {
     if (!isMultiplayer && score > bestScore) {
       bestScore = Math.floor(score);
       bestScoreUI.innerText = 'Best : ' + bestScore;
-      localStorage.setItem('highScore', bestScore);
+      saveLegacyBestScore(bestScore);
     }
     setDynamicEffects({ speedRatio: 0, nitro: 0, warmth: envMode.warmth ?? 0 });
     renderFrame();
@@ -2838,10 +2919,13 @@ function animate() {
   // — MP races step locally at 60 Hz and still send state per step via
   // the existing throttled sendRaceState, protocol unchanged.
   const steps = simClock.advance(dt);
+  const nvdeRun = IS_NVDE && nvdeGame && nvdeGame.runActive;
   for (let i = 0; i < steps; i++) {
-    stepSimulation(i === steps - 1);
+    if (nvdeRun) stepSimulationNvde(i === steps - 1);
+    else stepSimulation(i === steps - 1);
     if (gamePhase !== 'racing') break;
   }
+  if (nvdeRun) presentNvdeFrame(dt, now);
   renderFrame();
 }
 
@@ -3914,6 +3998,503 @@ function stepSimulation(isLastStep) {
     ...(envMode.grade || {}),
   });
 
+}
+
+// ======================
+// NVDE PH.1: EXPERIMENTAL RIGID-BODY PHYSICS ON THE REAL HIGHWAY
+// ======================
+// Everything below only runs with ?physics=nvde. The NVDE modules (and the
+// Rapier build they load) are fetched with dynamic import() here, so the
+// default Legacy game never downloads them. NVDE runs use their own
+// ruleset id, their own saved results and never reach any leaderboard.
+const NVDE_COLLISION_BANNER_N = 120000;
+const NVDE_COLLISION_HEAVY_N = 450000;
+const nvdeInput = { accel: false, brake: false, left: false, right: false, handbrake: false, boost: false };
+let nvdeScore = null;
+let nvdeRules = null;
+let nvdeRunRecorded = true;
+let nvdeRunStartMs = 0;
+let nvdeCollisionCooldown = 0;
+let nvdePanelEl = null;
+let nvdeWarnUntil = 0;
+let nvdeLastWarning = '';
+
+function bootNvde() {
+  const t0 = performance.now();
+  nvdeReady = Promise.all([
+    import('./src/nvde/nvdeGame.js'),
+    import('./src/nvde/nvdeDiagnostics.js'),
+    import('./src/nvde/nvdeRules.js'),
+  ])
+    .then(async ([gameMod, diagMod, rulesMod]) => {
+      nvdeRules = rulesMod;
+      nvdeScore = rulesMod.createNvdeScore();
+      nvdeDiag = diagMod.createNvdeDiagnostics(document.body);
+      const game = await gameMod.createNvdeGame({
+        THREE,
+        evalRoadInto: evaluateRoadAtDistanceInto,
+        playerCar,
+        camera,
+        car: getCarById(NVDE_CAR_ID),
+      });
+      game.loadInfo.moduleLoadMs = performance.now() - t0;
+      nvdeDiag.setReport(() => ({
+        kind: 'nvde-ph1-diagnostics',
+        createdAt: new Date().toISOString(),
+        physicsMode: PHYSICS_MODE,
+        ruleset: ACTIVE_RULESET,
+        quality: getActivePreset()?.id ?? null,
+        weather: ENVIRONMENT_MODES[envModeIdx]?.name ?? null,
+        fixedClock: simClock.getState(),
+        renderer: getRendererStats(),
+        environment: diagMod.environmentFacts(renderer),
+        diagnostics: game.diagnostics(),
+        run: { score: Math.floor(score), distanceKm: distance, durationSec: nvdeRunStartMs ? (performance.now() - nvdeRunStartMs) / 1000 : 0 },
+      }));
+      if (new URLSearchParams(window.location.search).has('diag')) nvdeDiag.setVisible(true);
+      nvdeGame = game;
+      nvdeGame.setWeather(ENVIRONMENT_MODES[envModeIdx]);
+      refreshNvdePanel();
+      return game;
+    })
+    .catch((err) => {
+      nvdeLoadError = err;
+      console.error('[NVDE] failed to load physics', err);
+      countdownUI.innerText = 'PHYSICS LOAD FAILED';
+      refreshNvdePanel();
+      return null;
+    });
+  // Automation / evidence hook (development builds of the NVDE mode only).
+  window.__nvdeGame = {
+    ready: () => !!nvdeGame,
+    diagnostics: () => nvdeGame?.diagnostics() ?? null,
+    setAutopilot: (cfg) => nvdeGame?.setAutopilot(cfg),
+    recover: () => nvdeGame?.recover(),
+    teleport: (sAhead = 0, laneX = 0) => nvdeTeleport(sAhead, laneX),
+    challenges: () => rampAsset.getChallenges().map((c) => ({ kind: c.kind, s: roadDistance - c.z, z: c.z, laneX: c.laneX, halfWidth: c.halfWidth, halfLen: c.halfLen, height: c.height })),
+    setCamera: (idx) => {
+      camViewIdx = Math.max(0, Math.min(CAMERA_VIEWS.length - 1, idx | 0));
+      camBadgeUI.innerText = CAMERA_VIEWS[camViewIdx].name;
+    },
+    setDiagnostics: (v) => nvdeDiag?.setVisible(!!v),
+    report: () => nvdeDiag && nvdeGame ? JSON.parse(JSON.stringify(nvdeGame.diagnostics())) : null,
+    resetStats: () => nvdeGame?.sim?.resetTiming(),
+    state: () => ({ phase: gamePhase, roadDistance, playerLaneX, playerRelY, speedKmh: nvdeGame?.sim?.state.speedKmh ?? 0, score: Math.floor(score), distanceKm: distance }),
+  };
+}
+
+/** Development helper: restart the NVDE car a given distance down the road (evidence capture). */
+function nvdeTeleport(sAhead, laneX) {
+  if (!nvdeGame?.sim) return;
+  const sim = nvdeGame.sim;
+  const delta = sAhead;
+  // Move the world by advancing the scrolling assets, then put the car there.
+  const pending = [{ d: delta }];
+  for (const p of pending) {
+    let left = p.d;
+    while (left > 0) {
+      const adv = Math.min(40, left);
+      left -= adv;
+      roadDistance += adv;
+      rampAsset.update(roadDistance, adv, 0);
+      for (const t of trafficCars) t.userData.z += adv;
+    }
+  }
+  sim.restart(roadDistance, laneX);
+}
+
+function beginNvdeRun() {
+  nvdeGame.beginRun(playerLaneX, ENVIRONMENT_MODES[envModeIdx]);
+  nvdeScore.reset();
+  nvdeRunRecorded = false;
+  nvdeRunStartMs = performance.now();
+  nvdeCollisionCooldown = 0;
+  bestScore = nvdeRules ? nvdeRules.readNvdeBest() : bestScore;
+  bestScoreUI.innerText = 'Best (NVDE) : ' + bestScore;
+  gearBadgeUI.innerText = 'D';
+  refreshNvdePanel();
+}
+
+function recordNvdeRun() {
+  if (!IS_NVDE || nvdeRunRecorded || !nvdeGame?.sim || !nvdeRules) return;
+  nvdeRunRecorded = true;
+  const st = nvdeGame.sim.state;
+  nvdeRules.saveNvdeResult({
+    car: NVDE_CAR_ID,
+    weather: ENVIRONMENT_MODES[envModeIdx]?.name ?? null,
+    quality: getActivePreset()?.id ?? null,
+    score: Math.floor(score),
+    distanceKm: +(st.distanceM / 1000).toFixed(3),
+    maxSpeedKmh: +st.maxSpeedKmh.toFixed(1),
+    longestAirSec: +st.longestAirSec.toFixed(2),
+    totalAirSec: +st.totalAirSec.toFixed(2),
+    recoveries: st.recoveries,
+    durationSec: +((performance.now() - nvdeRunStartMs) / 1000).toFixed(1),
+  });
+  bestScore = nvdeRules.readNvdeBest();
+  bestScoreUI.innerText = 'Best (NVDE) : ' + bestScore;
+  nvdeGame.endRun();
+}
+
+function nvdeWarn(text) {
+  nvdeLastWarning = text;
+  nvdeWarnUntil = performance.now() + 4000;
+}
+
+// One fixed 1/60 s NVDE step: the physics car drives the road distance,
+// lane offset and height that the existing world assets follow.
+function stepSimulationNvde(isLastStep) {
+  const dt = FIXED_STEP_SEC;
+  const now = performance.now();
+  const elapsedSec = now * 0.001;
+  const envMode = ENVIRONMENT_MODES[envModeIdx];
+  const carMaxSpeed = selectedCar.topSpeedKMH / BASE_SPEED_KMH_UNIT;
+  const carBoostMaxSpeed = selectedCar.boostMaxKMH / BASE_SPEED_KMH_UNIT;
+
+  if (crashTrauma > 0) crashTrauma = Math.max(0, crashTrauma - dt * 2.4);
+  if (crashFlashAlpha > 0) {
+    crashFlashAlpha = Math.max(0, crashFlashAlpha - dt * 2.5);
+    crashFlashUI.style.opacity = String(crashFlashAlpha);
+  }
+  if (nvdeCollisionCooldown > 0) nvdeCollisionCooldown -= dt;
+  if (boostPadTimer > 0) boostPadTimer = Math.max(0, boostPadTimer - dt);
+
+  nvdeInput.accel = !!(keys['ArrowUp'] || keys['w'] || keys['W']);
+  nvdeInput.brake = !!(keys['ArrowDown'] || keys['s'] || keys['S']);
+  nvdeInput.left = !!(keys['ArrowLeft'] || keys['a'] || keys['A']);
+  nvdeInput.right = !!(keys['ArrowRight'] || keys['d'] || keys['D']);
+  nvdeInput.handbrake = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+  const nitroPressed = !!keys['Space'] && nitroFuel > 1;
+  if (nitroPressed) nitroFuel = Math.max(0, nitroFuel - 23 * dt);
+  const boostPadActive = boostPadTimer > 0;
+  nvdeInput.boost = nitroPressed || boostPadActive;
+
+  // ---- physics step (authoritative) ----
+  const st = nvdeGame.step(nvdeInput, rampAsset.getChallenges(), roadDistance);
+  const tel = nvdeGame.sim.vehicle.telemetry;
+  const worldAdvance = st.worldAdvance;
+  roadDistance = st.carS;
+  playerLaneX = st.laneX;
+  playerRelY = st.relY;
+  // Legacy-normalised speed for systems that expect it (audio pitch, FX):
+  // derived from the physical velocity, km/h = speed x 345.
+  speed = Math.abs(st.speedKmh) / BASE_SPEED_KMH_UNIT;
+  const speedKMH = Math.round(Math.abs(st.speedKmh));
+  const airborne = st.airborne;
+  const onGrass = !airborne && (tel.wheelSurface[0] === 'grass' || tel.wheelSurface[2] === 'grass');
+
+  // ---- events from the solver ----
+  const challenges = rampAsset.getChallenges();
+  for (const ev of nvdeGame.sim.events) {
+    if (ev.type === 'takeoff' && ev.fromRamp && Math.abs(ev.speedKmh) > 25) {
+      sound.playRampLaunch(false);
+      showStuntBanner('⚡ AIRBORNE!', 1.0);
+    } else if (ev.type === 'landing') {
+      const impact = Math.min(1.2, ev.peakLoadN / 60000);
+      if (ev.airTimeSec > 0.2) {
+        sound.playLandingThud(impact);
+        const fl = getRoadFrameInto(_frameTmp, roadDistance, 0);
+        spawnDustBurst(fl.x + playerLaneX, fl.y + 0.15, 1.5, landingDustCount(ev.peakLoadN / 3000), ev.peakLoadN / 3000);
+      }
+      const pts = nvdeScore.landing(ev.airTimeSec);
+      if (pts > 0) {
+        showStuntBanner(`🚀 AIR TIME ${ev.airTimeSec.toFixed(2)}s! +${pts}`, 1.7);
+        grantNitroReward('airtime', '🛫 AIRTIME', Math.min(22, Math.round(ev.airTimeSec * 14)), 2.2);
+      }
+    } else if (ev.type === 'collision' && ev.forceN > NVDE_COLLISION_BANNER_N && nvdeCollisionCooldown <= 0 && ev.kind !== 'road' && ev.kind !== 'apron') {
+      nvdeCollisionCooldown = 0.6;
+      const heavy = ev.forceN > NVDE_COLLISION_HEAVY_N;
+      crashTrauma = Math.max(crashTrauma, heavy ? 0.8 : 0.4);
+      if (heavy) {
+        crashFlashAlpha = 0.5;
+        crashFlashUI.style.opacity = '0.5';
+      }
+      sound.playCrash();
+      const label = ev.kind === 'traffic' ? 'TRAFFIC' : ev.kind === 'rail' ? 'GUARDRAIL' : ev.kind === 'hazard' ? 'BARRICADE' : ev.kind === 'launch' || ev.kind === 'mega' ? 'RAMP' : 'OBSTACLE';
+      showStuntBanner(`💥 ${label} IMPACT · ${(ev.forceN / 1000).toFixed(0)} kN`, 1.2);
+    } else if (ev.type === 'pickup') {
+      const c = ev.key;
+      if (c && !c.triggered) {
+        c.triggered = true;
+        const pts = nvdeScore.pickup(ev.kind);
+        if (ev.kind === 'boost') {
+          boostPadTimer = 2.2;
+          sound.playBoostPad();
+          showStuntBanner(`⚡ SPEED BOOST PAD! +${pts}`, 1.4);
+        } else if (ev.kind === 'nitro') {
+          c.mesh.visible = false;
+          nitroFuel = Math.min(100, nitroFuel + 50);
+          sound.playNitroPickup();
+          showStuntBanner(`🔋 N₂O CYLINDER! +50% NITRO`, 1.4);
+        } else if (ev.kind === 'barrel') {
+          c.mesh.visible = false;
+          crashTrauma = Math.max(crashTrauma, 0.5);
+          sound.playCrash();
+          showStuntBanner(`💥 EXPLOSIVE BARREL SMASH! +${pts}`, 1.2);
+          const fb = getRoadFrameInto(_frameTmp, roadDistance, 0);
+          spawnCrashExplosion(fb.x + playerLaneX, fb.y + playerRelY, -1.5);
+        } else if (ev.kind === 'smashBarrier') {
+          c.mesh.visible = false;
+          crashTrauma = Math.max(crashTrauma, 0.35);
+          sound.playLandingThud(0.95);
+          showStuntBanner(`🚧 BARRIER SHATTERED! +${pts}`, 1.1);
+        }
+      }
+    } else if (ev.type === 'recover' && ev.reason !== 'manual') {
+      showStuntBanner(ev.reason === 'off-highway' ? '↺ OFF THE HIGHWAY · RESET' : '↺ UPSIDE DOWN · RESET', 1.6);
+      nvdeWarn(`auto recovery: ${ev.reason}`);
+    }
+  }
+  void challenges;
+  const banked = nvdeScore.step(st, tel);
+  if (banked > 0) showStuntBanner(`🔥 DRIFT BANKED +${banked}!`, 1.4);
+  else if (nvdeScore.drifting && nvdeScore.driftPts > 20) showStuntBanner(`🔥 DRIFTING +${Math.floor(nvdeScore.driftPts)}`, 0.25);
+
+  // ---- presentation tied to the step ----
+  nitroBarUI.style.width = `${nitroFuel}%`;
+  nitroBarUI.classList.toggle('nitro-active', nitroPressed || boostPadActive);
+  speedometerUI.classList.toggle('nitro-active', nitroPressed || boostPadActive);
+  tailLightMat.emissiveIntensity = nvdeInput.brake ? 5.6 : 1.7;
+  steeringWheelGroup.rotation.z = -tel.steerAngle * 2.8 * 1.6;
+  playerCar.updateNitroFX(nitroPressed || boostPadActive, boostPadActive && !nitroPressed, dt, elapsedSec);
+
+  const frictionMax = Math.max(tel.wheelFrictionUse[2], tel.wheelFrictionUse[3]);
+  const smoking = !airborne && ((frictionMax > 0.95 && Math.abs(st.speedMs) > 8) || (onGrass && speed > 0.15));
+  if (smoking) {
+    const pColor = onGrass ? (envMode.isSnow ? 0xeef6ff : 0x6b705c) : 0xe2e8f0;
+    for (const wx of [-0.75, 0.75]) {
+      if (Math.random() < 0.6) {
+        spawnParticle(carGroup.position.x + wx, carGroup.position.y + 0.2, carGroup.position.z + 1.6, pColor, (Math.random() - 0.5) * 0.06, 0.035, 0.14, 0.3, 1.4, false, 0.32);
+      }
+    }
+  }
+  updateParticles(dt, 1);
+
+  if (stuntBannerTimer > 0) {
+    stuntBannerTimer -= dt;
+    if (stuntBannerTimer <= 0) stuntBannerUI.style.display = 'none';
+  }
+  speedVignetteUI.style.opacity = nitroPressed || boostPadActive ? '0.68' : (Math.abs(st.speedKmh) / selectedCar.boostMaxKMH > 0.78 ? '0.28' : '0');
+  warningUI.style.display = 'none';
+
+  // ---- world assets follow the physical road distance (no scroll multiplier) ----
+  const speedRatio = speed / carMaxSpeed;
+  const curBiome = getHighwayBiomeAtDistanceInto(_biome, roadDistance);
+  if (curBiome.dominantLabel !== lastBiomeVal) {
+    lastBiomeVal = curBiome.dominantLabel;
+    lapBadgeUI.innerText = lastBiomeVal;
+  }
+  terrainAsset.update(roadDistance, envMode.isSnow);
+  roadAsset.update(roadDistance, worldAdvance, speedRatio, sound, envMode.isSnow);
+  riverAsset.update(roadDistance, elapsedSec, envMode);
+  guardrailAsset.update(roadDistance, worldAdvance);
+  streetlightAsset.update(roadDistance, worldAdvance, speedRatio, sound, envMode.isNightLight);
+  treeAsset.update(roadDistance, worldAdvance, speedRatio, playerLaneX, sound, getActivePreset().foliageRatio, envMode.isSnow);
+  skyCloudAsset.update(speed * 0.3, 1);
+  weatherAsset.update(envMode.isRain, envMode.isSnow, carGroup.position.x, speed * 0.25, 1, isMobileControls);
+  birdAsset.update(roadDistance, worldAdvance, dt, 1, envMode.isNightLight, playerLaneX, sound);
+  scenicSkyAsset.update(roadDistance, worldAdvance, dt, speed, 1);
+  helicopterAsset.update(roadDistance, worldAdvance, dt, 1, envMode.isNightLight, playerLaneX, sound);
+  roadsidePropsAsset.update(roadDistance, worldAdvance, speedKMH);
+  mountainDecorAsset.update(roadDistance, worldAdvance, dt, envMode.isNightLight, envMode.isSnow);
+  rampAsset.update(roadDistance, worldAdvance, dt);
+
+  // ---- traffic: legacy AI at real speeds; nearby cars become physical ----
+  const preset = getActivePreset();
+  nvdeGame.updateTraffic(trafficCars, {
+    worldAdvance,
+    dt,
+    roadDistance,
+    playerLaneX,
+    maxBotCount: Math.max(14, Math.round(trafficCars.length * (preset.trafficRatio ?? 1.0))),
+    maxBotDist: preset.drawDistance || 2400,
+    lodCutoff: preset.name === 'LOW' ? 110 : preset.name === 'MEDIUM' ? 140 : 185,
+    frameIdx: _frameIdx,
+    rampAsset,
+    getRoadFrameInto,
+    frameTmp: _frameTmp,
+    resetTrafficPosition,
+    pickRandomRoadX,
+    isSafeSpawn,
+    nowMs: now,
+    onPassBy: (dx, rel) => {
+      const pan = Math.max(-1, Math.min(1, dx / 18));
+      sound.playTrafficPassBy(pan, rel);
+      if (Math.abs(dx) < 3.85 && speedKMH >= 135) grantNitroReward('near_miss', '⚡ NEAR MISS', 11, 1.6);
+      else if (Math.abs(dx) < 7.2 && speedKMH >= 195) grantNitroReward('overtake', '🏁 CLEAN OVERTAKE', 9, 2.4);
+    },
+  });
+
+  sound.update({
+    speed,
+    maxSpeed: carMaxSpeed,
+    nitro: nitroPressed || boostPadActive,
+    braking: nvdeInput.brake,
+    steering: nvdeInput.left || nvdeInput.right,
+    onGrass,
+    isRain: envMode.isRain,
+    airborne,
+    driftIntensity: Math.min(1, frictionMax > 0.9 ? (frictionMax - 0.9) * 5 : 0),
+    paused: false,
+    gameOver: false,
+  });
+
+  // ---- HUD: speed and distance from the simulation, NVDE scoring ----
+  distance = st.distanceM / 1000;
+  score = nvdeScore.total;
+  if (speedKMH !== lastSpeedVal) {
+    lastSpeedVal = speedKMH;
+    speedUI.innerText = `Speed : ${speedKMH} km/h`;
+    speedValueUI.innerText = speedKMH;
+    if (mobileSpeedValUI) mobileSpeedValUI.innerText = speedKMH;
+  }
+  // No transmission in NVDE yet (PH.3): show drive direction, never a fake gear.
+  const gear = tel.reversing ? 'R' : 'D';
+  if (gear !== lastGearVal) {
+    lastGearVal = gear;
+    gearBadgeUI.innerText = gear;
+  }
+  const distStr = distance.toFixed(1);
+  if (distStr !== lastDistStr) {
+    lastDistStr = distStr;
+    distanceUI.innerText = `Distance : ${distStr} km`;
+  }
+  const scoreInt = Math.floor(score);
+  if (scoreInt !== lastScoreVal) {
+    lastScoreVal = scoreInt;
+    scoreUI.innerText = `Score : ${scoreInt}`;
+  }
+  if (isMobileControls) {
+    if (mobileNitroArcUI) {
+      mobileNitroArcUI.style.strokeDashoffset = (198 * (1 - nitroFuel / 100)).toFixed(1);
+      mobileNitroArcUI.style.stroke = nitroPressed || boostPadActive ? '#38bdf8' : '#facc15';
+    }
+    if (mobileMetaLineUI) mobileMetaLineUI.innerText = `${distStr} km · ${scoreInt} PTS`;
+  }
+  const speedFrac = Math.min(1, speedKMH / selectedCar.boostMaxKMH);
+  needle.style.transform = `translateX(-50%) rotate(${(-130 + speedFrac * 260).toFixed(1)}deg)`;
+  // RPM is unsupported until the PH.3 drivetrain: the arc shows speed only.
+  if (rpmArcEl) rpmArcEl.style.strokeDashoffset = (408 * (1 - speedFrac * 0.85)).toFixed(1);
+  if (nitroArcEl) nitroArcEl.style.strokeDashoffset = (152 * (1 - nitroFuel / 100)).toFixed(1);
+
+  if (isLastStep) drawMinimap();
+  setDynamicEffects({
+    speedRatio: Math.min(1, speed / carBoostMaxSpeed),
+    nitro: nitroPressed || boostPadActive ? 1 : 0,
+    warmth: envMode.warmth ?? 0,
+    ...(envMode.grade || {}),
+  });
+}
+
+// Once per rendered frame: interpolated car pose, camera, diagnostics.
+function presentNvdeFrame(dt, now) {
+  nvdeGame.syncVisuals(simClock.alpha);
+  const camCfg = CAMERA_VIEWS[camViewIdx];
+  roofGroup.visible = camCfg.mode !== 'cockpit';
+  seatedDriverGroup.visible = camCfg.mode !== 'cockpit' && camCfg.mode !== 'bonnet';
+  const boost = nitroBarUI.classList.contains('nitro-active');
+  nvdeGame.updateCamera(dt, camCfg, {
+    speedRatio: Math.min(1, speed / (selectedCar.boostMaxKMH / BASE_SPEED_KMH_UNIT)),
+    boost,
+    shake: crashTrauma * 0.3,
+    cockpitOffsets: playerCar.getCameraOffsets(),
+  });
+  lighting.updateShadowTarget(carGroup.position.x);
+  nvdeGame.recordFrame(dt);
+  if (nvdeDiag?.visible) {
+    const clock = simClock.getState();
+    const warnings = [];
+    if (performance.now() < nvdeWarnUntil) warnings.push(nvdeLastWarning);
+    if (clock.droppedSec > 0) warnings.push(`dropped ${clock.droppedSec.toFixed(2)} s of simulation`);
+    nvdeDiag.update(now, nvdeGame.diagnostics(), { fps: fpsSmooth, droppedSec: clock.droppedSec, warnings });
+  }
+}
+
+// ---- Founder comparison panel (NVDE, or Legacy opened with an explicit ?physics=) ----
+function refreshNvdePanel() {
+  if (!nvdePanelEl) return;
+  const status = nvdePanelEl.querySelector('[data-nvde-status]');
+  if (status) {
+    status.textContent = IS_NVDE
+      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · Aventador` : 'loading Rapier…')
+      : `${ACTIVE_RULESET.id}`;
+  }
+}
+
+function createPhysicsModePanel() {
+  const el = document.createElement('div');
+  el.id = 'physicsModePanel';
+  el.style.cssText = [
+    'position:fixed', 'left:10px', 'bottom:10px', 'z-index:61', 'display:flex', 'flex-wrap:wrap', 'gap:6px',
+    'align-items:center', 'max-width:min(560px,calc(100vw - 20px))', 'padding:6px 8px', 'border-radius:8px',
+    `background:${IS_NVDE ? 'rgba(12,74,110,0.88)' : 'rgba(30,41,59,0.85)'}`, 'border:1px solid rgba(56,189,248,0.6)',
+    'font:600 11px system-ui,sans-serif', 'color:#e0f2fe',
+  ].join(';');
+  const label = document.createElement('span');
+  label.textContent = IS_NVDE ? 'PHYSICS: NVDE EXPERIMENTAL (PH.1)' : 'PHYSICS: LEGACY';
+  const status = document.createElement('span');
+  status.dataset.nvdeStatus = '1';
+  status.style.cssText = 'font-weight:400;opacity:0.85';
+  el.append(label, status);
+  const mkBtn = (text, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.style.cssText = 'font:600 11px system-ui;padding:4px 8px;border-radius:6px;border:1px solid #7dd3fc;background:#082f49;color:#e0f2fe;cursor:pointer';
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleFirstInteraction();
+      onClick();
+    });
+    el.appendChild(b);
+    return b;
+  };
+  mkBtn(IS_NVDE ? 'Switch to Legacy' : 'Switch to NVDE', () => {
+    window.location.href = buildModeSwitchUrl(window.location.href, IS_NVDE ? PHYSICS_MODES.LEGACY : PHYSICS_MODES.NVDE, {
+      car: NVDE_CAR_ID,
+      weather: envModeIdx,
+      quality: getActivePreset()?.id ?? null,
+    });
+  });
+  if (IS_NVDE) {
+    mkBtn('Recover (R)', () => {
+      if (gamePhase === 'racing') nvdeGame?.recover();
+    });
+    mkBtn('Diagnostics (F8)', () => nvdeDiag?.setVisible(!nvdeDiag.visible));
+    mkBtn('End run', () => {
+      if (gamePhase === 'racing' || gamePhase === 'paused') {
+        pauseOverlayUI.style.display = 'none';
+        gamePhase = 'racing';
+        const st = nvdeGame?.sim?.state;
+        finishRace('🏁 NVDE RUN COMPLETE', `${distance.toFixed(2)} km · Score ${Math.floor(score)} (${ACTIVE_RULESET.id}) · Top ${Math.round(st?.maxSpeedKmh ?? 0)} km/h · Longest air ${(st?.longestAirSec ?? 0).toFixed(2)} s`);
+      }
+    });
+  }
+  document.body.appendChild(el);
+  nvdePanelEl = el;
+  refreshNvdePanel();
+}
+
+if (EXPLICIT_PHYSICS_MODE || IS_NVDE) {
+  // Comparable settings carried across the mode switch.
+  if (COMPARE_PARAMS.quality) setQualityPreset(COMPARE_PARAMS.quality);
+  if (COMPARE_PARAMS.weather != null && COMPARE_PARAMS.weather < ENVIRONMENT_MODES.length) {
+    envModeIdx = COMPARE_PARAMS.weather;
+    setEnvironmentMode(envModeIdx);
+  }
+  if (IS_NVDE || COMPARE_PARAMS.car) selectCar(IS_NVDE ? NVDE_CAR_ID : COMPARE_PARAMS.car, false);
+  createPhysicsModePanel();
+}
+
+if (IS_NVDE) {
+  // NVDE PH.1 is solo only: multiplayer keeps Legacy physics.
+  for (const b of [mpHostBtn, mpJoinBtn, startMultiBtn]) {
+    if (!b) continue;
+    b.disabled = true;
+    b.title = 'Multiplayer uses Legacy physics. NVDE PH.1 is solo only.';
+  }
+  if (mpStatusUI) mpStatusUI.innerText = 'Multiplayer is disabled in NVDE PH.1 (Legacy physics only).';
+  bootNvde();
 }
 
 window.addEventListener('resize', resize);

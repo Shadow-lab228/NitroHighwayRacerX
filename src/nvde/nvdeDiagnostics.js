@@ -1,0 +1,117 @@
+/**
+ * NVDE PH.1 diagnostics overlay and downloadable JSON report.
+ *
+ * Shows measured values only. The report contains technical measurements
+ * and non-personal environment facts (user agent, screen size, renderer
+ * strings); no player name, no identifiers, no saved settings.
+ */
+function fmt(n, d = 2) {
+  return Number.isFinite(n) ? n.toFixed(d) : '—';
+}
+
+const RAD2DEG = 180 / Math.PI;
+
+export function createNvdeDiagnostics(root = document.body) {
+  const el = document.createElement('div');
+  el.id = 'nvdeDiagnostics';
+  el.setAttribute('aria-live', 'off');
+  el.style.cssText = [
+    'position:fixed', 'left:10px', 'top:64px', 'z-index:60', 'max-width:330px',
+    'font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', 'color:#e2e8f0',
+    'background:rgba(2,6,23,0.78)', 'border:1px solid rgba(56,189,248,0.45)', 'border-radius:8px',
+    'padding:8px 10px', 'pointer-events:auto', 'display:none', 'white-space:pre',
+  ].join(';');
+  const body = document.createElement('div');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Download JSON report';
+  btn.style.cssText = 'margin-top:6px;font:11px system-ui;padding:3px 8px;border-radius:5px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;cursor:pointer';
+  el.append(body, btn);
+  root.appendChild(el);
+
+  let visible = false;
+  let lastText = 0;
+  let reportFn = null;
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!reportFn) return;
+    const json = JSON.stringify(reportFn(), null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `nvde-ph1-diagnostics-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 0);
+  });
+
+  function setVisible(v) {
+    visible = !!v;
+    el.style.display = visible ? 'block' : 'none';
+  }
+
+  function setReport(fn) {
+    reportFn = fn;
+  }
+
+  /** d = nvdeGame.diagnostics(), extra = { fps, droppedSec, warnings[] } */
+  function update(nowMs, d, extra = {}) {
+    if (!visible || !d || nowMs - lastText < 200) return;
+    lastText = nowMs;
+    const s = d.state;
+    const t = d.telemetry;
+    const c = d.counts;
+    const st = d.timing.step;
+    const fr = d.frame;
+    const comp = Array.from(t.suspensionCompression).map((x) => fmt(x, 2)).join(' ');
+    const v = t.linearVelocity;
+    const w = t.angularVelocity;
+    const warn = (extra.warnings || []).filter(Boolean);
+    body.textContent = [
+      `NVDE ${d.physicsVersion} · ${d.rulesetId}`,
+      `FPS ${fmt(extra.fps, 0)} · frame ms p50 ${fmt(fr.p50, 1)} p95 ${fmt(fr.p95, 1)} p99 ${fmt(fr.p99, 1)}`,
+      `physics step ms mean ${fmt(st.mean, 3)} p95 ${fmt(st.p95, 3)} p99 ${fmt(st.p99, 3)}`,
+      `streaming ms mean ${fmt(d.timing.streaming.mean, 3)} · dropped sim ${fmt(extra.droppedSec, 2)} s`,
+      `speed ${fmt(Math.abs(s.speedKmh), 1)} km/h · ground ${fmt(s.groundSpeedMs * 3.6, 1)} km/h`,
+      `distance ${fmt(s.distanceM / 1000, 3)} km (road s ${fmt(s.carS, 1)} m)`,
+      `wheels grounded ${t.groundedWheels}/4 · susp ${comp}`,
+      `pitch ${fmt(t.pitch * RAD2DEG, 1)}° yaw ${fmt(t.yaw * RAD2DEG, 1)}° roll ${fmt(t.roll * RAD2DEG, 1)}°`,
+      `v m/s ${fmt(v.x, 1)} ${fmt(v.y, 1)} ${fmt(v.z, 1)}`,
+      `ω rad/s p ${fmt(w.x, 2)} y ${fmt(w.y, 2)} r ${fmt(w.z, 2)}`,
+      `air ${t.airborne ? 'YES' : 'no'} ${fmt(t.airTimeSec, 2)} s · longest ${fmt(s.longestAirSec, 2)} s`,
+      `colliders ${c.colliders} (road segs ${c.roadSegments}, obstacles ${c.obstacleColliders})`,
+      `bodies ${c.bodies} active ${c.activeBodies} · traffic phys ${c.trafficBodiesActive}/${c.trafficPool}`,
+      `origin s ${fmt(d.highway.sOrigin, 0)} m · rebases ${d.highway.rebases} · surface ${d.highway.roadSurface}`,
+      `heap ${fmt(d.heapMB, 1)} MB · wasm ${fmt(d.wasmMB, 1)} MB · Rapier init ${fmt(d.load.rapierTotalMs, 0)} ms`,
+      `recoveries ${s.recoveries} (auto ${s.autoRecoveries}) · NaN ${d.nanRecoveries}`,
+      d.controls?.cruiseAssist ? 'assist: cruise throttle (no pedal pressed)' : 'assist: none',
+      warn.length ? `⚠ ${warn.join(' · ')}` : 'warnings: none',
+    ].join('\n');
+  }
+
+  return { el, update, setVisible, setReport, get visible() { return visible; } };
+}
+
+/** Non-personal environment facts for the JSON report. */
+export function environmentFacts(renderer) {
+  let gpu = null;
+  try {
+    const gl = renderer?.getContext?.();
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    gpu = ext ? { vendor: gl.getParameter(ext.UNMASKED_VENDOR_WEBGL), renderer: gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) } : null;
+  } catch {
+    gpu = null;
+  }
+  return {
+    userAgent: navigator.userAgent,
+    hardwareConcurrency: navigator.hardwareConcurrency ?? null,
+    deviceMemoryGB: navigator.deviceMemory ?? null,
+    screen: { w: screen.width, h: screen.height, dpr: window.devicePixelRatio },
+    viewport: { w: window.innerWidth, h: window.innerHeight },
+    gpu,
+  };
+}

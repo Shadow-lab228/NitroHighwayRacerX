@@ -13,6 +13,10 @@ export const SURFACES = Object.freeze({
   gravel: { id: 'gravel', grip: 0.6, rollingMult: 3.0, label: 'Gravel' },
   snow: { id: 'snow', grip: 0.3, rollingMult: 3.5, label: 'Snow' },
   ice: { id: 'ice', grip: 0.12, rollingMult: 1.0, label: 'Ice' },
+  // PH.1 highway surfaces (relative estimates, same caveat as above).
+  curb: { id: 'curb', grip: 0.9, rollingMult: 1.2, label: 'Kerb' },
+  rampSteel: { id: 'rampSteel', grip: 0.9, rollingMult: 1.0, label: 'Ramp deck' },
+  snowAsphalt: { id: 'snowAsphalt', grip: 0.45, rollingMult: 1.6, label: 'Snow-covered asphalt' },
 });
 
 export function surfaceProps(id) {

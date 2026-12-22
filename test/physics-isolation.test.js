@@ -30,26 +30,54 @@ test('index.html does not load Rapier, NVDE or the physics lab', () => {
   assert.doesNotMatch(html, /physics-lab/);
 });
 
-test('no game module imports NVDE, the lab or Rapier', () => {
-  const gameFiles = ['main.js', ...jsFiles('src').filter((f) => !f.startsWith(path.join('src', 'physics')))];
+const staticImportsOf = (src) => [...src.matchAll(/(?:^|\n)\s*(?:import|export)[^'"()]*?from\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+const dynamicImportsOf = (src) => [...src.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]);
+
+test('no game module statically imports NVDE, the lab or Rapier', () => {
+  const nvdeDirs = [path.join('src', 'physics'), path.join('src', 'physics-lab'), path.join('src', 'nvde')];
+  const gameFiles = ['main.js', ...jsFiles('src').filter((f) => !nvdeDirs.some((d) => f.startsWith(d)))];
   assert.ok(gameFiles.length > 20);
   for (const f of gameFiles) {
-    for (const spec of importsOf(read(f))) {
-      assert.doesNotMatch(spec, /physics|rapier/i, `${f} imports ${spec}`);
+    for (const spec of staticImportsOf(read(f))) {
+      assert.doesNotMatch(spec, /physics\/|physics-lab|rapier|\/nvde\//i, `${f} statically imports ${spec}`);
     }
   }
 });
 
+test('PH.1: main.js reaches NVDE only through dynamic imports inside the nvde-mode boot', () => {
+  const src = read('main.js');
+  const dyn = dynamicImportsOf(src);
+  assert.deepEqual(dyn.sort(), ['./src/nvde/nvdeDiagnostics.js', './src/nvde/nvdeGame.js', './src/nvde/nvdeRules.js'].sort());
+  // The dynamic imports live in bootNvde(), which is only called under `if (IS_NVDE)`.
+  const bootStart = src.indexOf('function bootNvde()');
+  const bootEnd = src.indexOf('\n}\n', bootStart);
+  for (const spec of dyn) {
+    const at = src.indexOf(`import('${spec}')`);
+    assert.ok(at > bootStart && at < bootEnd, `${spec} must be imported inside bootNvde()`);
+  }
+  const calls = [...src.matchAll(/\bbootNvde\(\)/g)].map((m) => m.index).filter((i) => i !== bootStart + 'function '.length);
+  assert.equal(calls.length, 1, 'bootNvde() is called exactly once');
+  const guard = src.lastIndexOf('if (IS_NVDE) {', calls[0]);
+  assert.ok(guard > 0 && calls[0] - guard < 600, 'bootNvde() is only called inside the IS_NVDE block');
+});
+
+test('PH.1: the mode module the default game imports is physics-free', () => {
+  const src = read(path.join('src', 'game', 'physicsMode.js'));
+  assert.equal(staticImportsOf(src).length, 0);
+  assert.equal(dynamicImportsOf(src).length, 0);
+});
+
 test('NVDE and the lab never touch the leaderboard, multiplayer or saved progression', () => {
-  const files = [...jsFiles(path.join('src', 'physics')), ...jsFiles(path.join('src', 'physics-lab'))];
-  assert.ok(files.length >= 15);
+  const files = [...jsFiles(path.join('src', 'physics')), ...jsFiles(path.join('src', 'physics-lab')), ...jsFiles(path.join('src', 'nvde'))];
+  assert.ok(files.length >= 20);
   for (const f of files) {
     const src = read(f);
     for (const spec of importsOf(src)) {
       assert.doesNotMatch(spec, /multiplayer|leaderboard|standings|firebase|peerjs/i, `${f} imports ${spec}`);
     }
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|WebSocket|sendBeacon/, `${f} must not talk to a server`);
-    assert.doesNotMatch(src, /localStorage\.setItem/, `${f} must not write saved settings`);
+    // NVDE game layer may save its own experimental results (nvdeRules.js, NVDE-only keys).
+    if (!f.startsWith(path.join('src', 'nvde'))) assert.doesNotMatch(src, /localStorage\.setItem/, `${f} must not write saved settings`);
   }
 });
 

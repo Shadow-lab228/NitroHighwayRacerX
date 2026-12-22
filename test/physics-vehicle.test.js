@@ -377,7 +377,7 @@ test('telemetry: supported fields are live numbers, unsupported drivetrain field
   const s = setup();
   drive(s, 80, 4);
   const t = s.t;
-  assert.deepEqual(unsupportedTelemetryFields().sort(), ['engineLoad', 'engineRpm', 'gear', 'nitro', 'wheelSlipRatio'].sort());
+  assert.deepEqual(unsupportedTelemetryFields().sort(), ['engineLoad', 'engineRpm', 'gear', 'wheelSlipRatio'].sort());
   for (const k of unsupportedTelemetryFields()) assert.equal(t[k], null, `${k} must not be faked`);
   for (const [k, v] of Object.entries(TELEMETRY_FIELDS)) {
     if (!v.supported) continue;

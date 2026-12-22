@@ -8,9 +8,16 @@
  *   - Reverse: brake held at (near) standstill with no throttle reverses,
  *     capped to a low speed.
  *
+ *   - Handbrake (PH.1): rear-wheel-only brake force up to each rear
+ *     wheel's traction, for the game's drift key.
+ *   - Power scale (PH.1): the game's nitro / boost pads multiply the
+ *     available power (not the first-gear force cap). This is a declared
+ *     provisional stand-in until the PH.3 engine model; it never adds
+ *     force beyond what each tyre can transmit.
+ *
  * NOT simulated yet (reported as unsupported in telemetry, never faked):
  * engine RPM, torque curve, gears, clutch, differential, engine braking,
- * traction control, ABS, nitro, wheel spin dynamics.
+ * traction control, ABS, wheel spin dynamics.
  */
 
 export const DRIVETRAIN_FEATURES = Object.freeze({
@@ -27,7 +34,9 @@ export const DRIVETRAIN_FEATURES = Object.freeze({
   engineBraking: false,
   tractionControl: false,
   abs: false,
-  nitro: false,
+  handbrake: true,
+  // PH.1: power multiplier only (no engine model); see header.
+  nitro: true,
 });
 
 const REVERSE_ENGAGE_SPEED_MS = 0.8;
@@ -40,6 +49,8 @@ export function createDrivetrain(spec) {
     reversing: false,
     totalDriveN: 0,
     totalBrakeN: 0,
+    handbrake: 0,
+    powerScale: 1,
   };
 
   function sanitize(v) {
@@ -54,8 +65,13 @@ export function createDrivetrain(spec) {
   function update(input, forwardSpeedMs, wheels, out) {
     const throttle = sanitize(input.throttle);
     const brake = sanitize(input.brake);
+    const handbrake = sanitize(input.handbrake);
+    const ps = Number(input.powerScale);
+    const powerScale = Number.isFinite(ps) && ps > 0 ? Math.min(3, ps) : 1;
     state.throttle = throttle;
     state.brake = brake;
+    state.handbrake = handbrake;
+    state.powerScale = powerScale;
 
     // Reverse logic: brake at standstill without throttle engages reverse.
     if (brake > 0 && throttle === 0 && forwardSpeedMs < REVERSE_ENGAGE_SPEED_MS) {
@@ -71,7 +87,7 @@ export function createDrivetrain(spec) {
       totalDrive = -d.maxReverseForceN * brake * speedRoom;
     } else {
       const v = Math.max(1, Math.abs(forwardSpeedMs));
-      const powerLimited = (d.drivelineEfficiency * d.peakPowerW) / v;
+      const powerLimited = (d.drivelineEfficiency * d.peakPowerW * powerScale) / v;
       totalDrive = throttle * Math.min(d.maxDriveForceN, powerLimited);
       totalBrake = brake * d.maxBrakeForceN;
     }
@@ -86,6 +102,7 @@ export function createDrivetrain(spec) {
       let drive = totalDrive * driveShare;
       if (Math.abs(drive) > tractionN) drive = Math.sign(drive) * tractionN;
       let brakeN = totalBrake * brakeShare;
+      if (!w.front && handbrake > 0) brakeN += handbrake * tractionN;
       if (brakeN > tractionN) brakeN = tractionN;
       out.drive[i] = drive;
       out.brake[i] = brakeN;
@@ -99,6 +116,8 @@ export function createDrivetrain(spec) {
     state.reversing = false;
     state.totalDriveN = 0;
     state.totalBrakeN = 0;
+    state.handbrake = 0;
+    state.powerScale = 1;
   }
 
   return { update, reset, state, features: DRIVETRAIN_FEATURES };
