@@ -21,6 +21,7 @@ import { createHighwaySim, mapControls, boostPowerScaleFor, ringStats, laneKeepS
 import { LEGACY } from '../physics/units.js';
 import { quatFromEulerXYZ } from '../physics/highway.js';
 import { specForHandling, describeHandling } from '../physics/handlingProfiles.js';
+import { PH2_PHYSICS_VERSION } from '../game/physicsMode.js';
 import { chaseHeading, chaseRoll, rotateVec, isDiscontinuity } from './cameraMath.js';
 
 export const VISUAL_SCALE = LEGACY.CAR_VISUAL_SCALE; // game models are drawn 1.28x real
@@ -106,7 +107,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
     const wheelOverrides = collectPivots();
     if (!sim) {
       const t0 = performance.now();
-      sim = createHighwaySim(RAPIER, { evalRoadInto, wheelOverrides, startS, startLaneX: laneX, spec, rampProfile: tuning.ramps || 'smooth' });
+      sim = createHighwaySim(RAPIER, { evalRoadInto, wheelOverrides, startS, startLaneX: laneX, spec, rampProfile: tuning.ramps || 'smooth', physicsVersion: PH2_PHYSICS_VERSION });
       loadInfo.nvdeCreateMs = performance.now() - t0;
       if (loadInfo.timeToPlayableMs == null) loadInfo.timeToPlayableMs = performance.now();
     } else {

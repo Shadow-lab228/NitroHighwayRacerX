@@ -74,6 +74,7 @@ export function createHighwaySim(RAPIER, {
   offHighwayResetSec = 0.6,
   upsideDownResetSec = 3.0,
   rampProfile = null, // PH.2 ramp geometry variant (see src/config/rampGeometry.js)
+  physicsVersion = null, // PH.2 games pass PH2_PHYSICS_VERSION
 } = {}) {
   if (typeof evalRoadInto !== 'function') throw new Error('createHighwaySim: evalRoadInto(out, s) is required');
   const physics = createPhysicsWorld(RAPIER);
@@ -105,7 +106,7 @@ export function createHighwaySim(RAPIER, {
   });
 
   const state = {
-    physicsVersion: PH1_PHYSICS_VERSION,
+    physicsVersion: physicsVersion || PH1_PHYSICS_VERSION,
     rulesetId: PH1_RULESET_ID,
     carS: startS,
     prevCarS: startS,
