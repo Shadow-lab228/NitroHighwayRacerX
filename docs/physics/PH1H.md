@@ -204,6 +204,13 @@ Timing summary by file type, governor state and quality change log, fixed
 clock state, camera snaps, the last scenario record, tuning parameters and
 the full NVDE diagnostics. No user name, no identifiers, no saved settings.
 
+Timer precision: browsers coarsen `performance.now()` (about 0.1 ms in
+Chromium without cross-origin isolation, 1 ms in Safari). A ~0.1 ms
+physics step therefore reads as 0, 0.1 or 1 ms depending on the browser;
+the report and overlay show the measured timer resolution so step
+percentiles are compared fairly (headless Chromium here: 0.1 ms ticks,
+step p50 0.5 ms with SwiftShader competing for the same CPU).
+
 Cost: the overlay text is rebuilt at most 5 times a second; sorting the
 3,600-sample rings for percentiles takes well under 1 ms. Frame and step
 sampling is a typed-array write.

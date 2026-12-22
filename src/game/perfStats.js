@@ -173,7 +173,27 @@ export function capabilityFacts(renderer = null, nav = globalThis.navigator, win
     softwareRenderer: isSoftwareRenderer(gl?.renderer),
     wasm: typeof WebAssembly === 'object',
     crossOriginIsolated: !!win?.crossOriginIsolated,
+    timerResolutionMs: timerResolutionMs(),
   };
+}
+
+/**
+ * Smallest non-zero step of performance.now(). Browsers coarsen it (about
+ * 0.1 ms in Chromium without cross-origin isolation, 1 ms in Safari), so a
+ * single physics step of ~0.1 ms can read as 0 or one tick: compare
+ * physics-step percentiles across browsers with this in mind.
+ */
+export function timerResolutionMs(perf = globalThis.performance) {
+  if (!perf?.now) return null;
+  let best = Infinity;
+  let last = perf.now();
+  for (let i = 0; i < 20000 && best > 0.001; i++) {
+    const t = perf.now();
+    const d = t - last;
+    if (d > 0 && d < best) best = d;
+    last = t;
+  }
+  return Number.isFinite(best) ? +best.toFixed(4) : null;
 }
 
 /** Approximate JS heap (Chromium only; null elsewhere). */

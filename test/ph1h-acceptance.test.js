@@ -12,7 +12,7 @@ import { loadRapier } from '../src/physics/rapierLoader.js';
 import { createHighwaySim, laneKeepSteer } from '../src/physics/highwaySim.js';
 import { quatFromEulerXYZ } from '../src/physics/highway.js';
 import { evaluateRoadAtDistanceInto } from '../src/core/roadSpline.js';
-import { summarize, createSampleWindow, createRecorder, frameSummary, isSoftwareRenderer } from '../src/game/perfStats.js';
+import { summarize, createSampleWindow, createRecorder, frameSummary, isSoftwareRenderer, timerResolutionMs } from '../src/game/perfStats.js';
 import { parseBenchmarkOptions, phaseAt, profileKeys, createBenchmark, PROFILE, DEFAULT_DURATION_SEC } from '../src/game/benchmark.js';
 import { CRITERIA, emptySheet, sanitizeSheet, tally, buildExport } from '../src/game/acceptance.js';
 import { SCENARIOS, parseScenario, planScenario, createScenarioRecorder, MIN_AHEAD_M, APPROACH_M } from '../src/nvde/nvdeScenarios.js';
@@ -83,6 +83,10 @@ test('perf stats: nearest-rank percentiles, lifetime figures survive window wrap
   assert.ok(Math.abs(frameSummary(r).avgFps - 60) < 0.1);
   assert.equal(isSoftwareRenderer('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))'), true);
   assert.equal(isSoftwareRenderer('Apple M5 Max'), false);
+  const res = timerResolutionMs();
+  assert.ok(res > 0 && res < 2, `timer resolution ${res} ms`);
+  let t = 0;
+  assert.equal(timerResolutionMs({ now: () => (t += 1) }), 1, 'a 1 ms clock (Safari) reads as 1 ms');
 });
 
 // ---- benchmark ----------------------------------------------------------------

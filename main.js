@@ -4544,6 +4544,7 @@ function presentNvdeFrame(dt, now, frameIntervalMs = dt * 1000) {
       nvdeStaticFacts = {
         renderer: caps.gl?.renderer ? String(caps.gl.renderer).slice(0, 60) : null,
         softwareRenderer: caps.softwareRenderer,
+        timerMs: caps.timerResolutionMs,
         pageLoadSec: res?.loadEventMs ? res.loadEventMs / 1000 : null,
         resources: res?.resources ?? null,
         transferMB: res ? res.transferBytes / 1048576 : null,

@@ -109,7 +109,7 @@ export function createNvdeDiagnostics(root = document.body) {
       `frame ms p50 ${fmt(fr.p50, 1)} p95 ${fmt(fr.p95, 1)} p99 ${fmt(fr.p99, 1)} max ${fmt(fr.max, 1)}`,
       `physics step ms p50 ${fmt(st.p50, 3)} p95 ${fmt(st.p95, 3)} p99 ${fmt(st.p99, 3)} max ${fmt(st.max, 3)}`,
       `streaming ms mean ${fmt(d.timing.streaming.mean, 3)} · dropped ${extra.droppedSteps ?? 0} steps (${fmt(extra.droppedSec, 2)} s)`,
-      `quality ${extra.quality ?? '—'} · governor ${extra.governor ?? '—'} · ${extra.renderer ?? 'renderer unknown'}`,
+      `quality ${extra.quality ?? '—'} · governor ${extra.governor ?? '—'} · timer ${extra.timerMs ?? '—'} ms · ${extra.renderer ?? 'renderer unknown'}`,
       `load: page ${fmt(extra.pageLoadSec, 1)} s · ${extra.resources ?? '—'} files ${fmt(extra.transferMB, 1)} MB · physics ready ${fmt((d.load.loadMs ?? NaN) / 1000, 2)} s`,
       `speed ${fmt(Math.abs(s.speedKmh), 1)} km/h · ground ${fmt(s.groundSpeedMs * 3.6, 1)} km/h`,
       `distance ${fmt(s.distanceM / 1000, 3)} km (road s ${fmt(s.carS, 1)} m)`,
