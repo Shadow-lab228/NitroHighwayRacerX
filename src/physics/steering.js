@@ -104,6 +104,7 @@ export function createPh2Steering(spec) {
   // Slip angle the tyre curve needs for limitG: sin(C·atan(B·α)) = limitG / μ.
   const ratio = Math.min(0.999, limitG / mu);
   const slipForLimit = limitG ? Math.tan(Math.asin(ratio) / C) / B : 0;
+  const slipShare = Number.isFinite(s.assistSlipShare) ? s.assistSlipShare : 0.4;
   let angle = 0;
   let request = 0;
   let capped = false;
@@ -116,7 +117,10 @@ export function createPh2Steering(spec) {
   function assistAngleAt(speedMs) {
     const v2 = speedMs * speedMs;
     if (!limitG || v2 < 1) return Infinity;
-    return Math.atan((wheelbase * limitG * 9.81) / v2) + slipForLimit;
+    // Kinematic angle plus part of the steady-state slip angle: the yaw
+    // response of a quick key press overshoots the steady state, so asking
+    // for the whole slip angle at once lets the car rotate past the target.
+    return Math.atan((wheelbase * limitG * 9.81) / v2) + slipShare * slipForLimit;
   }
 
   function maxAngleAt(speedMs, rearSlip = 0) {
