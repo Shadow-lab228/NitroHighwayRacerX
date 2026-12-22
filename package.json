@@ -8,7 +8,10 @@
     "optimize:models": "node scripts/optimize-models.mjs",
     "serve": "python3 -m http.server 8125",
     "test": "node --test \"test/*.test.js\"",
-    "bench:physics": "node scripts/physics-bench.mjs"
+    "bench:physics": "node scripts/physics-bench.mjs",
+    "bench:ph1h": "node --expose-gc scripts/ph1h-cpu-bench.mjs 10",
+    "study:ramps": "node scripts/ph1h-ramp-study.mjs",
+    "study:handling": "node scripts/ph1h-handling-study.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.0.0"

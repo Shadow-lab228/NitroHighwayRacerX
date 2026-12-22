@@ -110,8 +110,19 @@ let nvdeGame = null;
 let nvdeDiag = null;
 let nvdeLoadError = null;
 let nvdeReady = Promise.resolve(null);
+// PH.1H development modes: never active on the default URL.
+//   ?benchmark=1   reproducible benchmark (src/game/benchmark.js): seeded
+//                  randomness, scripted driving, no score saved or sent.
+//   &scenario=...  NVDE test scenarios (src/nvde/nvdeScenarios.js).
+//   &accept=1      opens the founder acceptance checklist.
+const PAGE_QUERY = new URLSearchParams(window.location.search);
+const BENCHMARK_REQUESTED = PAGE_QUERY.get('benchmark') === '1';
+const BENCHMARK_GOVERNOR = PAGE_QUERY.get('governor') === '1';
+let benchmark = null;
+let slowMotionLostSec = 0;
+let benchmarkCrashGraceUntil = 0;
 function saveLegacyBestScore(value) {
-  if (IS_NVDE) return;
+  if (IS_NVDE || BENCHMARK_REQUESTED) return;
   localStorage.setItem('highScore', value);
 }
 
@@ -136,6 +147,7 @@ const {
   bloomPass,
   applyQualityPreset,
   getActivePreset,
+  getQualityGovernorState,
   setDynamicEffects,
   reportFrameTime,
   renderFrame,
@@ -1873,6 +1885,17 @@ function refreshMultiplayerResultsUI() {
 function handlePlayerCrash(sourceLabel = 'COLLISION') {
   if (gamePhase !== 'racing') return;
   if (isMultiplayer && mpBlinkTimer > 0) return;
+  // Benchmark only (?benchmark=1): a Legacy crash is counted and the run
+  // continues (2.8 s grace, like multiplayer's blink respawn) so the
+  // measurement covers the whole profile. Never active in normal play.
+  if (BENCHMARK_REQUESTED && !isMultiplayer && benchmark) {
+    const t = simClock.getState().simTimeSec;
+    if (t < benchmarkCrashGraceUntil) return;
+    benchmarkCrashGraceUntil = t + 2.8;
+    benchmark.noteCrash?.(sourceLabel);
+    speed = Math.max(0.18, speed * 0.42);
+    return;
+  }
 
   sound.playCrash();
   crashTrauma = 1.0;
@@ -2628,6 +2651,10 @@ document.addEventListener('keydown', (e) => {
     showStuntBanner('↺ RECOVERED', 0.9);
   }
 
+  if (IS_NVDE && (e.key === 't' || e.key === 'T') && nvdeScenario && gamePhase === 'racing' && document.activeElement?.tagName !== 'INPUT') {
+    startNvdeScenario();
+  }
+
   if (IS_NVDE && (e.key === 'F8' || e.key === '`')) {
     e.preventDefault?.();
     nvdeDiag?.setVisible(!nvdeDiag.visible);
@@ -2662,12 +2689,22 @@ function animate() {
   _frameIdx++;
 
   const now = performance.now();
+  const frameIntervalMs = now - lastTime;
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
   const step = dt * 60;
   const elapsedSec = now * 0.001;
+  if (_frameIdx === 2) window.__NHRX_BOOT__?.markReady?.();
+  // Frames longer than 50 ms are clamped above, so below 20 FPS the race
+  // runs in slow motion. That time is not in the fixed clock's droppedSec;
+  // count it separately so diagnostics and benchmarks can report it.
+  if (gamePhase === 'racing' && frameIntervalMs > 50 && frameIntervalMs < 5000) slowMotionLostSec += (frameIntervalMs - 50) / 1000;
 
-  reportFrameTime(dt);
+  // A benchmark locks the graphics quality unless &governor=1.
+  if (!(BENCHMARK_REQUESTED && !BENCHMARK_GOVERNOR)) reportFrameTime(dt);
+  if (benchmark && benchmark.state === 'running' && gamePhase !== 'racing' && gamePhase !== 'paused') {
+    benchmark.finish(`run ended by the game (${gamePhase})`);
+  }
 
   const instantFps = dt > 0 ? 1 / dt : 60;
   fpsSmooth = fpsSmooth * 0.9 + instantFps * 0.1;
@@ -2921,12 +2958,16 @@ function animate() {
   const steps = simClock.advance(dt);
   const nvdeRun = IS_NVDE && nvdeGame && nvdeGame.runActive;
   for (let i = 0; i < steps; i++) {
+    if (benchmark) benchmark.beforeStep();
+    const tStep = benchmark ? performance.now() : 0;
     if (nvdeRun) stepSimulationNvde(i === steps - 1);
     else stepSimulation(i === steps - 1);
+    if (benchmark) benchmark.afterStep(performance.now() - tStep);
     if (gamePhase !== 'racing') break;
   }
   if (nvdeRun) presentNvdeFrame(dt, now);
   renderFrame();
+  if (benchmark) benchmark.onFrame(frameIntervalMs, performance.now() - now);
 }
 
 // One fixed 1/60 s simulation step of the racing update. Extracted
@@ -4018,15 +4059,68 @@ let nvdeCollisionCooldown = 0;
 let nvdePanelEl = null;
 let nvdeWarnUntil = 0;
 let nvdeLastWarning = '';
+let nvdePerf = null;
+let nvdeStaticFacts = null;
+let nvdeQualityLog = [];
+let nvdeLastQuality = null;
+let nvdeScenarioMod = null;
+let nvdeScenario = null; // parsed ?scenario= (NVDE development only)
+let nvdeScenarioRun = null; // { plan, recorder, steps, holdSteps }
+let nvdeScenarioResult = null;
+
+/** Start (or repeat) a reproducible NVDE scenario at the next suitable ramp. */
+function startNvdeScenario(override = null) {
+  if (!nvdeGame?.sim || !nvdeScenarioMod || gamePhase !== 'racing') return false;
+  let sc = nvdeScenario;
+  if (override?.id) {
+    const parsed = nvdeScenarioMod.parseScenario(`?scenario=${encodeURIComponent(override.id)}${override.kmh ? `&speed=${Number(override.kmh)}` : ''}`);
+    if (!parsed) return false;
+    sc = nvdeScenario = parsed;
+  }
+  if (!sc) return false;
+  const challenges = rampAsset.getChallenges().map((c) => ({ kind: c.kind, s: roadDistance - c.z, laneX: c.laneX, halfLen: c.halfLen, halfWidth: c.halfWidth, height: c.height }));
+  const plan = nvdeScenarioMod.planScenario(sc, challenges, roadDistance);
+  if (!plan) {
+    showStuntBanner('NO MATCHING RAMP AHEAD · TRY AGAIN IN A MOMENT', 1.6);
+    return false;
+  }
+  nvdeTeleport(Math.max(0, plan.sStart - roadDistance), plan.lane);
+  nvdeGame.launchAt({ lane: plan.lane, kmh: plan.kmh, yawOffsetRad: plan.yawOffsetRad });
+  nvdeGame.setAutopilot(plan.steer == null ? { targetKmh: plan.kmh, lane: plan.lane } : { targetKmh: plan.kmh, steer: plan.steer });
+  nvdeScenarioRun = { id: sc.id, plan, recorder: nvdeScenarioMod.createScenarioRecorder(), steps: 0, holdSteps: Math.round(sc.def.holdSec * 60) };
+  nvdeScenarioResult = null;
+  showStuntBanner(`SCENARIO · ${sc.def.label.toUpperCase()} · ${Math.round(plan.kmh)} KM/H`, 1.6);
+  return true;
+}
+
+function stepNvdeScenario(st, tel) {
+  const run = nvdeScenarioRun;
+  run.recorder.step(st, tel, nvdeGame.sim.events);
+  run.steps += 1;
+  if (run.steps < run.holdSteps) return;
+  nvdeGame.setAutopilot(null);
+  nvdeScenarioRun = null;
+  nvdeScenarioResult = { id: run.id, speedKmh: run.plan.kmh, lane: +run.plan.lane.toFixed(2), yawDeg: +(run.plan.yawOffsetRad * 57.2958).toFixed(1), target: run.plan.target, ...run.recorder.summary() };
+  window.__NHRX_SCENARIO__ = nvdeScenarioResult;
+  const r = nvdeScenarioResult;
+  showStuntBanner(`ROLL ${Math.abs(r.cumulativeRollDeg).toFixed(0)}° · AIR ${r.airtimeSec.toFixed(2)} S · PRESS T TO REPEAT`, 3.0);
+}
 
 function bootNvde() {
   const t0 = performance.now();
-  nvdeReady = Promise.all([
-    import('./src/nvde/nvdeGame.js'),
-    import('./src/nvde/nvdeDiagnostics.js'),
-    import('./src/nvde/nvdeRules.js'),
-  ])
-    .then(async ([gameMod, diagMod, rulesMod]) => {
+  nvdeReady = (typeof WebAssembly !== 'object'
+    ? Promise.reject(new Error('WebAssembly is not available in this browser'))
+    : Promise.all([
+      import('./src/nvde/nvdeGame.js'),
+      import('./src/nvde/nvdeDiagnostics.js'),
+      import('./src/nvde/nvdeRules.js'),
+      import('./src/game/perfStats.js'),
+      import('./src/nvde/nvdeScenarios.js'),
+    ]))
+    .then(async ([gameMod, diagMod, rulesMod, perfMod, scenarioMod]) => {
+      nvdePerf = perfMod;
+      nvdeScenarioMod = scenarioMod;
+      nvdeScenario = scenarioMod.parseScenario(window.location.search);
       nvdeRules = rulesMod;
       nvdeScore = rulesMod.createNvdeScore();
       nvdeDiag = diagMod.createNvdeDiagnostics(document.body);
@@ -4036,6 +4130,7 @@ function bootNvde() {
         playerCar,
         camera,
         car: getCarById(NVDE_CAR_ID),
+        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null },
       });
       game.loadInfo.moduleLoadMs = performance.now() - t0;
       nvdeDiag.setReport(() => ({
@@ -4048,6 +4143,15 @@ function bootNvde() {
         fixedClock: simClock.getState(),
         renderer: getRendererStats(),
         environment: diagMod.environmentFacts(renderer),
+        capabilities: perfMod.capabilityFacts(renderer),
+        boot: window.__NHRX_BOOT__ ? { caps: window.__NHRX_BOOT__.caps, readyAtMs: window.__NHRX_BOOT__.readyAtMs, errors: window.__NHRX_BOOT__.errors } : null,
+        resourceLoading: perfMod.resourceLoadingSummary(),
+        governor: getQualityGovernorState?.() ?? null,
+        qualityChanges: nvdeQualityLog,
+        droppedSteps: Math.round(simClock.getState().droppedSec * 60),
+        slowMotionLostSec: +slowMotionLostSec.toFixed(2),
+        cameraSnaps: game.cameraSnaps,
+        scenario: nvdeScenarioResult,
         diagnostics: game.diagnostics(),
         run: { score: Math.floor(score), distanceKm: distance, durationSec: nvdeRunStartMs ? (performance.now() - nvdeRunStartMs) / 1000 : 0 },
       }));
@@ -4062,6 +4166,11 @@ function bootNvde() {
       console.error('[NVDE] failed to load physics', err);
       countdownUI.innerText = 'PHYSICS LOAD FAILED';
       refreshNvdePanel();
+      // An understandable error instead of a stuck loading indicator.
+      window.__NHRX_BOOT__?.fail?.('Experimental physics failed to load', [
+        `NVDE could not start: ${String(err?.message || err).slice(0, 200)}`,
+        'Legacy physics is unaffected. Reload to try again, or switch to Legacy.',
+      ], { offerLegacy: true });
       return null;
     });
   // Automation / evidence hook (development builds of the NVDE mode only).
@@ -4080,6 +4189,12 @@ function bootNvde() {
     report: () => nvdeDiag && nvdeGame ? JSON.parse(JSON.stringify(nvdeGame.diagnostics())) : null,
     resetStats: () => nvdeGame?.sim?.resetTiming(),
     state: () => ({ phase: gamePhase, roadDistance, playerLaneX, playerRelY, speedKmh: nvdeGame?.sim?.state.speedKmh ?? 0, score: Math.floor(score), distanceKm: distance }),
+    endRun: () => {
+      if (gamePhase === 'racing' || gamePhase === 'paused') finishNvdeRun('🏁 NVDE RUN COMPLETE', `${distance.toFixed(2)} km`);
+    },
+    runScenario: (id, kmh) => startNvdeScenario(id ? { id, kmh } : null),
+    scenarioResult: () => nvdeScenarioResult,
+    cameraSnaps: () => nvdeGame?.cameraSnaps ?? 0,
   };
 }
 
@@ -4105,6 +4220,7 @@ function nvdeTeleport(sAhead, laneX) {
 
 function beginNvdeRun() {
   nvdeGame.beginRun(playerLaneX, ENVIRONMENT_MODES[envModeIdx]);
+  if (nvdeScenario) setTimeout(() => startNvdeScenario(), 800);
   nvdeScore.reset();
   nvdeRunRecorded = false;
   nvdeRunStartMs = performance.now();
@@ -4118,6 +4234,11 @@ function beginNvdeRun() {
 function recordNvdeRun() {
   if (!IS_NVDE || nvdeRunRecorded || !nvdeGame?.sim || !nvdeRules) return;
   nvdeRunRecorded = true;
+  if (BENCHMARK_REQUESTED) {
+    // Benchmark runs are measurements, never results.
+    nvdeGame.endRun();
+    return;
+  }
   const st = nvdeGame.sim.state;
   nvdeRules.saveNvdeResult({
     car: NVDE_CAR_ID,
@@ -4172,6 +4293,7 @@ function stepSimulationNvde(isLastStep) {
   // ---- physics step (authoritative) ----
   const st = nvdeGame.step(nvdeInput, rampAsset.getChallenges(), roadDistance);
   const tel = nvdeGame.sim.vehicle.telemetry;
+  if (nvdeScenarioRun) stepNvdeScenario(st, tel);
   const worldAdvance = st.worldAdvance;
   roadDistance = st.carS;
   playerLaneX = st.laneX;
@@ -4401,12 +4523,38 @@ function presentNvdeFrame(dt, now) {
   });
   lighting.updateShadowTarget(carGroup.position.x);
   nvdeGame.recordFrame(dt);
+  const q = getActivePreset()?.id ?? null;
+  if (q !== nvdeLastQuality) {
+    if (nvdeLastQuality != null && nvdeQualityLog.length < 50) nvdeQualityLog.push({ atSec: +(now / 1000).toFixed(1), from: nvdeLastQuality, to: q });
+    nvdeLastQuality = q;
+  }
   if (nvdeDiag?.visible) {
     const clock = simClock.getState();
     const warnings = [];
     if (performance.now() < nvdeWarnUntil) warnings.push(nvdeLastWarning);
-    if (clock.droppedSec > 0) warnings.push(`dropped ${clock.droppedSec.toFixed(2)} s of simulation`);
-    nvdeDiag.update(now, nvdeGame.diagnostics(), { fps: fpsSmooth, droppedSec: clock.droppedSec, warnings });
+    if (!nvdeStaticFacts && nvdePerf) {
+      const caps = nvdePerf.capabilityFacts(renderer);
+      const res = nvdePerf.resourceLoadingSummary();
+      nvdeStaticFacts = {
+        renderer: caps.gl?.renderer ? String(caps.gl.renderer).slice(0, 60) : null,
+        softwareRenderer: caps.softwareRenderer,
+        pageLoadSec: res?.loadEventMs ? res.loadEventMs / 1000 : null,
+        resources: res?.resources ?? null,
+        transferMB: res ? res.transferBytes / 1048576 : null,
+      };
+    }
+    const gov = getQualityGovernorState?.();
+    nvdeDiag.update(now, nvdeGame.diagnostics(), {
+      fps: fpsSmooth,
+      droppedSec: clock.droppedSec,
+      droppedSteps: Math.round(clock.droppedSec * 60),
+      slowMotionLostSec,
+      quality: q,
+      governor: gov ? `${gov.mode ?? '?'} rung ${gov.rungIndex + 1}/${gov.rungCount}${gov.current?.scale != null ? ` ×${Number(gov.current.scale).toFixed(2)}` : ''}` : null,
+      qualityChanges: nvdeQualityLog.length,
+      ...(nvdeStaticFacts || {}),
+      warnings,
+    });
   }
 }
 
@@ -4493,13 +4641,15 @@ function createPhysicsModePanel() {
     buttons.push(b);
     return b;
   };
-  mkBtn(IS_NVDE ? 'Switch to Legacy' : 'Switch to NVDE', () => {
+  const switchBtn = mkBtn(IS_NVDE ? 'Switch to Legacy' : 'Switch to NVDE', () => {
     window.location.href = buildModeSwitchUrl(window.location.href, IS_NVDE ? PHYSICS_MODES.LEGACY : PHYSICS_MODES.NVDE, {
       car: NVDE_CAR_ID,
       weather: envModeIdx,
       quality: getActivePreset()?.id ?? null,
     });
   });
+  switchBtn.dataset.nvdeSwitch = IS_NVDE ? PHYSICS_MODES.LEGACY : PHYSICS_MODES.NVDE;
+  mkBtn('Acceptance checklist', () => openAcceptanceChecklist());
   if (IS_NVDE) {
     mkBtn('Recover (R)', () => {
       if (gamePhase === 'racing') nvdeGame?.recover();
@@ -4530,6 +4680,74 @@ if (EXPLICIT_PHYSICS_MODE || IS_NVDE) {
   if (IS_NVDE || COMPARE_PARAMS.car) selectCar(IS_NVDE ? NVDE_CAR_ID : COMPARE_PARAMS.car, false);
   createPhysicsModePanel();
 }
+
+/** PH.1H founder acceptance checklist (loaded on demand, both modes). */
+function openAcceptanceChecklist() {
+  Promise.all([import('./src/game/acceptance.js'), import('./src/game/perfStats.js')])
+    .then(([acc, perf]) => acc.openAcceptance(() => ({
+      mode: PHYSICS_MODE,
+      rulesetId: ACTIVE_RULESET.id,
+      quality: getActivePreset()?.id ?? null,
+      weather: ENVIRONMENT_MODES[envModeIdx]?.name ?? null,
+      environment: perf.capabilityFacts(renderer),
+      diagnostics: IS_NVDE && nvdeGame ? JSON.parse(JSON.stringify(nvdeGame.diagnostics())) : null,
+    })))
+    .catch((err) => console.error('[acceptance] failed to open', err));
+}
+if (PAGE_QUERY.get('accept') === '1') setTimeout(openAcceptanceChecklist, 500);
+
+/** PH.1H benchmark mode (?benchmark=1): loaded only when requested. */
+function bootBenchmark() {
+  Promise.all([import('./src/game/benchmark.js'), import('./src/game/perfStats.js')])
+    .then(([bm, perf]) => {
+      const opts = bm.parseBenchmarkOptions(window.location.search);
+      if (!opts) return;
+      benchmark = bm.createBenchmark({
+        mode: PHYSICS_MODE,
+        rulesetId: ACTIVE_RULESET.id,
+        keys,
+        startRace: () => startSoloBtn.click(),
+        stopRun: () => {
+          if (gamePhase !== 'lobby') returnToGarage();
+        },
+        phase: () => gamePhase,
+        simTimeSec: () => simClock.getState().simTimeSec,
+        clockState: () => simClock.getState(),
+        driveState: () => {
+          const ahead = rampAsset.getChallenges()
+            .filter((c) => (c.kind === 'launch' || c.kind === 'mega') && c.z < -25)
+            .sort((a, b) => b.z - a.z)[0];
+          const nvde = IS_NVDE && nvdeGame?.sim ? nvdeGame.sim.state : null;
+          return {
+            speedKmh: nvde ? nvde.speedKmh : speed * BASE_SPEED_KMH_UNIT,
+            laneX: nvde ? nvde.laneX : playerLaneX,
+            rampLaneX: ahead ? ahead.laneX : null,
+          };
+        },
+        quality: () => getActivePreset()?.id ?? null,
+        governorState: () => getQualityGovernorState?.() ?? null,
+        extra: () => (IS_NVDE && nvdeGame?.sim
+          ? { ...nvdeGame.sim.counts(), rebases: nvdeGame.sim.highway.stats.rebases, cameraSnaps: nvdeGame.cameraSnaps }
+          : null),
+        environment: () => perf.capabilityFacts(renderer),
+        heapMB: () => perf.heapMB(),
+        conditions: () => ({
+          physicsVersion: ACTIVE_RULESET.physicsVersion,
+          car: selectedCar?.id ?? null,
+          weather: ENVIRONMENT_MODES[envModeIdx]?.name ?? null,
+          viewport: { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio },
+          seededRandom: window.__NHRX_BOOT__?.benchmarkSeed ?? null,
+          slowMotionLostSec: +slowMotionLostSec.toFixed(2),
+        }),
+      }, opts);
+      window.__NHRX_BENCH__ = { state: 'waiting', result: null };
+      const go = () => setTimeout(() => benchmark.begin(), 1500);
+      if (document.readyState === 'complete') go();
+      else window.addEventListener('load', go, { once: true });
+    })
+    .catch((err) => console.error('[benchmark] failed to load', err));
+}
+if (BENCHMARK_REQUESTED) bootBenchmark();
 
 if (IS_NVDE) {
   // NVDE PH.1 is solo only: multiplayer keeps Legacy physics.
