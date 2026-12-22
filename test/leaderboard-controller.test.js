@@ -310,3 +310,34 @@ test('controller: missing markup disables the feature instead of throwing', () =
   const ctl = createLeaderboardController({ doc, win: null, storage: createMemoryStorage(), client: fakeClient(), carRoster: ROSTER, carName: (x) => x, getDefaultName: () => 'R', isRacing: () => false });
   assert.equal(ctl, null);
 });
+
+test('controller: after a name rejection the player can fix the name and resubmit', async () => {
+  let n = 0;
+  const client = fakeClient({ submit: () => (++n === 1 ? { state: 'rejected', category: 'name_blocked' } : { state: 'accepted', rank: 3, scoreId: 's' }) });
+  const { ctl, $ } = setup({ client });
+  ctl.onRaceFinished(run());
+  $('lbNameInput').value = 'BadName';
+  $('lbSubmitForm').dispatch('submit');
+  await flush();
+  assert.match($('lbSubmitStatus').textContent, /isn’t allowed/);
+  await new Promise((r) => setTimeout(r, 4100)); // client-side pacing
+  $('lbNameInput').value = 'GoodName';
+  $('lbSubmitForm').dispatch('submit');
+  await flush();
+  assert.equal(client.calls.submit.length, 2);
+  assert.equal(client.calls.submit[1].playerName, 'GoodName');
+  assert.equal(client.calls.submit[1].clientRunId, client.calls.submit[0].clientRunId);
+  assert.equal($('lbResRank').textContent, '#3');
+});
+
+test('controller: a rejected run (not a name problem) cannot be resubmitted', async () => {
+  const client = fakeClient({ submit: () => ({ state: 'rejected', category: 'unverified' }) });
+  const { ctl, $ } = setup({ client });
+  ctl.onRaceFinished(run());
+  $('lbSubmitForm').dispatch('submit');
+  await flush();
+  await new Promise((r) => setTimeout(r, 4100));
+  $('lbSubmitForm').dispatch('submit');
+  await flush();
+  assert.equal(client.calls.submit.length, 1);
+});

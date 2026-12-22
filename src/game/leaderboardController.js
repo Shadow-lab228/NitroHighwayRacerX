@@ -282,6 +282,7 @@ export function createLeaderboardController(deps) {
   function applyResultToPanel(result) {
     if (!currentRun) return;
     currentRun.state = result.state;
+    currentRun.category = result.category || null;
     renderSubmitStatus(ui.status, result);
     const final = isFinalSubmissionState(result.state);
     const nameProblem = result.state === 'rejected' && (result.category === 'name' || result.category === 'name_blocked');
@@ -303,7 +304,11 @@ export function createLeaderboardController(deps) {
   async function submitCurrentRun() {
     if (!currentRun || submitting || preview) return;
     if (!currentRun.eligible) return;
-    if (currentRun.state && isFinalSubmissionState(currentRun.state)) return;
+    // A run with a final answer is never resubmitted — except a name
+    // rejection, where the player may fix the name and try again (same
+    // clientRunId, so the server still sees at most one stored run).
+    const nameRetry = currentRun.state === 'rejected' && (currentRun.category === 'name' || currentRun.category === 'name_blocked');
+    if (currentRun.state && isFinalSubmissionState(currentRun.state) && !nameRetry) return;
     const name = validatePlayerName(ui.nameInput.value);
     if (!name.ok) {
       renderSubmitStatus(ui.status, { state: 'name_invalid' });
