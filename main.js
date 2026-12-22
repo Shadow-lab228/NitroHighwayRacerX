@@ -4410,6 +4410,33 @@ function presentNvdeFrame(dt, now) {
   }
 }
 
+// NVDE runs end here, never through the Legacy finish routine: that is
+// where the Legacy race-result hooks live (LB.1 adds its leaderboard
+// submission there), so keeping NVDE out of it keeps experimental runs
+// structurally away from any leaderboard after a future merge as well.
+function finishNvdeRun(title, subtitle) {
+  recordNvdeRun();
+  gamePhase = 'gameover';
+  syncMobileControlsVisibility();
+  speed = 0;
+  gameOverTitleUI.innerText = title;
+  finalStatsUI.innerText = subtitle;
+  gameOverUI.style.display = 'block';
+  warningUI.style.display = 'none';
+  carGroup.visible = true;
+  playerCar.updateNitroFX(false, false, 1.0, 0);
+  nitroBarUI.classList.remove('nitro-active');
+  speedometerUI.classList.remove('nitro-active');
+  speedVignetteUI.style.opacity = '0';
+  speedUI.innerText = 'Speed : 0 km/h';
+  speedValueUI.innerText = '0';
+  gearBadgeUI.innerText = 'N';
+  needle.style.transform = 'translateX(-50%) rotate(-130deg)';
+  if (rpmArcEl) rpmArcEl.style.strokeDashoffset = '408';
+  if (podiumSectionUI) podiumSectionUI.style.display = 'none';
+  updateRematchAvailability();
+}
+
 // ---- Founder comparison panel (NVDE, or Legacy opened with an explicit ?physics=) ----
 function refreshNvdePanel() {
   if (!nvdePanelEl) return;
@@ -4466,7 +4493,7 @@ function createPhysicsModePanel() {
         pauseOverlayUI.style.display = 'none';
         gamePhase = 'racing';
         const st = nvdeGame?.sim?.state;
-        finishRace('🏁 NVDE RUN COMPLETE', `${distance.toFixed(2)} km · Score ${Math.floor(score)} (${ACTIVE_RULESET.id}) · Top ${Math.round(st?.maxSpeedKmh ?? 0)} km/h · Longest air ${(st?.longestAirSec ?? 0).toFixed(2)} s`);
+        finishNvdeRun('🏁 NVDE RUN COMPLETE', `${distance.toFixed(2)} km · Score ${Math.floor(score)} (${ACTIVE_RULESET.id}) · Top ${Math.round(st?.maxSpeedKmh ?? 0)} km/h · Longest air ${(st?.longestAirSec ?? 0).toFixed(2)} s`);
       }
     });
   }

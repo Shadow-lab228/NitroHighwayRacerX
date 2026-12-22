@@ -130,3 +130,15 @@ test('NVDE never submits scores anywhere', () => {
   const body = src.slice(start, src.indexOf('\n}\n', start));
   assert.doesNotMatch(body, /fetch\(|mpClient\.|sendRaceState|api\/scores/);
 });
+
+test('NVDE runs never pass through finishRace() (where Legacy result / leaderboard hooks live)', () => {
+  const src = read('main.js');
+  const nvdeStart = src.indexOf('// NVDE PH.1: EXPERIMENTAL RIGID-BODY PHYSICS ON THE REAL HIGHWAY');
+  const nvdeEnd = src.indexOf("window.addEventListener('resize', resize);");
+  const nvdeSection = src.slice(nvdeStart, nvdeEnd);
+  assert.ok(nvdeSection.length > 1000);
+  assert.doesNotMatch(nvdeSection, /\bfinishRace\(/, 'the NVDE section ends runs with finishNvdeRun()');
+  assert.doesNotMatch(nvdeSection, /handlePlayerCrash\(/, 'NVDE collisions are physical, not the Legacy wreck path');
+  const step = src.slice(src.indexOf('function stepSimulationNvde('), src.indexOf('function presentNvdeFrame('));
+  assert.doesNotMatch(step, /finishRace\(|handlePlayerCrash\(/);
+});
