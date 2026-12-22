@@ -127,7 +127,10 @@ new ruleset id.
    a slip-curve tyre (PH.3) should remove this.
 4. **Bump stops.** Beyond max travel the spring force stops growing and the
    chassis collider takes the load (visible as `chassisContact`). Real cars
-   have progressive bump rubbers. PH.2.
+   have progressive bump rubbers. PH.2. On the one-sided ramps the nose also
+   touches the ramp at every speed tested (30-100 km/h) once the front spring
+   compresses; the roll starts from the wheel force before that contact, but
+   later in those runs part of the torque comes from chassis contact.
 5. **Binding quirk.** In rapier3d-compat 0.21.0, `wheelGroundObject(i)`
    returns collider handle 0 when the wheel touches nothing; NVDE reads
    contact from `wheelIsInContact(i)` instead.
@@ -138,7 +141,7 @@ new ruleset id.
    offset its grid or use trimeshes.
 7. **Collider shape choice.** A convex-hull chassis was tried and rejected:
    mirror-image ramp runs diverged by up to 30°. The compound of cuboids
-   used now gives left/right results within 1°.
+   used now gives left/right results within about 1°.
 8. **Determinism.** Same inputs in the same process give bit-identical
    results (tested). Rapier does not promise this across browsers/CPUs for
    the standard build; a cross-platform deterministic build exists

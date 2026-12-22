@@ -58,9 +58,10 @@ export function createDebugDraw(scene, physics, vehicle) {
       const buffers = physics.world.debugRender();
       const n = buffers.vertices.length;
       if (n > colliderCapacity) {
-        colliderCapacity = Math.ceil(n * 1.25);
+        // Whole vertices only (3 floats each), with headroom for colliders added later.
+        colliderCapacity = Math.ceil((n / 3) * 1.25) * 3;
         colliderGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(colliderCapacity), 3));
-        colliderGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array((colliderCapacity / 3) * 3), 3));
+        colliderGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(colliderCapacity), 3));
       }
       colliderGeo.attributes.position.array.set(buffers.vertices);
       const colors = buffers.colors; // RGBA per vertex

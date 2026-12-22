@@ -120,6 +120,7 @@ const frameRing = new Float32Array(RING);
 let stepCount = 0;
 let frameCount = 0;
 let stepMax = 0;
+let peakCollisionN = 0;
 let stepStart = 0;
 let stepsLastFrame = 0;
 function pct(ring, count, p) {
@@ -159,6 +160,7 @@ function postStep(dt) {
   stepRing[stepCount % RING] = ms;
   stepCount += 1;
   if (ms > stepMax) stepMax = ms;
+  if (vehicle.telemetry.collisionIntensity > peakCollisionN) peakCollisionN = vehicle.telemetry.collisionIntensity;
 }
 
 // ---- Camera -------------------------------------------------------------------
@@ -340,6 +342,7 @@ window.__nvdeLab = {
       rapierLoad: rapierStats,
       quality: s.quality,
       nanRecoveries: vehicle.nanRecoveries,
+      peakCollisionN,
       renderer: pipeline.getRendererStats(),
     };
   },
@@ -351,6 +354,7 @@ window.__nvdeLab = {
     stepCount = 0;
     frameCount = 0;
     stepMax = 0;
+    peakCollisionN = 0;
   },
 };
 
