@@ -46,8 +46,19 @@ test('no game module statically imports NVDE, the lab or Rapier', () => {
 
 test('PH.1: main.js reaches NVDE only through dynamic imports inside the nvde-mode boot', () => {
   const src = read('main.js');
-  const dyn = dynamicImportsOf(src);
-  assert.deepEqual(dyn.sort(), ['./src/nvde/nvdeDiagnostics.js', './src/nvde/nvdeGame.js', './src/nvde/nvdeRules.js'].sort());
+  const all = dynamicImportsOf(src);
+  // PH.1H development tools (benchmark, acceptance checklist, shared perf
+  // stats) are also dynamic imports, loaded only on request; they are
+  // physics-free (checked below). Everything else dynamic is NVDE.
+  const devTools = new Set(['./src/game/acceptance.js', './src/game/benchmark.js', './src/game/perfStats.js']);
+  const dyn = [...new Set(all.filter((x) => !devTools.has(x)))];
+  assert.deepEqual(dyn.sort(), ['./src/nvde/nvdeDiagnostics.js', './src/nvde/nvdeGame.js', './src/nvde/nvdeRules.js', './src/nvde/nvdeScenarios.js'].sort());
+  for (const spec of all.filter((x) => devTools.has(x))) {
+    const mod = read(spec.replace('./', ''));
+    for (const imp of [...staticImportsOf(mod), ...dynamicImportsOf(mod)]) {
+      assert.doesNotMatch(imp, /physics\/|rapier|\/nvde\//i, `${spec} must not import ${imp}`);
+    }
+  }
   // The dynamic imports live in bootNvde(), which is only called under `if (IS_NVDE)`.
   const bootStart = src.indexOf('function bootNvde()');
   const bootEnd = src.indexOf('\n}\n', bootStart);

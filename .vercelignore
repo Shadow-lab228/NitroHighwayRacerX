@@ -1,0 +1,12 @@
+# PH.1H static preview: deploy only what the browser loads.
+/docs
+/test
+/scripts
+/backend
+/firebase
+/node_modules
+/.github
+*.md
+!vendor/**/*.md
+/package.json
+/package-lock.json
