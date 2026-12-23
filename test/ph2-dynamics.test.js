@@ -362,7 +362,8 @@ test('profiles are described for the overlay and keep the PH.1H car available as
     assert.equal(d.wheelModel, WHEEL_MODELS.PH2);
   }
   assert.equal(describeHandling(PH1H_REFERENCE_SPEC).wheelModel, WHEEL_MODELS.RAPIER_PH1);
-  assert.equal(specForHandling('nonsense').profile, 'authentic');
+  assert.equal(specForHandling('nonsense').profile, 'nitrox', 'unknown ids fall back to the founder-chosen default');
+  assert.equal(specForHandling().profile, 'nitrox');
   assert.equal(specForHandling('sport', 'direct').steering.mode, 'direct');
   assert.equal(specForHandling('authentic', null, { steerAssistG: 0.9 }).steering.lateralLimitG, 0.9);
 });

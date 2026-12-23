@@ -111,8 +111,8 @@ export function readComparisonParams(search = '') {
 /** NVDE handling profiles for founder A/B/C testing (see src/physics/handlingProfiles.js). */
 export const HANDLING_IDS = Object.freeze(['authentic', 'sport', 'nitrox']);
 export const HANDLING_LABELS = Object.freeze({ authentic: 'Authentic', sport: 'Sport', nitrox: 'NitroX' });
-/** Provisional default until the founder chooses one (PH.2 commission §4). */
-export const DEFAULT_HANDLING = 'authentic';
+/** Default NVDE profile, chosen by the founder on 22 Dec 2026 (PH.2 commission §4). */
+export const DEFAULT_HANDLING = 'nitrox';
 export const STEERING_MODES = Object.freeze(['direct', 'assisted']);
 const HANDLING_STEERING_DEFAULT = Object.freeze({ authentic: 'direct', sport: 'assisted', nitrox: 'assisted' });
 export const PH2_PHYSICS_VERSION = 'nvde-0.3.0-ph2';

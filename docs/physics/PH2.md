@@ -30,7 +30,7 @@ centre-of-mass height, spring rates and anti-roll stiffness are **estimates**
 chosen for plausible behaviour, not manufacturer data. Sport and NitroX are
 deliberately above any road car.
 
-`&steering=direct|assisted` overrides the steering mode. Invalid values fall
+Default: nitrox (founder's choice, 22 Dec 2026). `&steering=direct|assisted` overrides the steering mode. Invalid values fall
 back to the default and are listed in the panel status line. Best scores and
 results are stored per profile (`nhrx_nvde_ph2_<id>_best/_results`), and every
 NVDE profile stays leaderboard-ineligible.
@@ -134,10 +134,12 @@ brotli plus NVDE modules 64.5 KB (PH.1H 47.7 KB), total about 1.26 MB.
 
 ## Founder decisions
 
-1. Default profile (authentic, sport or nitrox).
-2. Default steering mode (direct or assisted).
-3. Default ramp profile, and whether one-sided ramp hits should roll the car.
-4. Whether the remaining acceleration gap to Legacy is acceptable.
+1. Default profile: **nitrox**, chosen by the founder on 22 Dec 2026. `?physics=nvde`
+   without `&handling=` now starts NitroX with assisted steering; authentic and
+   sport stay selectable.
+2. Open: default steering mode (direct or assisted).
+3. Open: default ramp profile, and whether one-sided ramp hits should roll the car.
+4. Open: whether the remaining acceleration gap to Legacy is acceptable.
 
 ## Known limitations
 

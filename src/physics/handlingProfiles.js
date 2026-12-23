@@ -18,8 +18,8 @@
  * spring, a damper, a bar, aero or gravity.
  *
  * Numbers marked "estimate" are tuning values, not manufacturer data. The
- * founder chooses the default; until then NVDE starts on `authentic`, the
- * profile closest to the PH.1H car (DEFAULT_HANDLING_PROFILE).
+ * founder chose `nitrox` as the default on 22 Dec 2026
+ * (DEFAULT_HANDLING_PROFILE); authentic and sport stay selectable.
  */
 import { AVENTADOR_SPEC } from './vehicleSpec.js';
 import { WHEEL_MODELS } from './wheelSolver.js';
@@ -27,7 +27,7 @@ import { WHEEL_MODELS } from './wheelSolver.js';
 import { HANDLING_IDS, STEERING_MODES, DEFAULT_HANDLING } from '../game/physicsMode.js';
 
 export { HANDLING_IDS, STEERING_MODES };
-export const DEFAULT_HANDLING_PROFILE = DEFAULT_HANDLING; // provisional: founder approval pending
+export const DEFAULT_HANDLING_PROFILE = DEFAULT_HANDLING; // founder's choice
 
 /** PH.2 suspension shared by all profiles (estimates unless noted). */
 const PH2_SUSPENSION = Object.freeze({

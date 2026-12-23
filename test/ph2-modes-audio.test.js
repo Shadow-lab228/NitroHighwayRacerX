@@ -26,14 +26,15 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 // ---- handling profile URLs and isolation ---------------------------------------
 test('handling URL: valid values select a profile, invalid ones fall back and are reported', () => {
-  assert.deepEqual(resolveHandlingParams('?physics=nvde'), { id: DEFAULT_HANDLING, steering: 'direct', steeringIsDefault: true, invalid: [] });
+  assert.equal(DEFAULT_HANDLING, 'nitrox', 'founder chose NitroX as the NVDE default (22 Dec 2026)');
+  assert.deepEqual(resolveHandlingParams('?physics=nvde'), { id: 'nitrox', steering: 'assisted', steeringIsDefault: true, invalid: [] });
   assert.equal(resolveHandlingParams('?physics=nvde&handling=sport').id, 'sport');
   assert.equal(resolveHandlingParams('?handling=NITROX').id, 'nitrox');
   assert.equal(resolveHandlingParams('?handling=nitrox').steering, 'assisted');
   assert.equal(resolveHandlingParams('?handling=nitrox&steering=direct').steering, 'direct');
   const bad = resolveHandlingParams('?handling=<script>&steering=telepathy');
   assert.equal(bad.id, DEFAULT_HANDLING);
-  assert.equal(bad.steering, 'direct');
+  assert.equal(bad.steering, 'assisted', 'an invalid steering value falls back to the default profile’s mode');
   assert.deepEqual(bad.invalid.map((x) => x.param), ['handling', 'steering']);
   assert.equal(resolveHandlingParams('%%%').id, DEFAULT_HANDLING);
   for (const id of HANDLING_IDS) {
