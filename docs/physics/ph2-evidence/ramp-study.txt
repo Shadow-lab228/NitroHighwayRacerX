@@ -1,0 +1,91 @@
+ph1h-reference/classic-wedge   full width 60        roll     1.1° max   0.69 air 1.00 land 5.71 g bump 7/6/11/11 chassis 2 upright
+ph1h-reference/classic-wedge   full width 120       roll     0.2° max   0.12 air 1.53 land 7.03 g bump 11/10/8/7 chassis 2 upright
+ph1h-reference/classic-wedge   left side 20         roll   -58.3° max  59.23 air 0.00 land - g bump 0/0/0/0 chassis 437 upright
+ph1h-reference/classic-wedge   left side 60         roll  -177.7° max    180 air 0.20 land 2.67 g bump 0/0/4/4 chassis 15 upright
+ph1h-reference/classic-wedge   left side 120        roll  -202.3° max    180 air 0.68 land 1.35 g bump 0/0/0/0 chassis 21 ON ROOF
+ph1h-reference/classic-wedge   edge straddle 60     roll  -177.7° max    180 air 0.20 land 2.67 g bump 0/0/4/4 chassis 15 upright
+ph1h-reference/classic-wedge   edge straddle 120    roll  -202.3° max    180 air 0.68 land 1.35 g bump 0/0/0/0 chassis 21 ON ROOF
+ph1h-reference/classic-wedge   front wheel 6deg 60  roll    -6.8° max   8.97 air 0.95 land 4.03 g bump 6/14/11/10 chassis 8 upright
+ph1h-reference/classic-wedge   mega full width 160  roll   -10.7° max   0.74 air 2.43 land 10.56 g bump 12/12/14/14 chassis 3 upright
+authentic/classic              full width 60        roll    -4.8° max   4.84 air 0.98 land 7.6 g bump 1/3/5/5 chassis 2 upright
+authentic/classic              full width 120       roll   -14.8° max  16.11 air 1.43 land 4.57 g bump 2/1/2/5 chassis 2 upright
+authentic/classic              left side 20         roll    -183° max    180 air 0.20 land 6.1 g bump 0/0/2/2 chassis 65 upright
+authentic/classic              left side 60         roll  -182.6° max    180 air 0.20 land 6.11 g bump 0/0/2/2 chassis 15 upright
+authentic/classic              left side 120        roll  -185.1° max    180 air 0.70 land 4.51 g bump 0/0/0/2 chassis 18 ON ROOF
+authentic/classic              edge straddle 60     roll  -182.6° max    180 air 0.20 land 6.11 g bump 0/0/2/2 chassis 15 upright
+authentic/classic              edge straddle 120    roll  -185.1° max    180 air 0.70 land 4.51 g bump 0/0/0/2 chassis 18 ON ROOF
+authentic/classic              front wheel 6deg 60  roll     6.1° max   7.71 air 0.95 land 5.5 g bump 2/2/3/2 chassis 3 upright
+authentic/classic              mega full width 160  roll    23.9° max  20.51 air 2.40 land 2.61 g bump 6/8/4/5 chassis 2 upright
+authentic/smooth               full width 60        roll    -1.6° max   1.83 air 0.98 land 9.49 g bump 2/3/3/3 chassis 2 upright
+authentic/smooth               full width 120       roll    -0.6° max   0.44 air 1.52 land 11.1 g bump 3/3/6/6 chassis 5 upright
+authentic/smooth               left side 20         roll    -183° max    180 air 0.20 land 6.12 g bump 0/0/2/2 chassis 63 upright
+authentic/smooth               left side 60         roll    49.1° max  45.78 air 0.33 land 5.82 g bump 0/2/4/5 chassis 54 upright
+authentic/smooth               left side 120        roll    25.6° max   9.45 air 0.18 land - g bump 0/1/2/3 chassis 9 upright
+authentic/smooth               edge straddle 60     roll    49.1° max  45.78 air 0.33 land 5.82 g bump 0/2/4/5 chassis 54 upright
+authentic/smooth               edge straddle 120    roll    25.6° max   9.45 air 0.18 land - g bump 0/1/2/3 chassis 9 upright
+authentic/smooth               front wheel 6deg 60  roll    -4.8° max   6.66 air 0.05 land 3.38 g bump 0/0/0/1 chassis 5 upright
+authentic/smooth               mega full width 160  roll    -2.9° max   1.38 air 2.53 land 11.65 g bump 6/5/11/13 chassis 4 upright
+authentic/chamfer              full width 60        roll     4.5° max    4.2 air 0.98 land 7.12 g bump 3/1/3/3 chassis 2 upright
+authentic/chamfer              full width 120       roll     0.2° max    0.5 air 1.50 land 10.77 g bump 3/3/6/6 chassis 4 upright
+authentic/chamfer              left side 20         roll  -177.6° max    180 air 0.20 land 6.11 g bump 0/0/2/2 chassis 49 upright
+authentic/chamfer              left side 60         roll  -183.6° max    180 air 0.20 land 6.12 g bump 0/0/2/3 chassis 11 upright
+authentic/chamfer              left side 120        roll  -201.2° max    180 air 0.85 land 6.12 g bump 0/0/2/2 chassis 2 upright
+authentic/chamfer              edge straddle 60     roll  -183.6° max    180 air 0.20 land 6.12 g bump 0/0/2/3 chassis 11 upright
+authentic/chamfer              edge straddle 120    roll  -201.2° max    180 air 0.85 land 6.12 g bump 0/0/2/2 chassis 2 upright
+authentic/chamfer              front wheel 6deg 60  roll     9.5° max   7.81 air 0.97 land 4.63 g bump 3/0/2/1 chassis 9 upright
+authentic/chamfer              mega full width 160  roll     1.6° max   1.43 air 2.53 land 11.48 g bump 6/5/9/10 chassis 3 upright
+authentic/flared               full width 60        roll      -1° max   1.38 air 0.98 land 8.45 g bump 2/2/2/2 chassis 2 upright
+authentic/flared               full width 120       roll    -0.6° max   0.44 air 1.52 land 11.1 g bump 3/3/6/6 chassis 5 upright
+authentic/flared               left side 20         roll   -38.5° max  40.09 air 0.35 land 9.29 g bump 3/2/5/3 chassis 61 upright
+authentic/flared               left side 60         roll    -8.4° max   8.52 air 0.15 land - g bump 1/2/0/0 chassis 2 upright
+authentic/flared               left side 120        roll  -153.7° max    180 air 0.20 land - g bump 0/0/2/2 chassis 2 upright
+authentic/flared               edge straddle 60     roll    -8.4° max   8.52 air 0.15 land - g bump 1/2/0/0 chassis 2 upright
+authentic/flared               edge straddle 120    roll  -153.7° max    180 air 0.20 land - g bump 0/0/2/2 chassis 2 upright
+authentic/flared               front wheel 6deg 60  roll    -5.3° max   4.17 air 0.95 land 6.7 g bump 1/2/3/3 chassis 4 upright
+authentic/flared               mega full width 160  roll    -2.9° max   1.38 air 2.53 land 11.65 g bump 6/5/11/13 chassis 4 upright
+authentic/wide                 full width 60        roll     1.3° max   1.06 air 0.98 land 9.23 g bump 2/3/2/3 chassis 2 upright
+authentic/wide                 full width 120       roll     0.2° max    0.5 air 1.52 land 11.43 g bump 4/4/6/6 chassis 5 upright
+authentic/wide                 left side 20         roll       2° max   3.84 air 0.42 land 6.99 g bump 0/0/2/3 chassis 2 upright
+authentic/wide                 left side 60         roll     0.9° max   1.15 air 0.95 land 8.49 g bump 2/2/2/2 chassis 2 upright
+authentic/wide                 left side 120        roll     0.4° max   0.47 air 1.50 land 11.65 g bump 2/2/5/5 chassis 4 upright
+authentic/wide                 edge straddle 60     roll    53.8° max   50.3 air 0.55 land - g bump 2/3/4/7 chassis 53 upright
+authentic/wide                 edge straddle 120    roll      27° max    9.4 air 0.23 land - g bump 0/0/2/3 chassis 7 upright
+authentic/wide                 front wheel 6deg 60  roll    -5.1° max   6.55 air 0.08 land 3.64 g bump 0/0/0/2 chassis 5 upright
+authentic/wide                 mega full width 160  roll     0.5° max   0.55 air 2.53 land 11.62 g bump 6/6/8/9 chassis 3 upright
+sport/classic                  full width 60        roll     0.6° max    0.8 air 0.97 land 7.46 g bump 2/2/4/3 chassis 2 upright
+sport/classic                  full width 120       roll     0.9° max   0.52 air 1.55 land 10.93 g bump 2/2/5/4 chassis 2 upright
+sport/classic                  left side 20         roll  -183.7° max    180 air 0.20 land 0.69 g bump 0/0/0/0 chassis 55 upright
+sport/classic                  left side 60         roll    -181° max    180 air 0.20 land 4.39 g bump 0/0/0/0 chassis 15 upright
+sport/classic                  left side 120        roll  -174.8° max    180 air 0.67 land 3.87 g bump 0/0/0/0 chassis 17 ON ROOF
+sport/classic                  edge straddle 60     roll    -181° max    180 air 0.20 land 4.39 g bump 0/0/0/0 chassis 15 upright
+sport/classic                  edge straddle 120    roll  -174.8° max    180 air 0.67 land 3.87 g bump 0/0/0/0 chassis 17 ON ROOF
+sport/classic                  front wheel 6deg 60  roll     6.7° max   8.28 air 0.95 land 4.48 g bump 1/0/1/1 chassis 3 upright
+sport/classic                  mega full width 160  roll    -1.1° max   0.49 air 2.42 land 1.97 g bump 4/4/5/5 chassis 2 upright
+nitrox/classic                 full width 60        roll     0.9° max   1.13 air 0.95 land 6.79 g bump 0/0/0/1 chassis 2 upright
+nitrox/classic                 full width 120       roll     3.6° max   2.02 air 1.47 land 7.25 g bump 2/2/2/0 chassis 3 upright
+nitrox/classic                 left side 20         roll  -182.7° max    180 air 0.22 land 4.3 g bump 0/0/0/0 chassis 62 upright
+nitrox/classic                 left side 60         roll  -182.4° max    180 air 0.22 land 0.55 g bump 0/0/0/0 chassis 13 upright
+nitrox/classic                 left side 120        roll  -173.3° max    180 air 0.78 land 2.82 g bump 0/0/0/0 chassis 18 ON ROOF
+nitrox/classic                 edge straddle 60     roll  -182.4° max    180 air 0.22 land 0.55 g bump 0/0/0/0 chassis 13 upright
+nitrox/classic                 edge straddle 120    roll  -173.3° max    180 air 0.78 land 2.82 g bump 0/0/0/0 chassis 18 ON ROOF
+nitrox/classic                 front wheel 6deg 60  roll     1.4° max   1.35 air 0.95 land 6.92 g bump 1/2/1/1 chassis 3 upright
+nitrox/classic                 mega full width 160  roll       3° max   2.11 air 2.43 land 8.89 g bump 2/2/3/3 chassis 2 upright
+nitrox/smooth                  full width 60        roll     0.9° max   1.18 air 0.97 land 6.59 g bump 1/1/1/1 chassis 1 upright
+nitrox/smooth                  full width 120       roll     0.5° max   0.92 air 1.47 land 8.16 g bump 2/2/2/1 chassis 5 upright
+nitrox/smooth                  left side 20         roll  -180.9° max    180 air 0.22 land 4.3 g bump 0/0/0/0 chassis 57 upright
+nitrox/smooth                  left side 60         roll     -95° max  94.67 air 0.32 land 1.07 g bump 0/0/0/0 chassis 14 ON ROOF
+nitrox/smooth                  left side 120        roll    -192° max    180 air 1.15 land 0.97 g bump 0/0/0/0 chassis 7 ON ROOF
+nitrox/smooth                  edge straddle 60     roll     -95° max  94.67 air 0.32 land 1.07 g bump 0/0/0/0 chassis 14 ON ROOF
+nitrox/smooth                  edge straddle 120    roll    -192° max    180 air 1.15 land 0.97 g bump 0/0/0/0 chassis 7 ON ROOF
+nitrox/smooth                  front wheel 6deg 60  roll     6.1° max   7.65 air 0.95 land 4.4 g bump 0/0/1/1 chassis 8 upright
+nitrox/smooth                  mega full width 160  roll     2.7° max   1.63 air 2.42 land 7.6 g bump 2/2/1/1 chassis 5 upright
+nitrox/flared                  full width 60        roll     0.9° max   1.18 air 0.97 land 6.59 g bump 1/1/1/1 chassis 1 upright
+nitrox/flared                  full width 120       roll     0.5° max   0.92 air 1.47 land 8.16 g bump 2/2/2/1 chassis 5 upright
+nitrox/flared                  left side 20         roll   -37.2° max  33.01 air 0.57 land 9.79 g bump 2/2/2/1 chassis 157 upright
+nitrox/flared                  left side 60         roll   -38.7° max  36.34 air 0.97 land 2.08 g bump 2/1/2/1 chassis 52 upright
+nitrox/flared                  left side 120        roll    -364° max 178.92 air 1.13 land 1.96 g bump 1/2/0/0 chassis 7 upright
+nitrox/flared                  edge straddle 60     roll   -38.7° max  36.34 air 0.97 land 2.08 g bump 2/1/2/1 chassis 52 upright
+nitrox/flared                  edge straddle 120    roll    -364° max 178.92 air 1.13 land 1.96 g bump 1/2/0/0 chassis 7 upright
+nitrox/flared                  front wheel 6deg 60  roll    -8.3° max    7.6 air 0.95 land 3.62 g bump 0/0/0/0 chassis 5 upright
+nitrox/flared                  mega full width 160  roll     2.7° max   1.63 air 2.42 land 7.6 g bump 2/2/1/1 chassis 5 upright
+wrote docs/physics/ph2-evidence/ramp-study.json

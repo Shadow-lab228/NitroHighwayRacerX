@@ -126,11 +126,29 @@ export function createNvdeDiagnostics(root = document.body) {
       `heap ${fmt(d.heapMB, 1)} MB · wasm ${fmt(d.wasmMB, 1)} MB · Rapier init ${fmt(d.load.rapierTotalMs, 0)} ms`,
       `recoveries ${s.recoveries} (auto ${s.autoRecoveries}) · NaN ${d.nanRecoveries}`,
       d.controls?.cruiseAssist ? 'assist: cruise throttle (no pedal pressed)' : 'assist: none',
+      ...dynamicsLines(d.dynamics),
       warn.length ? `⚠ ${warn.join(' · ')}` : 'warnings: none',
     ].join('\n');
   }
 
   return { el, update, setVisible, setReport, get visible() { return visible; } };
+}
+
+/** PH.2 handling, steering, tyre and per-wheel suspension lines. */
+export function dynamicsLines(dy) {
+  if (!dy) return [];
+  const h = dy.handling || {};
+  const st = dy.steering || {};
+  const k = (n) => (Math.abs(n) >= 1000 ? `${fmt(n / 1000, 1)}k` : `${Math.round(n)}`);
+  const lines = [
+    `profile ${String(h.profile || '—').toUpperCase()} · steering ${st.mode} · wheels ${h.wheelModel}`,
+    `throttle req ${fmt(dy.throttleRequest, 2)} · brake ${fmt(dy.brakeRequest, 2)} · long accel ${fmt(dy.longitudinalAccelG, 2)} g · limiter ${fmt(dy.limiter, 2)} · traction ${k(dy.availableTractionN ?? 0)} N`,
+    `steer in ${fmt(st.input, 2)} → req ${st.request == null ? '—' : fmt(st.request, 2)} → wheel ${fmt(st.wheelAngleDeg, 2)}° (lock ${fmt(st.lockDeg, 2)}°${st.assistCapped ? ', assist cap' : ''})`,
+  ];
+  for (const w of dy.wheels || []) {
+    lines.push(`${w.id} ${w.contact.padEnd(5)} ${fmt(w.travelFromStaticMm, 0)} mm · spr ${k(w.springN)} dmp ${k(w.damperN)} bump ${k(w.bumpStopN)} arb ${k(w.antiRollN)} · load ${k(w.loadN)} · μ use ${fmt(w.frictionUse, 2)} · slip ${fmt(w.slipAngleDeg, 1)}°`);
+  }
+  return lines;
 }
 
 /** Non-personal environment facts for the JSON report. */

@@ -53,6 +53,10 @@ import {
   buildModeSwitchUrl,
   rulesetFor,
   storageKeys,
+  resolveHandlingParams,
+  buildHandlingUrl,
+  HANDLING_IDS,
+  HANDLING_LABELS,
 } from './src/game/physicsMode.js';
 
 import {
@@ -79,6 +83,7 @@ import { createHelicopterAsset } from './src/assets/helicopterAsset.js';
 import { createRoadsidePropsAsset } from './src/assets/roadsidePropsAsset.js';
 import { createMountainDecorAsset } from './src/assets/mountainDecorAsset.js';
 import { createRampAsset } from './src/assets/rampAsset.js';
+import { resolveRampProfile } from './src/config/rampGeometry.js';
 import { createRiderAsset } from './src/assets/riderAsset.js';
 import { createPlayerSupercarAsset } from './src/assets/playerSupercarAsset.js';
 import { createTrafficVehicle } from './src/assets/trafficAssets.js';
@@ -86,6 +91,11 @@ import { createLobbyShowroomAsset, LOBBY_THEMES, getSavedLobbyTheme } from './sr
 import { createLobbyCameraRig } from './src/game/lobbyCameraRig.js';
 import { createLobbyTurntable } from './src/game/lobbyTurntable.js';
 import { createLobbyAudio } from './src/game/lobbyAudio.js';
+import { createAudioLoader } from './src/audio/audioLoader.js';
+import { createMusicPlayer } from './src/audio/musicPlayer.js';
+import { createStartupAudio } from './src/audio/startupAudio.js';
+import { readAudioPrefs, writeAudioPrefs } from './src/audio/audioPrefs.js';
+import { playableAsset } from './src/audio/audioManifest.js';
 
 // ======================
 // PHYSICS MODE (PH.1)
@@ -101,6 +111,8 @@ const COMPARE_PARAMS = EXPLICIT_PHYSICS_MODE
   : { car: null, weather: null, quality: null };
 const ACTIVE_RULESET = rulesetFor(PHYSICS_MODE);
 const BEST_SCORE_KEY = storageKeys(PHYSICS_MODE).bestScore;
+// PH.2: NVDE handling profile and steering mode (&handling=, &steering=); Legacy ignores them.
+const NVDE_HANDLING = IS_NVDE ? resolveHandlingParams(window.location.search) : null;
 window.__NHRX_PHYSICS__ = { mode: PHYSICS_MODE, rulesetId: ACTIVE_RULESET.id, leaderboardEligible: ACTIVE_RULESET.leaderboardEligible };
 // Legacy best score is written only by the Legacy simulation; NVDE saves
 // its own results under NVDE-only keys (src/nvde/nvdeRules.js).
@@ -181,6 +193,23 @@ lobbyTurntable.setAutoShowcase(false, (nextAngle) => {
 });
 const lobbyAudio = createLobbyAudio();
 const sound = new SoundEngine(camera);
+
+// ---- PH.2 recorded audio: soundtrack and engine start (both modes) --------
+// Loaded lazily after the first interaction; nothing is fetched at start-up.
+let audioPrefs = readAudioPrefs();
+const recordedAudio = createAudioLoader({ getContext: () => sound.ctx });
+const music = createMusicPlayer({ getContext: () => sound.ctx, loader: recordedAudio, trackId: 'music.nitrox-racing', enabled: audioPrefs.musicEnabled, volume: audioPrefs.musicVolume });
+const startupAudio = createStartupAudio({
+  getContext: () => sound.ctx,
+  loader: recordedAudio,
+  assetId: 'startup.lamborghini',
+  destination: sound.listener.getInput(), // follows the game's sound mute
+  duck: (level, rampSec) => sound.setEngineDuck(level, rampSec),
+  enabled: audioPrefs.startupEnabled,
+});
+let startupRunId = 0;
+document.addEventListener('visibilitychange', () => music.setHidden(document.hidden));
+window.__NHRX_AUDIO__ = { music, startupAudio, loader: recordedAudio };
 
 function applyLobbyTheme(themeId) {
   const t = lobbyShowroom.applyTheme(themeId);
@@ -490,7 +519,9 @@ const scenicSkyAsset = createScenicSkyAsset(scene);
 const helicopterAsset = createHelicopterAsset(scene, null);
 const roadsidePropsAsset = createRoadsidePropsAsset(scene);
 const mountainDecorAsset = createMountainDecorAsset(scene, glowTexture);
-const rampAsset = createRampAsset(scene);
+// PH.2: ramp geometry variants (&ramps=) apply to NVDE only; Legacy keeps its ramps.
+const NVDE_RAMPS = IS_NVDE ? resolveRampProfile(window.location.search) : null;
+const rampAsset = createRampAsset(scene, { rampProfile: NVDE_RAMPS });
 const riderStartIdx = scene.children.length;
 const riderAsset = createRiderAsset(scene);
 const riderSceneObjects = new Set(scene.children.slice(riderStartIdx));
@@ -933,9 +964,52 @@ if (lobbyAudioToggle) {
 if (lobbyMusicVol) {
   lobbyMusicVol.addEventListener('input', () => {
     lobbyAudio.startAmbientLoop();
-    lobbyAudio.setMusicVolume(Number(lobbyMusicVol.value) / 100);
+    lobbyAudio.setMusicVolume(soundtrackOwnsMusic() ? 0 : Number(lobbyMusicVol.value) / 100);
   });
 }
+
+// PH.2 soundtrack and engine-start settings (persisted in this browser).
+function soundtrackOwnsMusic() {
+  return audioPrefs.musicEnabled && !!playableAsset('music.nitrox-racing');
+}
+function syncLobbyMusic() {
+  // The recorded soundtrack replaces the procedural garage music while it is on.
+  lobbyAudio.setMusicVolume(soundtrackOwnsMusic() ? 0 : Number(lobbyMusicVol?.value ?? 35) / 100);
+}
+const soundtrackToggle = document.getElementById('soundtrackToggle');
+const soundtrackVol = document.getElementById('soundtrackVol');
+const startupSoundToggle = document.getElementById('startupSoundToggle');
+const audioAssetStatus = document.getElementById('audioAssetStatus');
+function renderAudioSettings() {
+  if (soundtrackToggle) soundtrackToggle.innerText = audioPrefs.musicEnabled ? '🎵 On' : '🔇 Off';
+  if (soundtrackVol) soundtrackVol.value = String(Math.round(audioPrefs.musicVolume * 100));
+  if (startupSoundToggle) startupSoundToggle.innerText = audioPrefs.startupEnabled ? 'On' : 'Off';
+  if (audioAssetStatus) {
+    const startupReady = !!playableAsset('startup.lamborghini');
+    audioAssetStatus.textContent = `Soundtrack: ${music.state === 'error' ? `unavailable (${music.error})` : music.state}. Engine start recording: ${startupReady ? 'ready' : 'not installed yet (licence pending); the standard engine sound is used'}.`;
+  }
+}
+soundtrackToggle?.addEventListener('click', () => {
+  audioPrefs = writeAudioPrefs({ musicEnabled: !audioPrefs.musicEnabled });
+  music.unlock();
+  music.setEnabled(audioPrefs.musicEnabled);
+  syncLobbyMusic();
+  renderAudioSettings();
+});
+soundtrackVol?.addEventListener('input', () => {
+  audioPrefs = writeAudioPrefs({ musicVolume: Number(soundtrackVol.value) / 100 });
+  music.unlock();
+  music.setVolume(audioPrefs.musicVolume);
+  renderAudioSettings();
+});
+startupSoundToggle?.addEventListener('click', () => {
+  audioPrefs = writeAudioPrefs({ startupEnabled: !audioPrefs.startupEnabled });
+  startupAudio.setEnabled(audioPrefs.startupEnabled);
+  renderAudioSettings();
+});
+syncLobbyMusic();
+renderAudioSettings();
+setInterval(renderAudioSettings, 2000);
 
 // Lobby keyboard navigation: Q / E switch tabs, H hides UI, A/D rotate turntable, Space pauses, any key skips intro
 const LOBBY_TAB_ORDER = ['hub', 'garage', 'trophies', 'leaderboard', 'settings'];
@@ -2217,6 +2291,9 @@ function startRaceNow({ multiplayer, seed, sprintKm, settings = null, withCountd
   camera.lookAt(f0.x + playerLaneX, f0.y + 1.2, -56);
 
   simClock.reset();
+  // PH.2: recorded engine start, once per run (skipped when not integrated).
+  startupAudio.newRun();
+  startupAudio.play(++startupRunId);
   if (withCountdown) {
     gamePhase = 'countdown';
     countdownEndMs = performance.now() + 3200;
@@ -2574,6 +2651,7 @@ function triggerCombatSlam() {
 }
 
 function handleFirstInteraction() {
+  music.unlock();
   if (!sound.started) {
     sound.unlock();
     soundBadgeUI.innerText = sound.muted ? '🔇 MUTED' : '🔊 AUDIO';
@@ -2687,6 +2765,8 @@ function animate() {
   requestAnimationFrame(animate);
   if (isTabHidden) return;
   _frameIdx++;
+  // PH.2 soundtrack level follows the game state (smooth ramps; no-op when unchanged).
+  music.setScene(gamePhase === 'paused' ? 'pause' : gamePhase === 'racing' || gamePhase === 'countdown' ? 'race' : 'menu');
 
   const now = performance.now();
   const frameIntervalMs = now - lastTime;
@@ -4131,11 +4211,12 @@ function bootNvde() {
         playerCar,
         camera,
         car: getCarById(NVDE_CAR_ID),
-        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null },
+        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null, handling: NVDE_HANDLING.id, steering: NVDE_HANDLING.steering, ramps: NVDE_RAMPS },
       });
       game.loadInfo.moduleLoadMs = performance.now() - t0;
       nvdeDiag.setReport(() => ({
-        kind: 'nvde-ph1-diagnostics',
+        kind: 'nvde-ph2-diagnostics',
+        handling: { ...NVDE_HANDLING, profile: game.handling },
         createdAt: new Date().toISOString(),
         physicsMode: PHYSICS_MODE,
         ruleset: ACTIVE_RULESET,
@@ -4226,8 +4307,8 @@ function beginNvdeRun() {
   nvdeRunRecorded = false;
   nvdeRunStartMs = performance.now();
   nvdeCollisionCooldown = 0;
-  bestScore = nvdeRules ? nvdeRules.readNvdeBest() : bestScore;
-  bestScoreUI.innerText = 'Best (NVDE) : ' + bestScore;
+  bestScore = nvdeRules ? nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id) : bestScore;
+  bestScoreUI.innerText = `Best (NVDE ${HANDLING_LABELS[NVDE_HANDLING.id]}) : ` + bestScore;
   gearBadgeUI.innerText = 'D';
   refreshNvdePanel();
 }
@@ -4251,10 +4332,11 @@ function recordNvdeRun() {
     longestAirSec: +st.longestAirSec.toFixed(2),
     totalAirSec: +st.totalAirSec.toFixed(2),
     recoveries: st.recoveries,
+    steering: NVDE_HANDLING.steering,
     durationSec: +((performance.now() - nvdeRunStartMs) / 1000).toFixed(1),
-  });
-  bestScore = nvdeRules.readNvdeBest();
-  bestScoreUI.innerText = 'Best (NVDE) : ' + bestScore;
+  }, undefined, NVDE_HANDLING.id);
+  bestScore = nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id);
+  bestScoreUI.innerText = `Best (NVDE ${HANDLING_LABELS[NVDE_HANDLING.id]}) : ` + bestScore;
   nvdeGame.endRun();
 }
 
@@ -4598,7 +4680,7 @@ function refreshNvdePanel() {
   const status = nvdePanelEl.querySelector('[data-nvde-status]');
   if (status) {
     status.textContent = IS_NVDE
-      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · Aventador` : 'loading Rapier…')
+      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · ${HANDLING_LABELS[NVDE_HANDLING.id]} · ${NVDE_HANDLING.steering} steering · ramps ${NVDE_RAMPS} · Aventador${NVDE_HANDLING.invalid.length ? ` · ignored ${NVDE_HANDLING.invalid.map((x) => x.param).join(', ')}` : ''}` : 'loading Rapier…')
       : `${ACTIVE_RULESET.id}`;
   }
 }
@@ -4616,7 +4698,8 @@ function createPhysicsModePanel() {
   ].join(';');
   const label = document.createElement('button');
   label.type = 'button';
-  label.textContent = IS_NVDE ? 'PHYSICS: NVDE EXPERIMENTAL (PH.1) ▾' : 'PHYSICS: LEGACY ▾';
+  label.textContent = IS_NVDE ? `PHYSICS: NVDE ${HANDLING_LABELS[NVDE_HANDLING.id].toUpperCase()} (PH.2) ▾` : 'PHYSICS: LEGACY ▾';
+  label.dataset.nvdeProfile = IS_NVDE ? NVDE_HANDLING.id : 'legacy';
   label.style.cssText = 'font:700 11px system-ui;background:none;border:0;color:#e0f2fe;cursor:pointer;padding:2px';
   const status = document.createElement('span');
   status.dataset.nvdeStatus = '1';
@@ -4656,6 +4739,22 @@ function createPhysicsModePanel() {
     });
   });
   switchBtn.dataset.nvdeSwitch = IS_NVDE ? PHYSICS_MODES.LEGACY : PHYSICS_MODES.NVDE;
+  // PH.2: one-tap A/B/C/D comparison (development only; every NVDE profile is leaderboard-ineligible).
+  const compare = { car: NVDE_CAR_ID, weather: envModeIdx, quality: getActivePreset()?.id ?? null };
+  for (const id of HANDLING_IDS) {
+    if (IS_NVDE && id === NVDE_HANDLING.id) continue;
+    const b = mkBtn(`NVDE ${HANDLING_LABELS[id]}`, () => {
+      window.location.href = buildHandlingUrl(window.location.href, id, { ...compare, weather: envModeIdx, quality: getActivePreset()?.id ?? null });
+    });
+    b.dataset.nvdeHandling = id;
+  }
+  if (IS_NVDE) {
+    const other = NVDE_HANDLING.steering === 'assisted' ? 'direct' : 'assisted';
+    const b = mkBtn(`Steering: ${other}`, () => {
+      window.location.href = buildHandlingUrl(window.location.href, NVDE_HANDLING.id, { steering: other, car: NVDE_CAR_ID, weather: envModeIdx, quality: getActivePreset()?.id ?? null });
+    });
+    b.dataset.nvdeSteering = other;
+  }
   mkBtn('Acceptance checklist', () => openAcceptanceChecklist());
   if (IS_NVDE) {
     mkBtn('Recover (R)', () => {

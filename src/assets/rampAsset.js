@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { rampMeshData, rampWidth, RAMP_DECK_OFFSET } from '../config/rampGeometry.js';
 import { getRoadFrameInto, createRoadFrame } from '../core/roadSpline.js';
 import { CHALLENGE_LANES, MEGA_RAMP_LANES } from '../config/cars.js';
 
@@ -141,7 +142,12 @@ function mulberry32(seed) {
  * - High-contrast Red/White Roadwork Barriers + Strobe Beacons (hazards!)
  * - Animated Rotating & Floating N2O Nitro Cylinders (refills nitro!)
  */
-export function createRampAsset(scene) {
+/**
+ * PH.2: `rampProfile` (NVDE only) builds launch / mega ramps from the shared
+ * loft in src/config/rampGeometry.js, the same points the NVDE colliders
+ * use. Legacy (no option) keeps the original meshes exactly.
+ */
+export function createRampAsset(scene, { rampProfile = null } = {}) {
   // Per-frame scratch result for the road helper (zero-alloc hot loop).
   const _frame = createRoadFrame();
   const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.35 });
@@ -164,7 +170,47 @@ export function createRampAsset(scene) {
   const hazardTex = createHazardStripeTexture();
   const nitroCylTex = createNitroCylinderTexture();
 
+  function buildLoftRamp(width, length, height, tex, glowHex) {
+    const group = new THREE.Group();
+    const data = rampMeshData(rampProfile, width, length, height);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(data.positions, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(data.uvs, 2));
+    geo.setIndex([...data.deck, ...data.steel]);
+    geo.addGroup(0, data.deck.length, 0);
+    geo.addGroup(data.deck.length, data.steel.length, 1);
+    geo.computeVertexNormals();
+    const deckMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.24,
+      roughness: 0.42,
+      metalness: 0.22,
+    });
+    const body = new THREE.Mesh(geo, [deckMat, steelMat]);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    body.userData.rampProfile = rampProfile;
+    group.add(body);
+    // Glow rails along the deck edges (visual trim only, inside the deck outline).
+    const l = data.loft;
+    const railMat = new THREE.MeshStandardMaterial({ color: glowHex, emissive: glowHex, emissiveIntensity: 1.35 });
+    const de = l.deckEdge;
+    const slopeLen = Math.hypot(length, height);
+    const slopeAngle = Math.atan2(height, length);
+    for (const idx of [de, (de + 1) % l.lip.length]) {
+      const x = l.lip[idx][0] * 0.96;
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, slopeLen), railMat);
+      rail.position.set(x, (height + RAMP_DECK_OFFSET) * 0.5 + 0.02, 0);
+      rail.rotation.x = slopeAngle;
+      group.add(rail);
+    }
+    return group;
+  }
+
   function buildWedgeRamp(width, length, height, tex, glowHex) {
+    if (rampProfile) return buildLoftRamp(width, length, height, tex, glowHex);
     const group = new THREE.Group();
     const halfLen = length / 2;
 
@@ -462,8 +508,12 @@ export function createRampAsset(scene) {
     return pool[Math.floor(nextRand() * pool.length)];
   }
 
-  for (const cfg of items) {
+  for (const base of items) {
     let mesh;
+    // PH.2 `wide` ramps (NVDE only): the challenge carries the built width.
+    const cfg = rampProfile && (base.kind === 'launch' || base.kind === 'mega')
+      ? { ...base, width: rampWidth(rampProfile, base.kind, base.width) }
+      : base;
     const laneX = pickLaneForKind(cfg.kind);
     if (cfg.kind === 'launch') {
       mesh = buildWedgeRamp(cfg.width, cfg.length, cfg.height, launchTex, 0x38bdf8);

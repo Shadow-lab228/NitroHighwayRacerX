@@ -40,9 +40,12 @@ export const DRIVETRAIN_FEATURES = Object.freeze({
 });
 
 const REVERSE_ENGAGE_SPEED_MS = 0.8;
+const LIMIT_FADE_MS = 1.5;
 
 export function createDrivetrain(spec) {
   const d = spec.drivetrain;
+  // PH.2: tyres may grip more along the wheel than across it (arcade profile).
+  const longScale = Number.isFinite(spec.tyre?.muLongScale) && spec.tyre.muLongScale > 0 ? spec.tyre.muLongScale : 1;
   const state = {
     throttle: 0,
     brake: 0,
@@ -51,6 +54,7 @@ export function createDrivetrain(spec) {
     totalBrakeN: 0,
     handbrake: 0,
     powerScale: 1,
+    limiter: 0, // PH.2: 0 = full power, 1 = at the top-speed limit
   };
 
   function sanitize(v) {
@@ -90,6 +94,17 @@ export function createDrivetrain(spec) {
       const powerLimited = (d.drivelineEfficiency * d.peakPowerW * powerScale) / v;
       totalDrive = throttle * Math.min(d.maxDriveForceN, powerLimited);
       totalBrake = brake * d.maxBrakeForceN;
+      // PH.2 top-speed limit: power fades over the last LIMIT_FADE_MS below the
+      // car's top speed, as the rev limiter does in top gear (no speed is set).
+      if (Number.isFinite(d.topSpeedKmh) && d.topSpeedKmh > 0) {
+        const topKmh = powerScale > 1 && Number.isFinite(d.boostTopSpeedKmh) ? d.boostTopSpeedKmh : d.topSpeedKmh;
+        const room = (topKmh / 3.6 - forwardSpeedMs) / LIMIT_FADE_MS;
+        const fade = room >= 1 ? 1 : room <= 0 ? 0 : room;
+        state.limiter = 1 - fade;
+        totalDrive *= fade;
+      } else {
+        state.limiter = 0;
+      }
     }
     state.totalDriveN = totalDrive;
     state.totalBrakeN = totalBrake;
@@ -98,8 +113,11 @@ export function createDrivetrain(spec) {
       const w = wheels[i];
       const driveShare = (w.front ? d.frontTorqueShare : 1 - d.frontTorqueShare) / 2;
       const brakeShare = (w.front ? d.brakeFrontShare : 1 - d.brakeFrontShare) / 2;
-      const tractionN = w.inContact ? w.gripMu * Math.max(0, w.load) : 0;
+      const tractionN = w.inContact ? w.gripMu * longScale * Math.max(0, w.load) : 0;
       let drive = totalDrive * driveShare;
+      // PH.2: the handbrake decouples the rear axle (as an AWD car's centre
+      // coupling does), so the rear wheels brake instead of being driven.
+      if (!w.front && handbrake > 0 && d.handbrakeDecouplesRear) drive = 0;
       if (Math.abs(drive) > tractionN) drive = Math.sign(drive) * tractionN;
       let brakeN = totalBrake * brakeShare;
       if (!w.front && handbrake > 0) brakeN += handbrake * tractionN;
@@ -118,6 +136,7 @@ export function createDrivetrain(spec) {
     state.totalBrakeN = 0;
     state.handbrake = 0;
     state.powerScale = 1;
+    state.limiter = 0;
   }
 
   return { update, reset, state, features: DRIVETRAIN_FEATURES };

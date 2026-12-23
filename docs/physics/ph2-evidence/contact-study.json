@@ -1,0 +1,1337 @@
+{
+ "kind": "nvde-ph2-contact-study",
+ "createdAt": "2026-12-22T23:04:55.665Z",
+ "node": "v22.24.0",
+ "probes": {
+  "probes": 4360,
+  "grid": "0.5 m steps along s = 2..220 m (every 6 m vertex row and 48 m seam) × 10 lateral offsets -15..+14.7 m",
+  "singleRayMisses": 15,
+  "singleRayMissRowsM": [
+   6,
+   48,
+   54,
+   84,
+   126,
+   162,
+   180
+  ],
+  "cylinderSweepMisses": 0,
+  "cylinderSurfaceHeightErrorMaxM": 0.00089
+ },
+ "live": [
+  {
+   "id": "ph1h-reference",
+   "distanceKm": 3,
+   "steps": 2235,
+   "wheelSteps": 8824,
+   "contactLosses": 0,
+   "lostByWheel": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "contactStats": null,
+   "nanRecoveries": 0
+  },
+  {
+   "id": "authentic",
+   "distanceKm": 3,
+   "steps": 2235,
+   "wheelSteps": 8824,
+   "contactLosses": 0,
+   "lostByWheel": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "contactStats": {
+    "shapeCasts": 8940,
+    "rayCasts": 0,
+    "fallbacks": 0,
+    "misses": 0
+   },
+   "nanRecoveries": 0
+  },
+  {
+   "id": "nitrox",
+   "distanceKm": 3,
+   "steps": 2233,
+   "wheelSteps": 8816,
+   "contactLosses": 4,
+   "lostByWheel": [
+    0,
+    4,
+    0,
+    0
+   ],
+   "contactStats": {
+    "shapeCasts": 8932,
+    "rayCasts": 16,
+    "fallbacks": 0,
+    "misses": 16
+   },
+   "nanRecoveries": 0
+  }
+ ],
+ "kerb": [
+  {
+   "id": "ph1h-reference",
+   "kmh": 60,
+   "yawDeg": -1.5,
+   "reachedKerb": true,
+   "peakRollRateDegS": 8,
+   "peakVerticalAccelG": 0.17,
+   "peakWheelLoadJumpNPerStep": 3414,
+   "trace": [
+    {
+     "step": 0,
+     "lane": 18.119,
+     "rollDeg": 0.06,
+     "loads": [
+      3364,
+      5931,
+      4381,
+      4381
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 1,
+     "lane": 18.127,
+     "rollDeg": 0.16,
+     "loads": [
+      3305,
+      5380,
+      4660,
+      4156
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 2,
+     "lane": 18.134,
+     "rollDeg": 0.27,
+     "loads": [
+      3214,
+      4823,
+      4900,
+      3939
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 3,
+     "lane": 18.141,
+     "rollDeg": 0.38,
+     "loads": [
+      3097,
+      4372,
+      5088,
+      3768
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 4,
+     "lane": 18.149,
+     "rollDeg": 0.49,
+     "loads": [
+      2933,
+      4025,
+      5224,
+      3668
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 5,
+     "lane": 18.156,
+     "rollDeg": 0.58,
+     "loads": [
+      2777,
+      3769,
+      5317,
+      3614
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 6,
+     "lane": 18.163,
+     "rollDeg": 0.65,
+     "loads": [
+      2638,
+      3593,
+      5372,
+      3592
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 7,
+     "lane": 18.17,
+     "rollDeg": 0.71,
+     "loads": [
+      2522,
+      3483,
+      5397,
+      3580
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 8,
+     "lane": 18.178,
+     "rollDeg": 0.75,
+     "loads": [
+      2432,
+      3429,
+      5398,
+      3569
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 9,
+     "lane": 18.185,
+     "rollDeg": 0.77,
+     "loads": [
+      2366,
+      3419,
+      5382,
+      3568
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 10,
+     "lane": 18.192,
+     "rollDeg": 0.79,
+     "loads": [
+      2324,
+      3442,
+      5354,
+      3573
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 11,
+     "lane": 18.2,
+     "rollDeg": 0.8,
+     "loads": [
+      2304,
+      3487,
+      5320,
+      3583
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 12,
+     "lane": 18.207,
+     "rollDeg": 0.87,
+     "loads": [
+      2302,
+      3547,
+      5285,
+      6997
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 13,
+     "lane": 18.215,
+     "rollDeg": 0.99,
+     "loads": [
+      2571,
+      3271,
+      5260,
+      6199
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 14,
+     "lane": 18.222,
+     "rollDeg": 1.12,
+     "loads": [
+      2805,
+      3100,
+      5176,
+      5438
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 15,
+     "lane": 18.229,
+     "rollDeg": 1.26,
+     "loads": [
+      3004,
+      3018,
+      5049,
+      4834
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 16,
+     "lane": 18.237,
+     "rollDeg": 1.38,
+     "loads": [
+      3165,
+      3001,
+      4887,
+      4372
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 17,
+     "lane": 18.244,
+     "rollDeg": 1.48,
+     "loads": [
+      3291,
+      3027,
+      4683,
+      4033
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 18,
+     "lane": 18.251,
+     "rollDeg": 1.56,
+     "loads": [
+      3387,
+      3071,
+      4500,
+      3799
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 19,
+     "lane": 18.258,
+     "rollDeg": 1.63,
+     "loads": [
+      3457,
+      3095,
+      4347,
+      3653
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 20,
+     "lane": 18.265,
+     "rollDeg": 1.68,
+     "loads": [
+      3504,
+      3130,
+      4224,
+      3583
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 21,
+     "lane": 18.273,
+     "rollDeg": 1.71,
+     "loads": [
+      3532,
+      3170,
+      4133,
+      3572
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 22,
+     "lane": 18.28,
+     "rollDeg": 1.73,
+     "loads": [
+      3547,
+      3210,
+      4074,
+      3603
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 23,
+     "lane": 18.287,
+     "rollDeg": 1.74,
+     "loads": [
+      3550,
+      3247,
+      4045,
+      3664
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "id": "authentic",
+   "kmh": 60,
+   "yawDeg": -1.5,
+   "reachedKerb": true,
+   "peakRollRateDegS": 8.6,
+   "peakVerticalAccelG": 0.24,
+   "peakWheelLoadJumpNPerStep": 2949,
+   "trace": [
+    {
+     "step": 0,
+     "lane": 17.994,
+     "rollDeg": -0.02,
+     "loads": [
+      2572,
+      6129,
+      4533,
+      4531
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 1,
+     "lane": 17.999,
+     "rollDeg": -0.01,
+     "loads": [
+      2262,
+      6511,
+      4394,
+      4596
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 2,
+     "lane": 18.004,
+     "rollDeg": 0.03,
+     "loads": [
+      2177,
+      6698,
+      4449,
+      4449
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 3,
+     "lane": 18.009,
+     "rollDeg": 0.09,
+     "loads": [
+      2196,
+      6539,
+      4593,
+      4245
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 4,
+     "lane": 18.013,
+     "rollDeg": 0.17,
+     "loads": [
+      2203,
+      6238,
+      4765,
+      3976
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 5,
+     "lane": 18.017,
+     "rollDeg": 0.26,
+     "loads": [
+      2251,
+      5793,
+      4943,
+      3753
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 6,
+     "lane": 18.019,
+     "rollDeg": 0.33,
+     "loads": [
+      2280,
+      5303,
+      5111,
+      3612
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 7,
+     "lane": 18.021,
+     "rollDeg": 0.34,
+     "loads": [
+      2288,
+      4895,
+      4883,
+      6545
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 8,
+     "lane": 18.021,
+     "rollDeg": 0.34,
+     "loads": [
+      1953,
+      4756,
+      4647,
+      6778
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 9,
+     "lane": 18.02,
+     "rollDeg": 0.34,
+     "loads": [
+      1877,
+      4491,
+      4557,
+      6876
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 10,
+     "lane": 18.02,
+     "rollDeg": 0.38,
+     "loads": [
+      1956,
+      4209,
+      4513,
+      6515
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 11,
+     "lane": 18.018,
+     "rollDeg": 0.41,
+     "loads": [
+      2192,
+      3747,
+      4567,
+      6162
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 12,
+     "lane": 18.016,
+     "rollDeg": 0.44,
+     "loads": [
+      2379,
+      3332,
+      4543,
+      5687
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 13,
+     "lane": 18.014,
+     "rollDeg": 0.44,
+     "loads": [
+      2590,
+      2980,
+      4551,
+      5153
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 14,
+     "lane": 18.011,
+     "rollDeg": 0.42,
+     "loads": [
+      2798,
+      2595,
+      4443,
+      4696
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 15,
+     "lane": 18.008,
+     "rollDeg": 0.35,
+     "loads": [
+      3028,
+      2177,
+      4377,
+      4195
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 16,
+     "lane": 18.005,
+     "rollDeg": 0.21,
+     "loads": [
+      3224,
+      1523,
+      4128,
+      3665
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 17,
+     "lane": 18.002,
+     "rollDeg": 0.07,
+     "loads": [
+      3403,
+      3147,
+      3935,
+      2789
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 18,
+     "lane": 18,
+     "rollDeg": 0.02,
+     "loads": [
+      3281,
+      3569,
+      4196,
+      4833
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 19,
+     "lane": 18,
+     "rollDeg": 0.03,
+     "loads": [
+      3566,
+      3691,
+      4476,
+      4684
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 20,
+     "lane": 18.001,
+     "rollDeg": 0.07,
+     "loads": [
+      3831,
+      3645,
+      4727,
+      4538
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 21,
+     "lane": 18.001,
+     "rollDeg": 0.11,
+     "loads": [
+      4024,
+      3584,
+      4917,
+      4437
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 22,
+     "lane": 18.002,
+     "rollDeg": 0.14,
+     "loads": [
+      4135,
+      3537,
+      5024,
+      4385
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 23,
+     "lane": 18.003,
+     "rollDeg": 0.15,
+     "loads": [
+      4167,
+      3516,
+      5053,
+      4348
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nitrox",
+   "kmh": 60,
+   "yawDeg": -1.5,
+   "reachedKerb": true,
+   "peakRollRateDegS": 4.9,
+   "peakVerticalAccelG": 0.13,
+   "peakWheelLoadJumpNPerStep": 3971,
+   "trace": [
+    {
+     "step": 0,
+     "lane": 17.989,
+     "rollDeg": -0.03,
+     "loads": [
+      2727,
+      7329,
+      4458,
+      4462
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 1,
+     "lane": 17.995,
+     "rollDeg": -0.03,
+     "loads": [
+      2201,
+      7715,
+      4231,
+      4675
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 2,
+     "lane": 17.999,
+     "rollDeg": 0.02,
+     "loads": [
+      2028,
+      7822,
+      4415,
+      4493
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 3,
+     "lane": 18.003,
+     "rollDeg": 0.09,
+     "loads": [
+      2010,
+      7274,
+      4741,
+      4179
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 4,
+     "lane": 18.006,
+     "rollDeg": 0.17,
+     "loads": [
+      2047,
+      6499,
+      5068,
+      3890
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 5,
+     "lane": 18.009,
+     "rollDeg": 0.24,
+     "loads": [
+      2065,
+      5627,
+      5333,
+      3646
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 6,
+     "lane": 18.011,
+     "rollDeg": 0.29,
+     "loads": [
+      2134,
+      4904,
+      5502,
+      3531
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 7,
+     "lane": 18.012,
+     "rollDeg": 0.31,
+     "loads": [
+      2098,
+      4384,
+      5465,
+      3512
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 8,
+     "lane": 18.012,
+     "rollDeg": 0.27,
+     "loads": [
+      2176,
+      3939,
+      5101,
+      6996
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 9,
+     "lane": 18.011,
+     "rollDeg": 0.24,
+     "loads": [
+      1928,
+      3682,
+      4643,
+      7216
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 10,
+     "lane": 18.01,
+     "rollDeg": 0.21,
+     "loads": [
+      2098,
+      3018,
+      4468,
+      7003
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 11,
+     "lane": 18.008,
+     "rollDeg": 0.19,
+     "loads": [
+      2418,
+      2665,
+      4259,
+      6473
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 12,
+     "lane": 18.007,
+     "rollDeg": 0.15,
+     "loads": [
+      2863,
+      2240,
+      4179,
+      5910
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 13,
+     "lane": 18.005,
+     "rollDeg": 0.11,
+     "loads": [
+      3318,
+      1842,
+      4061,
+      5457
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 14,
+     "lane": 18.004,
+     "rollDeg": 0.07,
+     "loads": [
+      3767,
+      3539,
+      3933,
+      4487
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 15,
+     "lane": 18.005,
+     "rollDeg": 0.1,
+     "loads": [
+      3808,
+      3703,
+      4465,
+      4438
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 16,
+     "lane": 18.006,
+     "rollDeg": 0.13,
+     "loads": [
+      4205,
+      3436,
+      4918,
+      4066
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 17,
+     "lane": 18.006,
+     "rollDeg": 0.1,
+     "loads": [
+      4333,
+      3333,
+      4750,
+      6160
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 18,
+     "lane": 18.007,
+     "rollDeg": 0.1,
+     "loads": [
+      3926,
+      3665,
+      4775,
+      4573
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 19,
+     "lane": 18.007,
+     "rollDeg": 0.05,
+     "loads": [
+      3511,
+      5837,
+      4594,
+      6605
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 20,
+     "lane": 18.007,
+     "rollDeg": 0.02,
+     "loads": [
+      3037,
+      5467,
+      4625,
+      4913
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      false
+     ]
+    },
+    {
+     "step": 21,
+     "lane": 18.006,
+     "rollDeg": -0.03,
+     "loads": [
+      3227,
+      4579,
+      4244,
+      7147
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 22,
+     "lane": 18.005,
+     "rollDeg": -0.1,
+     "loads": [
+      3246,
+      3650,
+      4027,
+      6535
+     ],
+     "kerb": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "step": 23,
+     "lane": 18.005,
+     "rollDeg": -0.05,
+     "loads": [
+      3378,
+      4438,
+      4209,
+      5398
+     ],
+     "kerb": [
+      false,
+      false,
+      false,
+      false
+     ]
+    }
+   ]
+  }
+ ]
+}
