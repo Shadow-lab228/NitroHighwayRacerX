@@ -27,6 +27,7 @@
 import { AVENTADOR_SPEC, wheelLayout, centreOfMass, cornerSuspension, toControllerUnits } from './vehicleSpec.js';
 import { createSteering } from './steering.js';
 import { createDrivetrain } from './drivetrain.js';
+import { createPowertrain, POWERTRAIN_MODELS } from './powertrain.js';
 import { aeroForces, rollingResistanceN } from './aerodynamics.js';
 import { surfaceProps } from './surfaces.js';
 import { createTelemetryFrame } from './telemetry.js';
@@ -134,7 +135,15 @@ export function createVehicle(physics, {
   const controller = wheels.controller ?? null;
 
   const steering = createSteering(spec);
-  const drivetrain = createDrivetrain(spec);
+  // PH.3: engine, clutch, gearbox and wheel spin when the spec defines an
+  // engine and a transmission on the PH.2 wheel solver (unless the spec asks
+  // for the PH.2 force drivetrain for A/B runs). The PH.1H reference car keeps
+  // the PH.0 drivetrain.
+  const powertrainModel = wheelModel === WHEEL_MODELS.PH2 && spec.engine && spec.transmission && spec.powertrainModel !== POWERTRAIN_MODELS.PH2
+    ? POWERTRAIN_MODELS.PH3
+    : POWERTRAIN_MODELS.PH2;
+  const powertrain = powertrainModel === POWERTRAIN_MODELS.PH3 ? createPowertrain(spec) : null;
+  const drivetrain = powertrain ?? createDrivetrain(spec);
   const telemetry = createTelemetryFrame();
 
   // ---- Preallocated scratch -------------------------------------------------
@@ -187,6 +196,7 @@ export function createVehicle(physics, {
     wheelRender[i].prevY = wheelRender[i].y;
   });
 
+  const lastPostV = { x: 0, y: 0, z: 0 };
   let airTime = 0;
   let wasAirborne = false;
   let wheelsOffSteps = 0;
@@ -264,6 +274,15 @@ export function createVehicle(physics, {
   function preStep(dt) {
     collisionThisStep = 0;
     const speedFwd = forwardSpeed();
+    // PH.3: nothing changes the chassis velocity between postStep and the next
+    // preStep except game code (launch, teleport, network state). When that
+    // happens the wheels are re-matched to the new rolling speed, as they
+    // would be on a car already moving at that speed.
+    // (Threshold 0.3 m/s: the 1 µs broad-phase refresh step after an origin
+    // shift changes the velocity by ~1e-5 m/s and must not count.)
+    if (powertrain && (Math.abs(v.x - lastPostV.x) + Math.abs(v.y - lastPostV.y) + Math.abs(v.z - lastPostV.z) > 0.3)) {
+      matchRollingSpeed(speedFwd);
+    }
 
     // Wheel loads and grip from the last update.
     let grounded = 0;
@@ -305,10 +324,14 @@ export function createVehicle(physics, {
     driveIn.brake = input.brake;
     driveIn.handbrake = aux.handbrake;
     driveIn.powerScale = aux.powerScale;
-    drivetrain.update(driveIn, speedFwd, wheelIn, forces);
-    for (let i = 0; i < 4; i++) {
-      wheels.setDrive(i, forces.drive[i]);
-      wheels.setBrake(i, forces.drive[i] !== 0 ? 0 : forces.brake[i]);
+    if (powertrain) {
+      powertrain.preSolve(driveIn, speedFwd, wheelIn, wheels.wheels, dt);
+    } else {
+      drivetrain.update(driveIn, speedFwd, wheelIn, forces);
+      for (let i = 0; i < 4; i++) {
+        wheels.setDrive(i, forces.drive[i]);
+        wheels.setBrake(i, forces.drive[i] !== 0 ? 0 : forces.brake[i]);
+      }
     }
 
     // Chassis forces: aero drag + downforce, rolling resistance, assists.
@@ -335,6 +358,7 @@ export function createVehicle(physics, {
     }
 
     wheels.solve(dt);
+    if (powertrain) powertrain.postSolve(wheels.wheels, dt);
   }
 
   /** Called inside each fixed step, AFTER world.step(): pose, telemetry, guards. */
@@ -488,6 +512,8 @@ export function createVehicle(physics, {
     telemetry.roll = ypr.roll;
     telemetry.steerAngle = steering.angle;
     telemetry.nitro = drivetrain.state.powerScale > 1 ? drivetrain.state.powerScale : 0;
+    if (powertrain) fillPowertrainTelemetry(telemetry, powertrain, wheels.wheels);
+    lastPostV.x = v.x; lastPostV.y = v.y; lastPostV.z = v.z;
   }
 
   /** Teleport (recovery / test setup). Zeroes all motion. */
@@ -502,6 +528,7 @@ export function createVehicle(physics, {
     steering.reset();
     drivetrain.reset();
     wheels.reset();
+    lastPostV.x = 0; lastPostV.y = 0; lastPostV.z = 0;
     airTime = 0;
     wasAirborne = false;
     wheelsOffSteps = 0;
@@ -526,6 +553,22 @@ export function createVehicle(physics, {
     reset({ position: { x: t.x, y: t.y + lift, z: t.z }, yaw: ypr.yaw });
   }
 
+  /** PH.3: a physical impulse applied by game code (breakable impact): keep the wheels spinning. */
+  function acceptVelocityChange() {
+    body.linvel(v);
+    lastPostV.x = v.x; lastPostV.y = v.y; lastPostV.z = v.z;
+  }
+
+  /** PH.3: set every wheel's spin to the ground speed and re-gear the powertrain. */
+  function matchRollingSpeed(speedFwd = forwardSpeed()) {
+    if (!powertrain) return;
+    for (const sw of wheels.wheels) {
+      sw.omega = speedFwd / sw.radius;
+      sw.slipRatio = 0;
+    }
+    powertrain.syncToRolling(wheels.wheels);
+  }
+
   let disposed = false;
   function dispose() {
     if (disposed) return;
@@ -545,6 +588,8 @@ export function createVehicle(physics, {
     wheelModel,
     steering,
     drivetrain,
+    powertrain,
+    powertrainModel,
     chassisColliders,
     layout,
     corners,
@@ -564,10 +609,45 @@ export function createVehicle(physics, {
     recover,
     dispose,
     forwardSpeed,
+    matchRollingSpeed,
+    acceptVelocityChange,
     get nanRecoveries() {
       return nanRecoveries;
     },
   };
+}
+
+/** PH.3: copy the simulated engine / gearbox / wheel-spin state into the telemetry frame. */
+export function fillPowertrainTelemetry(t, pt, solverWheels) {
+  const s = pt.state;
+  t.powertrainModel = s.model;
+  t.engineRpm = s.rpm;
+  t.idleRpm = s.idleRpm;
+  t.redlineRpm = s.redlineRpm;
+  t.limiterRpm = s.limiterRpm;
+  t.engineLoad = s.engineLoad;
+  t.engineTorqueNm = s.engineTorqueNm;
+  t.enginePowerW = s.enginePowerW;
+  t.enginePlate = s.plate;
+  t.gear = s.gear;
+  t.gearCount = s.gearCount;
+  t.shiftPhase = s.shiftPhase;
+  t.shiftDirection = s.shiftDirection;
+  t.shiftProgress = s.shiftProgress;
+  t.clutchEngagement = s.clutchEngagement;
+  t.clutchLocked = s.clutchLocked;
+  t.clutchSlipRpm = s.clutchSlipRpm;
+  t.engineBraking = s.engineBraking;
+  t.revLimiter = s.revLimiter;
+  t.tractionControlCut = s.tcCut;
+  t.absActive = s.absActive;
+  t.topSpeedGovernor = s.limiter;
+  if (!t.wheelOmega) t.wheelOmega = new Float64Array(4);
+  if (!t.wheelSlipRatio) t.wheelSlipRatio = new Float64Array(4);
+  for (let i = 0; i < 4; i++) {
+    t.wheelOmega[i] = solverWheels[i].omega;
+    t.wheelSlipRatio[i] = solverWheels[i].inContact ? solverWheels[i].slipRatio : 0;
+  }
 }
 
 /**

@@ -27,7 +27,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 // ---- handling profile URLs and isolation ---------------------------------------
 test('handling URL: valid values select a profile, invalid ones fall back and are reported', () => {
   assert.equal(DEFAULT_HANDLING, 'nitrox', 'founder chose NitroX as the NVDE default (22 Dec 2026)');
-  assert.deepEqual(resolveHandlingParams('?physics=nvde'), { id: 'nitrox', steering: 'assisted', steeringIsDefault: true, invalid: [] });
+  assert.deepEqual(resolveHandlingParams('?physics=nvde'), { id: 'nitrox', steering: 'assisted', steeringIsDefault: true, drivetrain: 'ph3', engineAudio: null, invalid: [] }); // PH.3 adds drivetrain / engineAudio
   assert.equal(resolveHandlingParams('?physics=nvde&handling=sport').id, 'sport');
   assert.equal(resolveHandlingParams('?handling=NITROX').id, 'nitrox');
   assert.equal(resolveHandlingParams('?handling=nitrox').steering, 'assisted');
@@ -362,7 +362,7 @@ test('audio preferences persist and reject invalid stored data', () => {
   const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
   assert.deepEqual(readAudioPrefs(storage), AUDIO_PREF_DEFAULTS);
   writeAudioPrefs({ musicEnabled: false, musicVolume: 0.2 }, storage);
-  assert.deepEqual(readAudioPrefs(storage), { musicEnabled: false, musicVolume: 0.2, startupEnabled: true });
+  assert.deepEqual(readAudioPrefs(storage), { ...AUDIO_PREF_DEFAULTS, musicEnabled: false, musicVolume: 0.2 }); // A.1 added mixer fields with defaults
   store.set(AUDIO_PREFS_KEY, '{"musicVolume": 7, "musicEnabled": "yes"}');
   assert.deepEqual(readAudioPrefs(storage), { ...AUDIO_PREF_DEFAULTS, musicVolume: 1 });
   store.set(AUDIO_PREFS_KEY, 'not json');

@@ -23,6 +23,8 @@
  */
 import { AVENTADOR_SPEC } from './vehicleSpec.js';
 import { WHEEL_MODELS } from './wheelSolver.js';
+import { powertrainForProfile, AVENTADOR_WHEEL_INERTIA } from './powertrainSpec.js';
+import { POWERTRAIN_MODELS } from './powertrain.js';
 
 import { HANDLING_IDS, STEERING_MODES, DEFAULT_HANDLING } from '../game/physicsMode.js';
 
@@ -73,6 +75,16 @@ function freezeDeep(o) {
 
 const BASE = AVENTADOR_SPEC;
 
+// PH.3: rotating inertia per wheel for the wheel-spin model.
+const WHEELS_PH3 = { ...BASE.wheels, inertiaFront: AVENTADOR_WHEEL_INERTIA.front, inertiaRear: AVENTADOR_WHEEL_INERTIA.rear };
+
+/** PH.3 engine, gearbox, traction control and ABS for a profile. */
+function ph3(id) {
+  const p = powertrainForProfile(id);
+  return { engine: p.engine, transmission: p.transmission, tc: p.tractionControl, abs: p.abs };
+}
+const PT = { authentic: ph3('authentic'), sport: ph3('sport'), nitrox: ph3('nitrox') };
+
 export const HANDLING_PROFILES = freezeDeep({
   authentic: {
     id: 'authentic',
@@ -82,7 +94,11 @@ export const HANDLING_PROFILES = freezeDeep({
     spec: {
       ...BASE,
       wheelModel: WHEEL_MODELS.PH2,
+      powertrainModel: POWERTRAIN_MODELS.PH3,
       profile: 'authentic',
+      wheels: WHEELS_PH3,
+      engine: PT.authentic.engine,
+      transmission: PT.authentic.transmission,
       suspension: { ...PH2_SUSPENSION },
       tyre: { mu: 1.15, B: 9.1, C: 1.9, rearStiffnessScale: 1.3, loadSensitivity: 0.12, sideStiffness: 1.0 },
       drivetrain: {
@@ -90,6 +106,10 @@ export const HANDLING_PROFILES = freezeDeep({
         drivelineEfficiency: 0.8, // estimate; calibrated to 0-200 km/h ~8.7 s without gears (PH.3)
         maxDriveForceN: 16500, // estimate; 0-100 km/h ~2.9 s
         handbrakeDecouplesRear: true,
+        tractionControl: PT.authentic.tc,
+        frontShareMin: 0.1, // PH.3 active centre coupling range (estimate; Haldex sends 0-60 % forward)
+        frontShareMax: 0.5,
+        abs: PT.authentic.abs,
         topSpeedKmh: 350, // published top speed (power fades near it like the rev limit in top gear)
         boostTopSpeedKmh: 420, // Legacy boost cap
       },
@@ -104,7 +124,11 @@ export const HANDLING_PROFILES = freezeDeep({
     spec: {
       ...BASE,
       wheelModel: WHEEL_MODELS.PH2,
+      powertrainModel: POWERTRAIN_MODELS.PH3,
       profile: 'sport',
+      wheels: WHEELS_PH3,
+      engine: PT.sport.engine,
+      transmission: PT.sport.transmission,
       comHeight: 0.44,
       suspension: { ...PH2_SUSPENSION, rideFrequencyHz: 2.3, antiRollFrontNm: 40000, antiRollRearNm: 28000, dampingRatioCompression: 0.36 },
       tyre: { mu: 1.3, B: 9.6, C: 1.9, rearStiffnessScale: 1.3, loadSensitivity: 0.12, sideStiffness: 1.0 },
@@ -115,6 +139,10 @@ export const HANDLING_PROFILES = freezeDeep({
         drivelineEfficiency: 0.85,
         maxDriveForceN: 21000,
         handbrakeDecouplesRear: true,
+        tractionControl: PT.sport.tc,
+        frontShareMin: 0.1, // PH.3 active centre coupling range (estimate; Haldex sends 0-60 % forward)
+        frontShareMax: 0.5,
+        abs: PT.sport.abs,
         maxBrakeForceN: 26000,
         topSpeedKmh: 355, // Legacy top speed
         boostTopSpeedKmh: 420,
@@ -130,7 +158,11 @@ export const HANDLING_PROFILES = freezeDeep({
     spec: {
       ...BASE,
       wheelModel: WHEEL_MODELS.PH2,
+      powertrainModel: POWERTRAIN_MODELS.PH3,
       profile: 'nitrox',
+      wheels: WHEELS_PH3,
+      engine: PT.nitrox.engine,
+      transmission: PT.nitrox.transmission,
       comHeight: 0.42,
       suspension: { ...PH2_SUSPENSION, rideFrequencyHz: 2.5, antiRollFrontNm: 46000, antiRollRearNm: 32000, dampingRatioCompression: 0.4, dampingRatioRebound: 0.6 },
       tyre: { mu: 1.6, muLongScale: 1.25, B: 10.5, C: 1.9, rearStiffnessScale: 1.3, loadSensitivity: 0.12, sideStiffness: 1.0 }, // arcade grip: 1.6 across, 2.0 along (no road tyre reaches either)
@@ -142,6 +174,10 @@ export const HANDLING_PROFILES = freezeDeep({
         frontTorqueShare: 0.4,
         maxDriveForceN: 34000, // traction decides (≈ μ_long × weight)
         handbrakeDecouplesRear: true,
+        tractionControl: PT.nitrox.tc,
+        frontShareMin: 0.1, // PH.3 active centre coupling range (estimate; Haldex sends 0-60 % forward)
+        frontShareMax: 0.5,
+        abs: PT.nitrox.abs,
         maxBrakeForceN: 32000,
         topSpeedKmh: 355, // Legacy top speed
         boostTopSpeedKmh: 420, // Legacy boost top speed
@@ -158,13 +194,15 @@ export const PH1H_REFERENCE_SPEC = Object.freeze({ ...BASE, wheelModel: WHEEL_MO
  * Vehicle spec for a profile and steering mode, with an optional PH.1H
  * &steerAssist=<g> override (assisted lateral limit).
  */
-export function specForHandling(id = DEFAULT_HANDLING_PROFILE, steering = null, { steerAssistG = null } = {}) {
+export function specForHandling(id = DEFAULT_HANDLING_PROFILE, steering = null, { steerAssistG = null, drivetrain = null } = {}) {
   const profile = HANDLING_PROFILES[HANDLING_IDS.includes(id) ? id : DEFAULT_HANDLING_PROFILE];
   const mode = STEERING_MODES.includes(steering) ? steering : profile.steeringDefault;
   let steer = mode === profile.spec.steering.mode ? profile.spec.steering : { ...STEERING[mode] };
   if (Number.isFinite(steerAssistG) && steerAssistG > 0) steer = { ...steer, mode: 'assisted', lateralLimitG: steerAssistG };
-  if (steer === profile.spec.steering) return profile.spec;
-  return Object.freeze({ ...profile.spec, steering: Object.freeze({ ...steer }) });
+  // PH.3: `drivetrain: 'ph2'` keeps the PH.2 force drivetrain for A/B runs.
+  const ptModel = drivetrain === 'ph2' ? POWERTRAIN_MODELS.PH2 : POWERTRAIN_MODELS.PH3;
+  if (steer === profile.spec.steering && ptModel === profile.spec.powertrainModel) return profile.spec;
+  return Object.freeze({ ...profile.spec, powertrainModel: ptModel, steering: Object.freeze({ ...steer }) });
 }
 
 /** Compact, display-ready description of a profile (overlay, JSON report). */
@@ -186,6 +224,9 @@ export function describeHandling(spec) {
     cdA: spec.aero.cdA,
     comHeightM: spec.comHeight,
     rideFrequencyHz: spec.suspension.rideFrequencyHz,
+    powertrain: spec.engine && spec.powertrainModel !== POWERTRAIN_MODELS.PH2 ? POWERTRAIN_MODELS.PH3 : POWERTRAIN_MODELS.PH2,
+    engineTorqueScale: spec.engine?.torqueScale ?? null,
+    gearCount: spec.transmission?.ratios.length ?? null,
     antiRollFrontNm: spec.suspension.antiRollFrontNm ?? null,
     antiRollRearNm: spec.suspension.antiRollRearNm ?? null,
   };

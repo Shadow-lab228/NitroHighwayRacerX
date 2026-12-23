@@ -21,7 +21,8 @@ import { createHighwaySim, mapControls, boostPowerScaleFor, ringStats, laneKeepS
 import { LEGACY } from '../physics/units.js';
 import { quatFromEulerXYZ } from '../physics/highway.js';
 import { specForHandling, describeHandling } from '../physics/handlingProfiles.js';
-import { PH2_PHYSICS_VERSION } from '../game/physicsMode.js';
+import { createAudioFrame, fillAudioFrame } from '../physics/audioTelemetry.js';
+import { PH2_PHYSICS_VERSION, PH3_PHYSICS_VERSION } from '../game/physicsMode.js';
 import { chaseHeading, chaseRoll, rotateVec, isDiscontinuity } from './cameraMath.js';
 
 export const VISUAL_SCALE = LEGACY.CAR_VISUAL_SCALE; // game models are drawn 1.28x real
@@ -46,7 +47,10 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
   // digital steering lock at that kinematic lateral acceleration.
   // PH.2: handling profile (&handling=) and steering mode (&steering=); see handlingProfiles.js.
   const steerAssistG = Number.isFinite(tuning.steerAssistG) && tuning.steerAssistG > 0 ? tuning.steerAssistG : null;
-  const spec = specForHandling(tuning.handling, tuning.steering, { steerAssistG });
+  // PH.3: &drivetrain=ph2 keeps the PH.2 force drivetrain for A/B comparison.
+  const drivetrain = tuning.drivetrain === 'ph2' ? 'ph2' : 'ph3';
+  const spec = specForHandling(tuning.handling, tuning.steering, { steerAssistG, drivetrain });
+  const physicsVersion = drivetrain === 'ph3' ? PH3_PHYSICS_VERSION : PH2_PHYSICS_VERSION;
   const handling = describeHandling(spec);
   const tLoad0 = performance.now();
   const { RAPIER, stats: rapierStats } = await loadRapier();
@@ -107,7 +111,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
     const wheelOverrides = collectPivots();
     if (!sim) {
       const t0 = performance.now();
-      sim = createHighwaySim(RAPIER, { evalRoadInto, wheelOverrides, startS, startLaneX: laneX, spec, rampProfile: tuning.ramps || 'smooth', physicsVersion: PH2_PHYSICS_VERSION });
+      sim = createHighwaySim(RAPIER, { evalRoadInto, wheelOverrides, startS, startLaneX: laneX, spec, rampProfile: tuning.ramps || 'smooth', physicsVersion });
       loadInfo.nvdeCreateMs = performance.now() - t0;
       if (loadInfo.timeToPlayableMs == null) loadInfo.timeToPlayableMs = performance.now();
     } else {
@@ -540,14 +544,22 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       wasmMB: getWasmMemoryBytes() != null ? getWasmMemoryBytes() / 1048576 : null,
       load: loadInfo,
       controls,
-      tuning: { steerAssistG, handling: tuning.handling ?? null, steering: tuning.steering ?? null, ramps: tuning.ramps || 'smooth' },
+      tuning: { steerAssistG, handling: tuning.handling ?? null, steering: tuning.steering ?? null, ramps: tuning.ramps || 'smooth', drivetrain },
       dynamics: dynamics(),
     };
   }
 
   loadInfo.loadMs = tLoaded - tLoad0;
 
+  // A.1: the recorded engine's telemetry frame (nvde-audio-2), refilled on request.
+  const audioFrame = createAudioFrame();
+  function readAudioFrame() {
+    if (!sim) return null;
+    return fillAudioFrame(audioFrame, sim.vehicle.telemetry, sim.events);
+  }
+
   return {
+    readAudioFrame,
     get sim() {
       return sim;
     },
