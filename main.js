@@ -225,7 +225,8 @@ const recordedEngine = engineBankInfo.bank
   : null;
 let recordedEngineLoadStarted = false;
 function recordedEngineWanted() {
-  return IS_NVDE && audioPrefs.engineAudio === 'recorded' && !!recordedEngine && engineBankInfo.playable;
+  const choice = NVDE_HANDLING?.engineAudio ?? audioPrefs.engineAudio;
+  return IS_NVDE && choice === 'recorded' && !!recordedEngine && engineBankInfo.playable;
 }
 function syncRecordedEngine() {
   const want = recordedEngineWanted();
@@ -4278,7 +4279,7 @@ function bootNvde() {
         playerCar,
         camera,
         car: getCarById(NVDE_CAR_ID),
-        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null, handling: NVDE_HANDLING.id, steering: NVDE_HANDLING.steering, ramps: NVDE_RAMPS },
+        tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null, handling: NVDE_HANDLING.id, steering: NVDE_HANDLING.steering, ramps: NVDE_RAMPS, drivetrain: NVDE_HANDLING.drivetrain },
       });
       game.loadInfo.moduleLoadMs = performance.now() - t0;
       nvdeDiag.setReport(() => ({
@@ -4374,7 +4375,7 @@ function beginNvdeRun() {
   nvdeRunRecorded = false;
   nvdeRunStartMs = performance.now();
   nvdeCollisionCooldown = 0;
-  bestScore = nvdeRules ? nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id) : bestScore;
+  bestScore = nvdeRules ? nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain) : bestScore;
   bestScoreUI.innerText = `Best (NVDE ${HANDLING_LABELS[NVDE_HANDLING.id]}) : ` + bestScore;
   gearBadgeUI.innerText = 'D';
   refreshNvdePanel();
@@ -4401,8 +4402,8 @@ function recordNvdeRun() {
     recoveries: st.recoveries,
     steering: NVDE_HANDLING.steering,
     durationSec: +((performance.now() - nvdeRunStartMs) / 1000).toFixed(1),
-  }, undefined, NVDE_HANDLING.id);
-  bestScore = nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id);
+  }, undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain);
+  bestScore = nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain);
   bestScoreUI.innerText = `Best (NVDE ${HANDLING_LABELS[NVDE_HANDLING.id]}) : ` + bestScore;
   nvdeGame.endRun();
 }

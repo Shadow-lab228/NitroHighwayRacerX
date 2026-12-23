@@ -116,6 +116,11 @@ export const DEFAULT_HANDLING = 'nitrox';
 export const STEERING_MODES = Object.freeze(['direct', 'assisted']);
 const HANDLING_STEERING_DEFAULT = Object.freeze({ authentic: 'direct', sport: 'assisted', nitrox: 'assisted' });
 export const PH2_PHYSICS_VERSION = 'nvde-0.3.0-ph2';
+// PH.3: simulated engine, automatic gearbox and wheel spin change lap times, so
+// PH.3 results get their own version and storage keys (PH.2 ones stay untouched).
+export const PH3_PHYSICS_VERSION = 'nvde-0.4.0-ph3';
+export const DRIVETRAIN_IDS = Object.freeze(['ph3', 'ph2']);
+export const ENGINE_AUDIO_IDS = Object.freeze(['recorded', 'legacy']);
 
 /**
  * Read &handling= and &steering= (NVDE only). Invalid values fall back to the
@@ -142,7 +147,22 @@ export function resolveHandlingParams(search = '') {
     if (STEERING_MODES.includes(clean(rawS))) steering = clean(rawS);
     else invalid.push({ param: 'steering', value: String(rawS).slice(0, 40) });
   }
-  return { id, steering, steeringIsDefault: steering === HANDLING_STEERING_DEFAULT[id], invalid };
+  // PH.3 comparison switches (development): &drivetrain=ph2 runs the PH.2 force
+  // drivetrain on the same chassis; &engineAudio=legacy|recorded overrides the
+  // saved engine-sound choice for this page only.
+  const rawD = p.get('drivetrain');
+  let drivetrain = 'ph3';
+  if (rawD != null) {
+    if (DRIVETRAIN_IDS.includes(clean(rawD))) drivetrain = clean(rawD);
+    else invalid.push({ param: 'drivetrain', value: String(rawD).slice(0, 40) });
+  }
+  const rawA = p.get('engineAudio');
+  let engineAudio = null;
+  if (rawA != null) {
+    if (ENGINE_AUDIO_IDS.includes(clean(rawA))) engineAudio = clean(rawA);
+    else invalid.push({ param: 'engineAudio', value: String(rawA).slice(0, 40) });
+  }
+  return { id, steering, steeringIsDefault: steering === HANDLING_STEERING_DEFAULT[id], drivetrain, engineAudio, invalid };
 }
 
 /** Same page, NVDE, another handling profile (keeps car / weather / quality). */
@@ -158,7 +178,8 @@ export function buildHandlingUrl(href, handlingId, { steering = null, car = null
  * Per-profile NVDE storage keys, so an Authentic best never competes with a
  * NitroX best. Without a profile this is the PH.1 key set.
  */
-export function nvdeStorageKeys(handlingId = null) {
+export function nvdeStorageKeys(handlingId = null, drivetrain = 'ph2') {
   if (!HANDLING_IDS.includes(handlingId)) return storageKeys(PHYSICS_MODES.NVDE);
-  return { bestScore: `nhrx_nvde_ph2_${handlingId}_best`, results: `nhrx_nvde_ph2_${handlingId}_results` };
+  const tag = drivetrain === 'ph3' ? 'ph3' : 'ph2';
+  return { bestScore: `nhrx_nvde_${tag}_${handlingId}_best`, results: `nhrx_nvde_${tag}_${handlingId}_results` };
 }

@@ -228,7 +228,7 @@ test('preferences: new volume fields default, persist, clamp; the PH.2 soundtrac
 // ---- game wiring (static) ------------------------------------------------------------
 test('wiring: the recorded engine runs in NVDE only and silences the legacy oscillators while it plays; no synthesised engine was added', () => {
   const main = read('main.js');
-  assert.match(main, /function recordedEngineWanted\(\) \{\s*return IS_NVDE &&/);
+  assert.match(main, /function recordedEngineWanted\(\) \{[^}]*return IS_NVDE &&/);
   assert.match(main, /sound\.setRecordedEngineActive\(active\)/);
   const audio = read('src/core/audio.js');
   assert.match(audio, /this\.recordedEngineActive \? 0 : 0\.055/);

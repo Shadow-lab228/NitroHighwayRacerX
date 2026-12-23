@@ -321,3 +321,31 @@ test('powertrain spec: every number carries a provenance; profiles only retune t
   }
   assert.ok(AVENTADOR_ENGINE.provenance.torqueCurve.includes('published'));
 });
+
+// ---- versioning and comparison switches ---------------------------------------------
+test('PH.3 results use their own physics version and keys; PH.2 records stay untouched; &drivetrain and &engineAudio parse safely', async () => {
+  const { resolveHandlingParams, nvdeStorageKeys, PH3_PHYSICS_VERSION } = await import('../src/game/physicsMode.js');
+  const { saveNvdeResult, readNvdeBest, readNvdeResults } = await import('../src/nvde/nvdeRules.js');
+  const def = resolveHandlingParams('?physics=nvde');
+  assert.equal(def.drivetrain, 'ph3');
+  assert.equal(def.engineAudio, null);
+  const ab = resolveHandlingParams('?physics=nvde&drivetrain=PH2&engineAudio=legacy');
+  assert.equal(ab.drivetrain, 'ph2');
+  assert.equal(ab.engineAudio, 'legacy');
+  const bad = resolveHandlingParams('?drivetrain=warp&engineAudio=<x>');
+  assert.equal(bad.drivetrain, 'ph3');
+  assert.equal(bad.engineAudio, null);
+  assert.deepEqual(bad.invalid.map((x) => x.param).sort(), ['drivetrain', 'engineAudio']);
+  assert.notEqual(nvdeStorageKeys('nitrox', 'ph3').bestScore, nvdeStorageKeys('nitrox', 'ph2').bestScore);
+  const store = new Map([[nvdeStorageKeys('nitrox', 'ph2').bestScore, '7777']]);
+  const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  saveNvdeResult({ score: 1200 }, storage, 'nitrox', 'ph3');
+  assert.equal(readNvdeBest(storage, 'nitrox', 'ph3'), 1200);
+  assert.equal(readNvdeBest(storage, 'nitrox', 'ph2'), 7777, 'PH.2 best untouched');
+  const rec = readNvdeResults(storage, 'nitrox', 'ph3')[0];
+  assert.equal(rec.physicsVersion, PH3_PHYSICS_VERSION);
+  assert.equal(rec.drivetrain, 'ph3');
+  // The A/B spec really is the PH.2 force drivetrain.
+  assert.equal(describeHandling(specForHandling('nitrox', null, { drivetrain: 'ph2' })).powertrain, POWERTRAIN_MODELS.PH2);
+  assert.equal(describeHandling(specForHandling('nitrox')).powertrain, POWERTRAIN_MODELS.PH3);
+});
