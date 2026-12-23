@@ -362,7 +362,7 @@ test('audio preferences persist and reject invalid stored data', () => {
   const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
   assert.deepEqual(readAudioPrefs(storage), AUDIO_PREF_DEFAULTS);
   writeAudioPrefs({ musicEnabled: false, musicVolume: 0.2 }, storage);
-  assert.deepEqual(readAudioPrefs(storage), { musicEnabled: false, musicVolume: 0.2, startupEnabled: true });
+  assert.deepEqual(readAudioPrefs(storage), { ...AUDIO_PREF_DEFAULTS, musicEnabled: false, musicVolume: 0.2 }); // A.1 added mixer fields with defaults
   store.set(AUDIO_PREFS_KEY, '{"musicVolume": 7, "musicEnabled": "yes"}');
   assert.deepEqual(readAudioPrefs(storage), { ...AUDIO_PREF_DEFAULTS, musicVolume: 1 });
   store.set(AUDIO_PREFS_KEY, 'not json');

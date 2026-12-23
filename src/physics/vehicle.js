@@ -278,7 +278,9 @@ export function createVehicle(physics, {
     // preStep except game code (launch, teleport, network state). When that
     // happens the wheels are re-matched to the new rolling speed, as they
     // would be on a car already moving at that speed.
-    if (powertrain && (Math.abs(v.x - lastPostV.x) + Math.abs(v.y - lastPostV.y) + Math.abs(v.z - lastPostV.z) > 1e-6)) {
+    // (Threshold 0.3 m/s: the 1 µs broad-phase refresh step after an origin
+    // shift changes the velocity by ~1e-5 m/s and must not count.)
+    if (powertrain && (Math.abs(v.x - lastPostV.x) + Math.abs(v.y - lastPostV.y) + Math.abs(v.z - lastPostV.z) > 0.3)) {
       matchRollingSpeed(speedFwd);
     }
 
@@ -551,6 +553,12 @@ export function createVehicle(physics, {
     reset({ position: { x: t.x, y: t.y + lift, z: t.z }, yaw: ypr.yaw });
   }
 
+  /** PH.3: a physical impulse applied by game code (breakable impact): keep the wheels spinning. */
+  function acceptVelocityChange() {
+    body.linvel(v);
+    lastPostV.x = v.x; lastPostV.y = v.y; lastPostV.z = v.z;
+  }
+
   /** PH.3: set every wheel's spin to the ground speed and re-gear the powertrain. */
   function matchRollingSpeed(speedFwd = forwardSpeed()) {
     if (!powertrain) return;
@@ -602,6 +610,7 @@ export function createVehicle(physics, {
     dispose,
     forwardSpeed,
     matchRollingSpeed,
+    acceptVelocityChange,
     get nanRecoveries() {
       return nanRecoveries;
     },

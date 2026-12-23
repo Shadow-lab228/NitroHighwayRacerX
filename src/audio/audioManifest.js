@@ -13,7 +13,7 @@
  *                    committed or deployed until its licence is confirmed
  *   missing          not supplied
  */
-export const AUDIO_MANIFEST_VERSION = 1;
+export const AUDIO_MANIFEST_VERSION = 2;
 
 export const AUDIO_ASSETS = Object.freeze({
   'music.nitrox-racing': Object.freeze({
@@ -54,6 +54,18 @@ export const AUDIO_ASSETS = Object.freeze({
     idleBlendSec: 4.0,
     gainDb: 0,
   }),
+  // ---- A.1 recorded engine layers (Muted.io Performance Cars, CC0) ----------
+  // Slots for the provisional selection named in the A.1 commission. They stay
+  // 'missing' until the pack is supplied, catalogued (scripts/catalogue-engine-
+  // pack.mjs) and prepared (scripts/prepare-engine-bank.mjs). Which car each
+  // recording comes from is not known; nothing here claims an Aventador.
+  ...engineLayerSlots([
+    ['engine.mutedio.039', 'Recording 039 (provisional low-rpm, on-load candidate)'],
+    ['engine.mutedio.033', 'Recording 033 (provisional mid-rpm candidate)'],
+    ['engine.mutedio.029', 'Recording 029 (provisional high-rpm candidate)'],
+    ['engine.mutedio.016', 'Recording 016 (alternative low / idle candidate)'],
+    ['engine.mutedio.046', 'Recording 046 (provisional acceleration candidate)'],
+  ]),
   'library.muted-io-performance-cars': Object.freeze({
     id: 'library.muted-io-performance-cars',
     kind: 'library',
@@ -65,6 +77,24 @@ export const AUDIO_ASSETS = Object.freeze({
     derivatives: Object.freeze([]),
   }),
 });
+
+function engineLayerSlots(list) {
+  const out = {};
+  for (const [id, title] of list) {
+    out[id] = Object.freeze({
+      id,
+      kind: 'engine-layer',
+      title,
+      status: 'missing',
+      source: 'Muted.io Performance Cars free sample pack (not supplied to this phase).',
+      licence: 'CC0 1.0 per the publisher page; to be re-checked against the downloaded archive.',
+      vehicleIdentity: 'unverified',
+      master: null,
+      derivatives: Object.freeze([]),
+    });
+  }
+  return out;
+}
 
 /** Assets the game may request (integrated, with derivatives). */
 export function playableAsset(id) {

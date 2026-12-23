@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NitroX Audio Lab (A.1)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three@0.165.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b0f17; --panel: #131a26; --line: #243045; --text: #e6edf7; --muted: #8b9ab3; --accent: #38bdf8; --warn: #f59e0b; --bad: #ef4444; --ok: #22c55e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    header { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+    header h1 { font-size: 18px; margin: 0; letter-spacing: 0.04em; }
+    header .tag { color: var(--muted); }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; padding: 14px; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+    section h2 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+    label { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 6px 0; }
+    input[type=range] { width: 58%; }
+    button, select { background: #1b2536; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; }
+    button.primary { background: #0e3a52; border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    td input, td select { width: 100%; padding: 3px 5px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+    .badge.manual { border-color: var(--warn); color: var(--warn); }
+    .badge.model { border-color: var(--accent); color: var(--accent); }
+    .note { color: var(--muted); font-size: 12px; }
+    .bar { height: 8px; background: #0a0f18; border-radius: 4px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--accent); }
+    .tach { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .gear { font-size: 34px; font-weight: 700; color: var(--accent); margin-left: 16px; }
+    .status { min-height: 1.2em; }
+    .bad { color: var(--bad); } .ok { color: var(--ok); } .warn { color: var(--warn); }
+    code { background: #0a0f18; padding: 1px 5px; border-radius: 4px; }
+    textarea { width: 100%; min-height: 120px; background: #0a0f18; color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: 12px ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NITROX AUDIO LAB</h1>
+    <span class="tag">A.1 recorded engine audition · nothing here affects the game or uploads anything</span>
+    <span id="ctxState" class="tag"></span>
+  </header>
+  <main>
+    <section>
+      <h2>1 · Recordings</h2>
+      <p class="note">Load recordings from your own computer (for example the Muted.io pack's WAV files). They are decoded in this browser only and never uploaded. Or use the bank installed in the game, if any.</p>
+      <div class="row">
+        <input id="fileInput" type="file" accept="audio/*,.wav" multiple />
+        <button id="useInstalled">Use installed bank</button>
+      </div>
+      <div id="installedStatus" class="note status"></div>
+      <table id="fileTable">
+        <thead><tr><th>Use</th><th>File</th><th>Len</th><th>Role</th><th>Nominal rpm</th><th>Gain dB</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="row">
+        <button id="buildBank" class="primary" disabled>Build bank from selection</button>
+        <span id="bankStatus" class="note status"></span>
+      </div>
+      <p class="note">Nominal rpm is your estimate of the engine speed in the recording. The engine crossfades between layers and pitches each one only within ±25 % (0.8–1.25×).</p>
+    </section>
+
+    <section>
+      <h2>2 · Telemetry source</h2>
+      <div class="row">
+        <select id="telemetryMode">
+          <option value="manual">Manual lab controls</option>
+          <option value="model">Lab drive model (PH.3 engine + gearbox code)</option>
+        </select>
+        <span id="modeBadge" class="badge manual">MANUAL LAB TELEMETRY · not gameplay</span>
+      </div>
+      <div id="manualControls">
+        <label>RPM <input id="rpm" type="range" min="700" max="8600" step="10" value="1000" /><span id="rpmVal">1000</span></label>
+        <label>Throttle <input id="throttle" type="range" min="0" max="1" step="0.01" value="0" /><span id="throttleVal">0.00</span></label>
+        <label>Engine load <input id="load" type="range" min="0" max="1" step="0.01" value="0" /><span id="loadVal">0.00</span></label>
+        <div class="row">
+          <button id="shiftUp">Simulate upshift</button>
+          <button id="shiftDown">Simulate downshift</button>
+          <button id="limiter">Rev limiter (hold)</button>
+          <button id="sweep">Auto sweep idle → red line</button>
+        </div>
+      </div>
+      <div id="modelControls" hidden>
+        <p class="note">Runs the game's own PH.3 engine, clutch and automatic gearbox on a straight road with no tyre slip (no Rapier, no traffic). Values are simulated, but this is a lab model, not gameplay.</p>
+        <label>Profile <select id="profile"><option value="nitrox">NitroX</option><option value="sport">Sport</option><option value="authentic">Authentic</option></select></label>
+        <div class="row">
+          <button id="gas">Hold: accelerate</button>
+          <button id="brakeBtn">Hold: brake</button>
+          <button id="kick">Kickdown tap</button>
+          <button id="resetCar">Stop car</button>
+        </div>
+        <div class="note" id="modelReadout"></div>
+      </div>
+      <div class="row" style="align-items: baseline;">
+        <span class="tach" id="tach">0</span><span class="note">rpm</span><span class="gear" id="gearOut">-</span>
+      </div>
+      <div class="bar"><i id="tachBar" style="width: 0%"></i></div>
+    </section>
+
+    <section>
+      <h2>3 · Playback and mix</h2>
+      <div class="row">
+        <button id="start" class="primary">Start audio</button>
+        <select id="engineSource">
+          <option value="recorded">Recorded engine</option>
+          <option value="legacy">Legacy engine (game's current sound)</option>
+          <option value="off">Engine off</option>
+        </select>
+        <button id="musicBtn">Soundtrack: off</button>
+      </div>
+      <label>Master <input id="masterVol" type="range" min="0" max="1" step="0.01" value="0.9" /></label>
+      <label>Engine <input id="engineVol" type="range" min="0" max="1" step="0.01" value="0.9" /></label>
+      <label>Music <input id="musicVol" type="range" min="0" max="1" step="0.01" value="0.5" /></label>
+      <label>Output peak (after limiter) <span class="bar" style="width: 58%"><i id="peakBar" style="width: 0%"></i></span></label>
+      <div id="playStatus" class="note status"></div>
+    </section>
+
+    <section>
+      <h2>4 · Active sample layers</h2>
+      <table id="layerTable">
+        <thead><tr><th>Layer</th><th>Role</th><th>Nominal</th><th>Gain</th><th>Rate</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note" id="mixInfo"></p>
+      <h2 style="margin-top: 14px;">Bank definition (copy into the integration request)</h2>
+      <textarea id="bankJson" readonly></textarea>
+    </section>
+  </main>
+  <script type="module" src="./src/audio-lab/audioLab.js"></script>
+</body>
+</html>

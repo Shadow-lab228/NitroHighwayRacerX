@@ -151,6 +151,7 @@ export function createPowertrain(spec) {
   };
 
   let locked = false;
+  let lastRpm = engine.state.rpm;
   let clutchTorque = 0; // N·m at the clutch for this step
   let capacity = 0;
   let hardCapacity = 0;
@@ -237,8 +238,17 @@ export function createPowertrain(spec) {
       if (Math.abs(wA) < Math.abs(axleOmega)) axleOmega = wA;
     }
     if (!Number.isFinite(axleOmega)) axleOmega = drivenOmega(wheels);
+    // With the clutch locked and the tyres gripping, the engine speed itself
+    // is the shift reference (so a little tyre slip cannot delay an upshift
+    // into the limiter).
+    let spinNow = 0;
+    for (let i = 0; i < 4; i++) if (share[i] > 0 && wheelIn[i].inContact) spinNow = Math.max(spinNow, Math.abs(wheels[i].slipRatio));
+    let schedOmega = Math.abs(ratioNow * axleOmega);
+    // Look one step ahead (engine speed + last step's rise) so the upshift
+    // starts before the step that would reach the limiter.
+    if (locked && spinNow < 0.35) schedOmega = Math.max(schedOmega, engine.state.omega + Math.max(0, engine.state.rpm - lastRpm) * RAD_PER_RPM);
     trans.update({
-      inputOmegaAbs: Math.abs(ratioNow * axleOmega),
+      inputOmegaAbs: schedOmega,
       throttle: demand,
       reversing: state.reversing,
       airborne: grounded === 0,
@@ -318,7 +328,12 @@ export function createPowertrain(spec) {
     if (launching) holdCut = clamp01((engine.state.rpm - clutchDef.launchRpm) / 800);
     const cut = 1 - (1 - shiftCut) * (1 - govCut) * (1 - (launching ? 0 : tcTotal)) * (1 - holdCut);
     engine.setDemand(demandPlate, cut, powerScale);
-    engine.updateControls(dt);
+    // Limiter look-ahead: last step's rise, or in the air (wheels free, engine
+    // nearly unloaded) the full-throttle rise of the crank alone.
+    let rise = engine.state.rpm - lastRpm;
+    if (grounded === 0 && locked) rise = Math.max(rise, ((engine.wotTorque(engine.state.rpm) * powerScale * dt) / engine.inertia) * RPM_PER_RAD);
+    engine.updateControls(dt, rise);
+    lastRpm = engine.state.rpm;
 
     // Clutch capacity: shift sequence × launch controller.
     const eRpm = engine.state.rpm;
@@ -456,7 +471,7 @@ export function createPowertrain(spec) {
     state.enginePowerW = es.powerW;
     state.engineLoad = es.load;
     state.plate = es.plate;
-    state.revLimiter = es.fuelCut;
+    state.revLimiter = es.fuelCut || es.limiterScale < 0.999;
     state.engineBraking = es.overrun && clutchTorque < 0 && ts.gear !== 0 && state.throttle === 0;
     if (es.rpm > state.maxRpm) state.maxRpm = es.rpm;
   }
@@ -491,6 +506,7 @@ export function createPowertrain(spec) {
     locked = input >= idleOmega;
     engine.setOmega(Math.max(idleOmega, input));
     engine.report();
+    lastRpm = engine.state.rpm;
     state.gear = g;
     state.clutchLocked = locked;
     state.rpm = engine.state.rpm;
@@ -503,6 +519,7 @@ export function createPowertrain(spec) {
     engine.reset();
     trans.reset();
     locked = false;
+    lastRpm = engine.state.rpm;
     clutchTorque = 0;
     capacity = 0;
     absFactor.fill(1);

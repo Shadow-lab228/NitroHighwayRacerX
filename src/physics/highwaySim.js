@@ -296,6 +296,7 @@ export function createHighwaySim(RAPIER, {
     const M = spec.massKg;
     const k = massKg / (M + massKg); // fraction of momentum handed to the debris
     vehicle.body.applyImpulse({ x: -v.x * M * k, y: 0, z: -v.z * M * k }, true);
+    vehicle.acceptVelocityChange?.(); // a physical impact: the wheels keep spinning (PH.3)
   }
 
   /** Put the car back on the highway at its current road distance, upright. */

@@ -94,6 +94,9 @@ import { createLobbyAudio } from './src/game/lobbyAudio.js';
 import { createAudioLoader } from './src/audio/audioLoader.js';
 import { createMusicPlayer } from './src/audio/musicPlayer.js';
 import { createStartupAudio } from './src/audio/startupAudio.js';
+import { createAudioMixer } from './src/audio/mixer.js';
+import { createRecordedEngine } from './src/audio/recordedEngine.js';
+import { engineBankFor } from './src/audio/engineBanks.js';
 import { readAudioPrefs, writeAudioPrefs } from './src/audio/audioPrefs.js';
 import { playableAsset } from './src/audio/audioManifest.js';
 
@@ -197,19 +200,55 @@ const sound = new SoundEngine(camera);
 // ---- PH.2 recorded audio: soundtrack and engine start (both modes) --------
 // Loaded lazily after the first interaction; nothing is fetched at start-up.
 let audioPrefs = readAudioPrefs();
-const recordedAudio = createAudioLoader({ getContext: () => sound.ctx });
-const music = createMusicPlayer({ getContext: () => sound.ctx, loader: recordedAudio, trackId: 'music.nitrox-racing', enabled: audioPrefs.musicEnabled, volume: audioPrefs.musicVolume });
+// A.1 mixer: master → limiter, with engine / environment / collision buses
+// (inside the SoundEngine, behind the game's mute) and the music bus.
+const audioMixer = createAudioMixer(sound.ctx, { levels: mixerLevelsFromPrefs(audioPrefs) });
+try {
+  sound.listener.gain.disconnect();
+  sound.listener.gain.connect(audioMixer.input);
+} catch {
+  /* keep THREE's default routing */
+}
+audioMixer.attach('engine', sound.engineBus);
+audioMixer.attach('environment', sound.envBus);
+audioMixer.attach('collision', sound.collisionBus);
+function mixerLevelsFromPrefs(p) {
+  return { master: p.masterVolume, engine: p.engineVolume, environment: p.effectsVolume, collision: p.collisionVolume, music: 1 };
+}
+const recordedAudio = createAudioLoader({ getContext: () => sound.ctx, maxBuffers: 12 });
+const music = createMusicPlayer({ getContext: () => sound.ctx, loader: recordedAudio, trackId: 'music.nitrox-racing', destination: audioMixer.buses.music, enabled: audioPrefs.musicEnabled, volume: audioPrefs.musicVolume });
+// A.1 recorded engine (NVDE only: it needs the PH.3 drivetrain telemetry).
+// Falls back to the legacy engine sound when the bank is not installed.
+const engineBankInfo = engineBankFor('nitro-xgt');
+const recordedEngine = engineBankInfo.bank
+  ? createRecordedEngine({ getContext: () => sound.ctx, loader: recordedAudio, bank: engineBankInfo.bank, destination: sound.engineBus })
+  : null;
+let recordedEngineLoadStarted = false;
+function recordedEngineWanted() {
+  return IS_NVDE && audioPrefs.engineAudio === 'recorded' && !!recordedEngine && engineBankInfo.playable;
+}
+function syncRecordedEngine() {
+  const want = recordedEngineWanted();
+  if (want && !recordedEngineLoadStarted && sound.started) {
+    recordedEngineLoadStarted = true;
+    recordedEngine.load().then(() => syncRecordedEngine());
+  }
+  if (want && recordedEngine.state === 'ready' && gamePhase === 'racing') recordedEngine.start();
+  if ((!want || gamePhase !== 'racing') && recordedEngine?.state === 'playing') recordedEngine.stop();
+  const active = recordedEngine?.state === 'playing';
+  if (active !== sound.recordedEngineActive) sound.setRecordedEngineActive(active);
+}
 const startupAudio = createStartupAudio({
   getContext: () => sound.ctx,
   loader: recordedAudio,
   assetId: 'startup.lamborghini',
-  destination: sound.listener.getInput(), // follows the game's sound mute
+  destination: sound.engineBus, // engine bus: follows the game's mute and the engine volume
   duck: (level, rampSec) => sound.setEngineDuck(level, rampSec),
   enabled: audioPrefs.startupEnabled,
 });
 let startupRunId = 0;
 document.addEventListener('visibilitychange', () => music.setHidden(document.hidden));
-window.__NHRX_AUDIO__ = { music, startupAudio, loader: recordedAudio };
+window.__NHRX_AUDIO__ = { music, startupAudio, loader: recordedAudio, mixer: audioMixer, recordedEngine, engineBankInfo };
 
 function applyLobbyTheme(themeId) {
   const t = lobbyShowroom.applyTheme(themeId);
@@ -980,13 +1019,38 @@ const soundtrackToggle = document.getElementById('soundtrackToggle');
 const soundtrackVol = document.getElementById('soundtrackVol');
 const startupSoundToggle = document.getElementById('startupSoundToggle');
 const audioAssetStatus = document.getElementById('audioAssetStatus');
+const mixSliders = [
+  ['masterVol', 'masterVolume'],
+  ['engineVol', 'engineVolume'],
+  ['effectsVol', 'effectsVolume'],
+  ['collisionVol', 'collisionVolume'],
+].map(([id, key]) => ({ el: document.getElementById(id), key }));
+for (const { el, key } of mixSliders) {
+  el?.addEventListener('input', () => {
+    audioPrefs = writeAudioPrefs({ [key]: Number(el.value) / 100 });
+    audioMixer.setLevels(mixerLevelsFromPrefs(audioPrefs));
+  });
+}
+const engineAudioToggle = document.getElementById('engineAudioToggle');
+engineAudioToggle?.addEventListener('click', () => {
+  audioPrefs = writeAudioPrefs({ engineAudio: audioPrefs.engineAudio === 'recorded' ? 'legacy' : 'recorded' });
+  syncRecordedEngine();
+  renderAudioSettings();
+});
 function renderAudioSettings() {
+  for (const { el, key } of mixSliders) if (el && document.activeElement !== el) el.value = String(Math.round(audioPrefs[key] * 100));
+  if (engineAudioToggle) engineAudioToggle.innerText = audioPrefs.engineAudio === 'recorded' ? 'Recorded' : 'Legacy';
   if (soundtrackToggle) soundtrackToggle.innerText = audioPrefs.musicEnabled ? '🎵 On' : '🔇 Off';
   if (soundtrackVol) soundtrackVol.value = String(Math.round(audioPrefs.musicVolume * 100));
   if (startupSoundToggle) startupSoundToggle.innerText = audioPrefs.startupEnabled ? 'On' : 'Off';
   if (audioAssetStatus) {
     const startupReady = !!playableAsset('startup.lamborghini');
-    audioAssetStatus.textContent = `Soundtrack: ${music.state === 'error' ? `unavailable (${music.error})` : music.state}. Engine start recording: ${startupReady ? 'ready' : 'not installed yet (licence pending); the standard engine sound is used'}.`;
+    const engineMsg = !IS_NVDE
+      ? 'Recorded engine: NVDE mode only.'
+      : engineBankInfo.playable
+        ? `Recorded engine: ${recordedEngine?.state === 'playing' ? 'playing' : recordedEngine?.state ?? 'off'}${audioPrefs.engineAudio === 'legacy' ? ' (legacy selected)' : ''}.`
+        : 'Recorded engine: sample bank not installed yet; the legacy engine sound is used.';
+    audioAssetStatus.textContent = `Soundtrack: ${music.state === 'error' ? `unavailable (${music.error})` : music.state}. Engine start recording: ${startupReady ? 'ready' : 'not installed yet (licence pending); the standard engine sound is used'}. ${engineMsg}`;
   }
 }
 soundtrackToggle?.addEventListener('click', () => {
@@ -1212,6 +1276,7 @@ let lastSpeedVal = -1;
 let lastDistStr = '';
 let lastScoreVal = -1;
 let lastGearVal = '';
+let nvdeTachRpm = 0; // PH.3 tachometer display state (smoothed engine rpm)
 let lastBiomeVal = '';
 
 function grantNitroReward(key, label, amountPct, cooldownSec = 2.0, countTowardsCombo = true) {
@@ -2656,6 +2721,7 @@ function handleFirstInteraction() {
     sound.unlock();
     soundBadgeUI.innerText = sound.muted ? '🔇 MUTED' : '🔊 AUDIO';
   }
+  syncRecordedEngine();
   requestLandscapeLock();
 }
 
@@ -2771,6 +2837,7 @@ function animate() {
   const now = performance.now();
   const frameIntervalMs = now - lastTime;
   const dt = Math.min((now - lastTime) / 1000, 0.05);
+  if (recordedEngine) syncRecordedEngine(); // start / stop with the race (A.1)
   lastTime = now;
   const step = dt * 60;
   const elapsedSec = now * 0.001;
@@ -4543,6 +4610,11 @@ function stepSimulationNvde(isLastStep) {
     paused: false,
     gameOver: false,
   });
+  // A.1: recorded engine driven by the drivetrain telemetry (nvde-audio-2).
+  if (recordedEngine && recordedEngine.state === 'playing') {
+    const frame = nvdeGame.readAudioFrame();
+    if (frame) recordedEngine.update(frame, dt);
+  }
 
   // ---- HUD: speed and distance from the simulation, NVDE scoring ----
   distance = st.distanceM / 1000;
@@ -4553,12 +4625,14 @@ function stepSimulationNvde(isLastStep) {
     speedValueUI.innerText = speedKMH;
     if (mobileSpeedValUI) mobileSpeedValUI.innerText = speedKMH;
   }
-  // No transmission in NVDE yet (PH.3): show drive direction, never a fake gear.
-  const gear = tel.reversing ? 'R' : 'D';
+  // PH.3: the engaged gear from the simulated gearbox (R, N, 1..7); the
+  // badge pulses while a shift is in progress.
+  const gear = Number.isFinite(tel.gear) ? (tel.gear < 0 ? 'R' : tel.gear === 0 ? 'N' : String(tel.gear)) : tel.reversing ? 'R' : 'D';
   if (gear !== lastGearVal) {
     lastGearVal = gear;
     gearBadgeUI.innerText = gear;
   }
+  gearBadgeUI.classList.toggle('gear-shifting', !!tel.shiftPhase && tel.shiftPhase !== 'none');
   const distStr = distance.toFixed(1);
   if (distStr !== lastDistStr) {
     lastDistStr = distStr;
@@ -4578,8 +4652,18 @@ function stepSimulationNvde(isLastStep) {
   }
   const speedFrac = Math.min(1, speedKMH / selectedCar.boostMaxKMH);
   needle.style.transform = `translateX(-50%) rotate(${(-130 + speedFrac * 260).toFixed(1)}deg)`;
-  // RPM is unsupported until the PH.3 drivetrain: the arc shows speed only.
-  if (rpmArcEl) rpmArcEl.style.strokeDashoffset = (408 * (1 - speedFrac * 0.85)).toFixed(1);
+  // PH.3 tachometer: the arc is the simulated engine speed (0 → red line),
+  // lightly smoothed for display only (40 ms), red near the red line.
+  if (rpmArcEl) {
+    if (Number.isFinite(tel.engineRpm)) {
+      nvdeTachRpm += (tel.engineRpm - nvdeTachRpm) * (1 - Math.exp(-dt / 0.04));
+      const frac = Math.max(0, Math.min(1, nvdeTachRpm / tel.redlineRpm));
+      rpmArcEl.style.strokeDashoffset = (408 * (1 - frac)).toFixed(1);
+      rpmArcEl.classList.toggle('rpm-redline', nvdeTachRpm >= tel.redlineRpm * 0.94);
+    } else {
+      rpmArcEl.style.strokeDashoffset = (408 * (1 - speedFrac * 0.85)).toFixed(1);
+    }
+  }
   if (nitroArcEl) nitroArcEl.style.strokeDashoffset = (152 * (1 - nitroFuel / 100)).toFixed(1);
 
   if (isLastStep) drawMinimap();

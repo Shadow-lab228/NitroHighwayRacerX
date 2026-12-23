@@ -101,7 +101,8 @@ export function createEngine(def) {
     powerW: 0,
     load: 0, // 0..1: positive torque / full-throttle torque at this rpm
     overrun: false, // throttle shut and the engine absorbing torque (engine braking)
-    fuelCut: false, // rev limiter
+    fuelCut: false, // rev limiter (hard cut)
+    limiterScale: 1, // soft look-ahead below the limit (1 = no effect)
     idleActive: false,
   };
 
@@ -119,13 +120,22 @@ export function createEngine(def) {
     powerScale = Number.isFinite(ps) && ps > 0 ? Math.min(3, ps) : 1;
   }
 
-  /** Advance the throttle body and the limiter state by dt (call once per step). */
-  function updateControls(dt) {
+  /**
+   * Advance the throttle body and the limiter state by dt (call once per
+   * step). riseHintRpm: how much the engine rose last step (the powertrain
+   * passes it), so the limiter cuts before a step would carry the engine
+   * past the limit rather than after.
+   */
+  function updateControls(dt, riseHintRpm = 0) {
     const k = 1 - Math.exp(-dt / tau);
     state.driverPlate += (demand - state.driverPlate) * k;
+    // Hard cut at the limit; just below it the look-ahead scales the throttle
+    // so the next step lands at the limit instead of past it.
     if (state.rpm >= e.limiterRpm) state.fuelCut = true;
     else if (state.rpm < e.limiterRpm - hyst) state.fuelCut = false;
-    let plate = state.driverPlate * (1 - cut);
+    const hint = Math.max(0, riseHintRpm);
+    state.limiterScale = hint > 0 && state.rpm + hint > e.limiterRpm ? Math.max(0, Math.min(1, (e.limiterRpm - state.rpm) / hint)) : 1;
+    let plate = state.driverPlate * (1 - cut) * state.limiterScale;
     // Idle controller: proportional air bypass holding idle rpm.
     const idleNeed = idlePlate + (idleKp * (e.idleRpm - state.rpm)) / 1000;
     state.idleActive = idleNeed > plate && state.rpm < e.idleRpm + 400;
@@ -177,6 +187,7 @@ export function createEngine(def) {
     state.plate = idlePlate;
     state.driverPlate = 0;
     state.fuelCut = false;
+    state.limiterScale = 1;
     state.idleActive = false;
     demand = 0;
     cut = 0;

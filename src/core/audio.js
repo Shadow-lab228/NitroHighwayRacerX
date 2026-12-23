@@ -18,7 +18,26 @@ export class SoundEngine {
 
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = 0.85;
-    this.masterGain.connect(this.listener.getInput());
+    // A.1 buses (all through the listener, so the game's mute covers them):
+    // masterGain carries the environment sounds, engineBus the player's
+    // engine (legacy loops / oscillators, recorded engine, engine start),
+    // collisionBus impacts and landings.
+    this.envBus = this.ctx.createGain();
+    this.engineBus = this.ctx.createGain();
+    this.collisionBus = this.ctx.createGain();
+    this.envBus.connect(this.listener.getInput());
+    this.engineBus.connect(this.listener.getInput());
+    this.collisionBus.connect(this.listener.getInput());
+    this.masterGain.connect(this.envBus);
+    this.engineSfx = this.ctx.createGain(); // legacy engine sounds (0.85 like masterGain)
+    this.engineSfx.gain.value = 0.85;
+    this.engineSfx.connect(this.engineBus);
+    this.collisionSfx = this.ctx.createGain();
+    this.collisionSfx.gain.value = 0.85;
+    this.collisionSfx.connect(this.collisionBus);
+    // A.1: when the recorded engine plays, the legacy engine loops and
+    // oscillators are silenced (kept as the fallback).
+    this.recordedEngineActive = false;
 
     this.idleSound = new THREE.Audio(this.listener);
     this.runSound = new THREE.Audio(this.listener);
@@ -26,6 +45,14 @@ export class SoundEngine {
     this.nitroSound = new THREE.Audio(this.listener);
 
     this.buffersReady = { idle: false, run: false, horn: false, nitro: false };
+    for (const a of [this.idleSound, this.runSound]) {
+      try {
+        a.gain.disconnect();
+        a.gain.connect(this.engineBus);
+      } catch {
+        /* older THREE: stays on the listener */
+      }
+    }
 
     this.noiseBuffer = null;
     this.roadGain = null;
@@ -210,11 +237,11 @@ export class SoundEngine {
     this.engOsc1.connect(this.engFilter);
     this.engOsc2.connect(this.engFilter);
     this.engFilter.connect(this.engGain);
-    this.engGain.connect(this.masterGain);
+    this.engGain.connect(this.engineSfx);
 
     this.engTurbine.type = 'sine';
     this.engTurbine.connect(this.engTurbineGain);
-    this.engTurbineGain.connect(this.masterGain);
+    this.engTurbineGain.connect(this.engineSfx);
 
     this.engOsc1.start();
     this.engOsc2.start();
@@ -244,6 +271,18 @@ export class SoundEngine {
     this.carSoundProfile = carCfg.soundProfile || 'v12';
     this.carHornRate = (carCfg.hornHz || 400) / 400;
     this._applyProfileWaveforms();
+  }
+
+  /** A.1: silence (true) or restore (false) the legacy engine loops / oscillators. */
+  setRecordedEngineActive(on) {
+    this.recordedEngineActive = !!on;
+    if (on && this.started) {
+      const now = this.ctx.currentTime;
+      if (this.engGain) this.engGain.gain.setTargetAtTime(0, now, 0.05);
+      if (this.engTurbineGain) this.engTurbineGain.gain.setTargetAtTime(0, now, 0.05);
+      if (this.idleSound.isPlaying) this.idleSound.setVolume(0);
+      if (this.runSound.isPlaying) this.runSound.setVolume(0);
+    }
   }
 
   toggleMute() {
@@ -278,7 +317,7 @@ export class SoundEngine {
 
     if (this.idleSound.isPlaying) {
       this.idleSound.setPlaybackRate(0.85 + normSpeed * 0.45);
-      this.idleSound.setVolume(Math.max(0.05, 0.28 - normSpeed * 0.2) * this.engineDuck());
+      this.idleSound.setVolume(this.recordedEngineActive ? 0 : Math.max(0.05, 0.28 - normSpeed * 0.2) * this.engineDuck());
     }
     if (this.runSound.isPlaying) {
       const profileRate =
@@ -292,7 +331,7 @@ export class SoundEngine {
                 ? 1.08
                 : 1.0;
       this.runSound.setPlaybackRate((0.75 + normSpeed * (airborne ? 1.35 : 1.15)) * profileRate);
-      this.runSound.setVolume(Math.min(0.32, 0.06 + normSpeed * 0.28) * this.engineDuck());
+      this.runSound.setVolume(this.recordedEngineActive ? 0 : Math.min(0.32, 0.06 + normSpeed * 0.28) * this.engineDuck());
     }
 
     if (this.engGain && this.engOsc1) {
@@ -316,7 +355,7 @@ export class SoundEngine {
         now,
         0.04
       );
-      this.engGain.gain.setTargetAtTime(0.055 + normSpeed * 0.11, now, 0.05);
+      this.engGain.gain.setTargetAtTime(this.recordedEngineActive ? 0 : 0.055 + normSpeed * 0.11, now, 0.05);
 
       const useWhine = this.carSoundProfile === 'jdm' || this.carSoundProfile === 'hyper';
       this.engTurbine.frequency.setTargetAtTime(
@@ -324,7 +363,7 @@ export class SoundEngine {
         now,
         0.05
       );
-      this.engTurbineGain.gain.setTargetAtTime(useWhine ? Math.max(0, normSpeed - 0.15) * 0.045 : 0, now, 0.06);
+      this.engTurbineGain.gain.setTargetAtTime(!this.recordedEngineActive && useWhine ? Math.max(0, normSpeed - 0.15) * 0.045 : 0, now, 0.06);
     }
 
     if (this.buffersReady.nitro) {
@@ -382,7 +421,7 @@ export class SoundEngine {
     if (this.engGain) this.engGain.gain.setTargetAtTime(0, now, 0.05);
     if (this.engTurbineGain) this.engTurbineGain.gain.setTargetAtTime(0, now, 0.05);
     if (this.nitroSound.isPlaying) this.nitroSound.stop();
-    if (this.idleSound.isPlaying) this.idleSound.setVolume(0.08);
+    if (this.idleSound.isPlaying) this.idleSound.setVolume(this.recordedEngineActive ? 0 : 0.08);
     if (this.runSound.isPlaying) this.runSound.setVolume(0.0);
   }
 
@@ -633,7 +672,7 @@ export class SoundEngine {
     thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
 
     osc.connect(thudGain);
-    thudGain.connect(this.masterGain);
+    thudGain.connect(this.collisionSfx);
     osc.start(now);
     osc.stop(now + 0.56);
 
@@ -652,7 +691,7 @@ export class SoundEngine {
 
       noise.connect(filter);
       filter.connect(nGain);
-      nGain.connect(this.masterGain);
+      nGain.connect(this.collisionSfx);
       noise.start(now);
       noise.stop(now + 0.75);
     }
@@ -667,7 +706,7 @@ export class SoundEngine {
       mg.gain.setValueAtTime(0.11, now);
       mg.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
       mOsc.connect(mg);
-      mg.connect(this.masterGain);
+      mg.connect(this.collisionSfx);
       mOsc.start(now);
       mOsc.stop(now + 0.38);
     }
@@ -708,7 +747,7 @@ export class SoundEngine {
 
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.collisionSfx);
     osc.start(now);
     osc.stop(now + 0.44);
   }
@@ -726,7 +765,7 @@ export class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.collisionSfx);
     osc.start(now);
     osc.stop(now + 0.26);
   }

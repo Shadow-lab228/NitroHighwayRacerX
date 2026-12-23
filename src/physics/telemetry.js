@@ -15,12 +15,14 @@ export const TELEMETRY_FIELDS = Object.freeze({
   brake: { unit: '0..1', supported: true, note: 'sanitised driver input' },
   reversing: { unit: 'bool', supported: true, note: 'reverse engaged' },
   driveForceN: { unit: 'N', supported: true, note: 'total requested drive force after power limit' },
-  engineRpm: { unit: 'rpm', supported: false, note: 'no engine model in PH.0 (PH.3)' },
-  gear: { unit: 'index', supported: false, note: 'no transmission in PH.0 (PH.3)' },
-  engineLoad: { unit: '0..1', supported: false, note: 'needs engine torque model (PH.3)' },
+  // PH.3: supported by the PH.3 powertrain (NVDE handling profiles); still
+  // null on the PH.1H reference car (Rapier wheels, PH.0 drivetrain).
+  engineRpm: { unit: 'rpm', supported: false, ph3: true, note: 'PH.3 powertrain only (null on the PH.1H reference car)' },
+  gear: { unit: 'index', supported: false, ph3: true, note: 'PH.3 powertrain only' },
+  engineLoad: { unit: '0..1', supported: false, ph3: true, note: 'PH.3 powertrain only' },
   nitro: { unit: 'x', supported: true, note: 'PH.1: power multiplier requested by nitro/boost (0 = off); provisional, no engine model' },
   wheelSlipAngle: { unit: 'rad[4]', supported: true, note: 'kinematic slip angle at each contact patch' },
-  wheelSlipRatio: { unit: 'ratio[4]', supported: false, note: 'no wheel spin dynamics in the ray-cast model' },
+  wheelSlipRatio: { unit: 'ratio[4]', supported: false, ph3: true, note: 'PH.3 wheel-spin model only' },
   wheelFrictionUse: { unit: '0..1+[4]', supported: true, note: 'tyre force used / available (squeal proxy)' },
   wheelSurface: { unit: 'id[4]', supported: true, note: 'surface id under each wheel, null when airborne' },
   suspensionCompression: { unit: '0..1[4]', supported: true, note: '0 = full droop, 1 = bump stop' },
@@ -72,8 +74,9 @@ export function createTelemetryFrame() {
   };
 }
 
-export function unsupportedTelemetryFields() {
+/** Fields a car does not simulate: the PH.1H reference car by default, none with the PH.3 powertrain. */
+export function unsupportedTelemetryFields(powertrain = 'ph2-force') {
   return Object.entries(TELEMETRY_FIELDS)
-    .filter(([, v]) => !v.supported)
+    .filter(([, v]) => !v.supported && !(powertrain === 'nvde-ph3' && v.ph3))
     .map(([k]) => k);
 }

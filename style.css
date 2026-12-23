@@ -2645,3 +2645,8 @@ body.hide-ui #lobbyOverlay > * {
     right: 10px !important;
   }
 }
+
+/* PH.3: gear badge pulses during a shift; tachometer arc turns red near the red line. */
+#gearBadge.gear-shifting { animation: gearShiftPulse 0.18s ease-out; }
+@keyframes gearShiftPulse { 0% { transform: scale(1.18); filter: brightness(1.6); } 100% { transform: scale(1); filter: none; } }
+#rpmArc.rpm-redline { stroke: #ef4444 !important; }

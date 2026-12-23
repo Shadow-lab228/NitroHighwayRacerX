@@ -34,7 +34,9 @@ const staticImportsOf = (src) => [...src.matchAll(/(?:^|\n)\s*(?:import|export)[
 const dynamicImportsOf = (src) => [...src.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]);
 
 test('no game module statically imports NVDE, the lab or Rapier', () => {
-  const nvdeDirs = [path.join('src', 'physics'), path.join('src', 'physics-lab'), path.join('src', 'nvde')];
+  // The A.1 audio lab (audio-lab.html) is a separate page like the physics
+  // lab; it may use the PH.3 powertrain for its lab drive model.
+  const nvdeDirs = [path.join('src', 'physics'), path.join('src', 'physics-lab'), path.join('src', 'nvde'), path.join('src', 'audio-lab')];
   const gameFiles = ['main.js', ...jsFiles('src').filter((f) => !nvdeDirs.some((d) => f.startsWith(d)))];
   assert.ok(gameFiles.length > 20);
   for (const f of gameFiles) {

@@ -21,6 +21,7 @@ import { createHighwaySim, mapControls, boostPowerScaleFor, ringStats, laneKeepS
 import { LEGACY } from '../physics/units.js';
 import { quatFromEulerXYZ } from '../physics/highway.js';
 import { specForHandling, describeHandling } from '../physics/handlingProfiles.js';
+import { createAudioFrame, fillAudioFrame } from '../physics/audioTelemetry.js';
 import { PH2_PHYSICS_VERSION } from '../game/physicsMode.js';
 import { chaseHeading, chaseRoll, rotateVec, isDiscontinuity } from './cameraMath.js';
 
@@ -547,7 +548,15 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
 
   loadInfo.loadMs = tLoaded - tLoad0;
 
+  // A.1: the recorded engine's telemetry frame (nvde-audio-2), refilled on request.
+  const audioFrame = createAudioFrame();
+  function readAudioFrame() {
+    if (!sim) return null;
+    return fillAudioFrame(audioFrame, sim.vehicle.telemetry, sim.events);
+  }
+
   return {
+    readAudioFrame,
     get sim() {
       return sim;
     },
