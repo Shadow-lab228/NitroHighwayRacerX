@@ -162,6 +162,11 @@ export function createPowertrain(spec) {
     for (let i = 0; i < 4; i++) w += share[i] * wheels[i].omega * kAxle[i];
     return w;
   }
+  function fastestDriven(wheels) {
+    let w = 0;
+    for (let i = 0; i < 4; i++) if (share[i] > 0) w = Math.max(w, Math.abs(wheels[i].omega * kAxle[i]));
+    return w;
+  }
   function setRadii(wheels) {
     const rRef = wheels[2].radius;
     for (let i = 0; i < 4; i++) {
@@ -249,9 +254,11 @@ export function createPowertrain(spec) {
     if (locked && spinNow < 0.35) schedOmega = Math.max(schedOmega, engine.state.omega + Math.max(0, engine.state.rpm - lastRpm) * RAD_PER_RPM);
     trans.update({
       inputOmegaAbs: schedOmega,
+      roadOmegaAbs: Math.abs(ratioNow) * Math.max(Math.abs(forwardSpeedMs / radius[2]), fastestDriven(wheels)),
       throttle: demand,
       reversing: state.reversing,
       airborne: grounded === 0,
+      groundedWheels: grounded,
       clutchLocked: locked,
       engineRpm: engine.state.rpm,
       limiterRpm: engine.def.limiterRpm,
@@ -364,7 +371,7 @@ export function createPowertrain(spec) {
 
     // Clutch torque.
     const te = engine.torqueAt(eRpm);
-    if (locked && (Math.abs(te) > hardCapacity || inputOmega < idleOmega * 0.95 || ts.gear === 0)) {
+    if (locked && (Math.abs(te) > hardCapacity || inputOmega < idleOmega * 0.95 || inputOmega > (engine.def.limiterRpm + 600) * RAD_PER_RPM || ts.gear === 0)) {
       locked = false;
       state.unlocks += 1;
     }
@@ -426,12 +433,26 @@ export function createPowertrain(spec) {
     } else if (ts.gear === 0 || capacity <= 0) {
       for (let k = 0; k < ENGINE_SUBSTEPS; k++) engine.integrate(0, dt / ENGINE_SUBSTEPS);
     } else {
-      const sign0 = Math.sign(engine.state.omega - inputOmega);
+      // The clutch torque only ever pulls the engine TOWARD the gearbox
+      // speed: it cannot carry it past (clamped each sub-step, which counts as
+      // the speeds meeting).
+      const w0 = engine.state.omega;
+      const pullUp = clutchTorque < 0; // engine slower than the gearbox: dragged up
+      // Never dragged past the limiter either (an over-speed gearbox slips the clutch).
+      const limitOmega = engine.def.limiterRpm * RAD_PER_RPM;
+      const bound = pullUp ? Math.min(Math.max(inputOmega, w0), Math.max(w0, limitOmega)) : Math.min(inputOmega, w0);
       let crossed = false;
       for (let k = 0; k < ENGINE_SUBSTEPS; k++) {
         engine.integrate(clutchTorque, dt / ENGINE_SUBSTEPS);
-        const diff = engine.state.omega - inputOmega;
-        if (Math.abs(diff) <= lockTol || Math.sign(diff) !== sign0) {
+        const w = engine.state.omega;
+        if ((pullUp && w >= bound) || (!pullUp && w <= bound)) {
+          // Only a clutch-driven crossing clamps; an engine revving on its own
+          // throttle above a pulling-down clutch is left to the limiter.
+          if (pullUp || clutchTorque > 0) engine.setOmega(bound);
+          crossed = true;
+          break;
+        }
+        if (Math.abs(w - inputOmega) <= lockTol) {
           crossed = true;
           break;
         }
@@ -442,7 +463,7 @@ export function createPowertrain(spec) {
         // wheels ran up to the engine, not because the car got there.
         let spin = 0;
         for (let i = 0; i < 4; i++) if (share[i] > 0 && wheels[i].inContact) spin = Math.max(spin, Math.abs(wheels[i].slipRatio));
-        if (Math.abs(te) <= hardCapacity && inputOmega >= idleOmega * 1.1 && spin < 0.3) {
+        if (Math.abs(te) <= hardCapacity && inputOmega >= idleOmega * 1.1 && inputOmega <= limitOmega + 300 * RAD_PER_RPM && spin < 0.3) {
           engine.setOmega(inputOmega);
           locked = true;
           state.locks += 1;
@@ -450,7 +471,7 @@ export function createPowertrain(spec) {
           // Cannot lock (gearbox input below idle or torque above capacity):
           // the speeds meet and the clutch keeps slipping; the engine is not
           // pulled below its idle band.
-          engine.setOmega(Math.max(inputOmega, Math.min(engine.state.omega, idleOmega * 0.9)));
+          engine.setOmega(Math.min(Math.max(inputOmega, Math.min(engine.state.omega, idleOmega * 0.9)), Math.max(engine.state.omega, limitOmega)));
         }
       }
     }

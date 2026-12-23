@@ -112,14 +112,14 @@ export const PROFILE_POWERTRAIN = Object.freeze({
   sport: Object.freeze({
     torqueScale: 1.36, // tuning (≈ 950 PS, the PH.2 Sport power)
     shift: Object.freeze({ cutSec: 0.04, engageSec: 0.07, upshiftRpmFull: 8200 }),
-    clutchScale: 1.1,
+    clutchScale: 1.6, // holds the tuned torque with nitro
     tractionControl: Object.freeze({ slipTarget: 0.1 }),
   }),
   nitrox: Object.freeze({
     torqueScale: 3.5, // tuning: arcade power, calibrated to PH.2 NitroX acceleration
     inertiaKgM2: 0.15, // tuning: lighter rotating assembly for arcade response
     shift: Object.freeze({ cutSec: 0.03, engageSec: 0.05, upshiftRpmFull: 8250, kickdownTargetRpm: 7500 }),
-    clutchScale: 2.6,
+    clutchScale: 3.6, // holds 3.5 × peak torque × nitro (1.66) with margin
     launch: Object.freeze({ engageStartRpm: 2500, launchRpm: 6000 }),
     tractionControl: Object.freeze({ slipTarget: 0.11 }),
     throttleTauSec: 0.04,

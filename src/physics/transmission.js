@@ -160,6 +160,12 @@ export function createTransmission(def) {
     const rpmIn = ctx.inputOmegaAbs * RPM_PER_RAD;
     const ratioNow = totalRatio(g);
     const rpmInGear = (gear) => (rpmIn * totalRatio(gear)) / ratioNow;
+    // Downshifts are judged on the higher of the wheel-based and the
+    // road-speed-based input speed, so locked or sliding wheels never make
+    // the controller pick a gear that would over-rev once they grip again.
+    const rpmDown = Math.max(rpmIn, (ctx.roadOmegaAbs ?? 0) * RPM_PER_RAD);
+    const rpmDownInGear = (gear) => (rpmDown * totalRatio(gear)) / ratioNow;
+    const safeRpm = ctx.limiterRpm - (s.downshiftMarginRpm ?? 300);
 
     if (state.mode === TRANSMISSION_MODES.MANUAL) {
       const req = state.pendingManual;
@@ -175,14 +181,17 @@ export function createTransmission(def) {
       return;
     }
 
-    if (ctx.airborne || state.timeInGear < s.minTimeInGearSec) return;
+    // Landing recovery: wheels that just touched down are still spinning from the
+    // air, so hold automatic shifts briefly until they settle onto the road.
+    state.groundTime = ctx.airborne || (ctx.groundedWheels ?? 4) <= 1 ? 0 : (state.groundTime ?? 10) + dt;
+    if (ctx.airborne || state.groundTime < (s.landingHoldSec ?? 0.3) || state.timeInGear < s.minTimeInGearSec) return;
     const thr = ctx.throttle;
     const up = upRpm(thr);
     // Kickdown: a fresh full-throttle press drops as many gears as fit.
     if (state.throttleRiseTime <= s.kickdownWindowSec && g > 1) {
       let target = g;
       for (let k = g - 1; k >= 1; k--) {
-        if (rpmInGear(k) <= s.kickdownTargetRpm) target = k;
+        if (rpmDownInGear(k) <= Math.min(s.kickdownTargetRpm, safeRpm)) target = k;
         else break;
       }
       if (target < g) {
@@ -197,7 +206,7 @@ export function createTransmission(def) {
       beginShift(g + 1);
       return;
     }
-    if (g > 1 && rpmIn <= downRpm(thr) && rpmInGear(g - 1) < up - s.hysteresisRpm) {
+    if (g > 1 && rpmDown <= downRpm(thr) && rpmDownInGear(g - 1) < Math.min(up - s.hysteresisRpm, safeRpm)) {
       beginShift(g - 1);
     }
   }
@@ -222,6 +231,7 @@ export function createTransmission(def) {
     state.lastThrottle = 0;
     state.throttleRiseTime = 99;
     state.pendingManual = 0;
+    state.groundTime = 10;
   }
 
   return {

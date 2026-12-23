@@ -22,6 +22,7 @@ import { evaluateRoadAtDistanceInto as road } from '../src/core/roadSpline.js';
 import { getCarById } from '../src/config/cars.js';
 import { createRecorder } from '../src/game/perfStats.js';
 import { PROFILE, phaseAt, profileKeys } from '../src/game/benchmark.js';
+import { createAudioFrame, fillAudioFrame } from '../src/physics/audioTelemetry.js';
 
 const minutes = Number(process.argv[2] || 10);
 const outPath = process.argv[3] || null;
@@ -69,6 +70,9 @@ let obstacles = obstaclesNear(0);
 let stuckFor = 0;
 const counters = { manualRecoveries: 0, maxColliders: 0, maxBodies: 0, rampContactSteps: 0, takeoffs: 0, landings: 0, collisionStepsByKind: {}, recoveries: 0 };
 const memory = [];
+// PH.3: powertrain and audio-telemetry counters (null on the PH.1H reference car).
+const pt = { maxRpm: 0, rpmOverLimiter: 0, gearSteps: {}, audioFrame: createRecorder(steps), nonFinite: 0 };
+const audioFrame = createAudioFrame();
 const tRun = performance.now();
 for (let i = 0; i < steps; i++) {
   const t = (i / 60) % PROFILE_SEC;
@@ -109,6 +113,19 @@ for (let i = 0; i < steps; i++) {
     else if (e.type === 'recover') counters.recoveries += 1;
   }
   if (sim.state.onRamp) counters.rampContactSteps += 1;
+  if (sim.vehicle.powertrain) {
+    const tel = sim.vehicle.telemetry;
+    if (!Number.isFinite(tel.engineRpm)) pt.nonFinite += 1;
+    if (tel.engineRpm > pt.maxRpm) pt.maxRpm = tel.engineRpm;
+    if (tel.engineRpm > tel.limiterRpm + 200) {
+      pt.rpmOverLimiter += 1;
+      if ((pt.overEvents ||= []).length < 12) pt.overEvents.push({ step: i, rpm: Math.round(tel.engineRpm), gear: tel.gear, shift: tel.shiftPhase, locked: tel.clutchLocked, airborne: tel.airborne, kmh: Math.round(sim.state.speedKmh), phase: ph?.name ?? null, slip: Array.from(tel.wheelSlipRatio).map((x) => +x.toFixed(2)), collision: Math.round(tel.collisionIntensity) });
+    }
+    pt.gearSteps[tel.gear] = (pt.gearSteps[tel.gear] || 0) + 1;
+    const fa = performance.now();
+    fillAudioFrame(audioFrame, tel, sim.events);
+    pt.audioFrame.add(performance.now() - fa);
+  }
   const n = sim.counts();
   if (n.colliders > counters.maxColliders) counters.maxColliders = n.colliders;
   if (n.bodies > counters.maxBodies) counters.maxBodies = n.bodies;
@@ -146,6 +163,7 @@ const report = {
     ...driveEnd,
     stepMsAllSteps: round(all.summary()),
     stepsOver2ms: over2ms,
+    powertrain: sim.vehicle.powertrain ? { model: sim.vehicle.powertrainModel, maxRpm: Math.round(pt.maxRpm), stepsMoreThan200RpmOverLimiter: pt.rpmOverLimiter, overLimiterEvents: pt.overEvents ?? [], nonFiniteRpmSteps: pt.nonFinite, shifts: sim.vehicle.powertrain.state.shifts, stepsPerGear: pt.gearSteps, audioFrameFillMs: round(pt.audioFrame.summary()) } : null,
     stepsOver5ms: over5ms,
     stepMsByPhase: Object.fromEntries(Object.entries(perPhase).map(([k, r]) => [k, round(r.summary())])),
     counters,
