@@ -50,7 +50,15 @@
  *   are applied one wheel after another to a local copy of the chassis
  *   velocity (Gauss-Seidel), so four wheels never over-correct together.
  *
- * Not simulated (PH.3 and later): wheel spin, slip ratio, tyre temperature,
+ * PH.3 (torque mode, used with the PH.3 powertrain): each wheel has its own
+ * spin speed and inertia (plus the engine's, reflected through the gear when
+ * the clutch is locked). Drive and brake are torques on the wheel; the
+ * longitudinal tyre force comes from the slip ratio with the same implicit
+ * "never past zero slip" cap as the lateral force. The PH.2 force mode
+ * (drive / brake as forces, wheel spin from ground speed) is kept for the
+ * PH.2 drivetrain A/B path.
+ *
+ * Not simulated: tyre temperature,
  * camber, toe, suspension kinematics (the axle moves straight along the
  * chassis up axis).
  *
@@ -71,7 +79,25 @@ export const PH2_DEFAULTS = Object.freeze({
   tyreC: 1.9,
   lowSpeedMs: 0.5,
   slideRatio: 0.8, // sliding / peak friction (estimate)
+  // PH.3 longitudinal tyre (slip ratio): F = μ·Fz·sin(C·atan(B·κ)), peak near
+  // κ ≈ 0.10, sliding floor `slideRatio` past the peak (estimates).
+  longB: 14,
+  longC: 1.65,
+  slipRefMs: 4.0, // slip-ratio denominator floor at low speed (peak slip speed 0.4 m/s at a standstill)
 });
+
+/** Saturating longitudinal tyre force coefficient (fraction of μ_long·Fz) for slip ratio κ. */
+export function longitudinalForceCoefficient(kappa, B = PH2_DEFAULTS.longB, C = PH2_DEFAULTS.longC, slideRatio = PH2_DEFAULTS.slideRatio) {
+  const k = Math.abs(kappa);
+  let f = Math.sin(C * Math.atan(B * k));
+  if (B * k > Math.tan(Math.PI / (2 * C)) && f < slideRatio) f = slideRatio;
+  return kappa < 0 ? -f : f;
+}
+
+/** Slip ratio κ = (ω·R − v) / max(|v|, ref). */
+export function slipRatio(omega, radius, vLong, ref = PH2_DEFAULTS.slipRefMs) {
+  return (omega * radius - vLong) / Math.max(Math.abs(vLong), ref);
+}
 
 /**
  * Suspension force for one corner, pure function (tests and diagnostics).
@@ -150,6 +176,8 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
   const B = Number.isFinite(tyre.B) ? tyre.B : opts.tyreB;
   const C = Number.isFinite(tyre.C) ? tyre.C : opts.tyreC;
   const longScale = Number.isFinite(tyre.muLongScale) && tyre.muLongScale > 0 ? tyre.muLongScale : 1;
+  const longB = Number.isFinite(tyre.longB) ? tyre.longB : opts.longB;
+  const longC = Number.isFinite(tyre.longC) ? tyre.longC : opts.longC;
   // Rear tyres are wider (335 vs 255 mm): more cornering stiffness per unit
   // load, which makes the car understeer slightly instead of sitting on the
   // edge of neutral steer at speed.
@@ -215,6 +243,16 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
       slipAngle: 0,
       forwardImpulse: 0,
       sideImpulse: 0,
+      // PH.3 wheel spin (torque mode, set by the powertrain each step)
+      torqueMode: false,
+      omegaLimit: null, // set by the powertrain while the clutch slips
+      omegaLimitDir: 0,
+      omega: 0, // rad/s about the axle, + = rolling forwards
+      inertiaEff: w.front ? (spec.wheels.inertiaFront || 1) : (spec.wheels.inertiaRear || 1.2),
+      driveTorqueNm: 0,
+      brakeTorqueNm: 0,
+      slipRatio: 0,
+      fMaxLongN: 0,
       // rendering
       rotation: 0,
       spinRate: 0,
@@ -477,6 +515,22 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
     w.forwardImpulse = 0;
     w.sideImpulse = 0;
     if (!w.inContact || w.loadN <= 0) {
+      w.fMaxLongN = 0;
+      if (w.torqueMode) {
+        // PH.3 free wheel: driven by its torque, slowed by its brake, no tyre force.
+        let om = w.omega + (w.driveTorqueNm * dt) / w.inertiaEff;
+        const bd = (w.brakeTorqueNm * dt) / w.inertiaEff;
+        om = Math.abs(om) <= bd ? 0 : om - Math.sign(om) * bd;
+        if (w.omegaLimit != null) {
+          if (w.omegaLimitDir > 0 && om > w.omegaLimit) om = Math.max(w.omegaLimit, Math.min(om, w.omega));
+          else if (w.omegaLimitDir < 0 && om < w.omegaLimit) om = Math.min(w.omegaLimit, Math.max(om, w.omega));
+        }
+        w.omega = om;
+        w.spinRate = om;
+        w.slipRatio = 0;
+        w.rotation += om * dt;
+        return;
+      }
       // Free wheel: keeps spinning, slows when braked.
       if (w.brakeN > 0) w.spinRate = 0;
       w.rotation += w.spinRate * dt;
@@ -514,7 +568,63 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
 
     // Longitudinal: drive pushes; brakes oppose motion but never reverse it.
     let Jlong = 0;
-    if (w.driveN !== 0) {
+    let omNew = 0;
+    if (w.torqueMode) {
+      // PH.3: the wheel spins on its own inertia. Drive torque and brake act
+      // on the wheel; the tyre force comes from the slip ratio, never larger
+      // than the impulse that would just match the wheel's surface speed to
+      // the ground this step (implicit, stable at 60 Hz and at a standstill).
+      const R = w.radius;
+      const I = w.inertiaEff;
+      let om = w.omega + (w.driveTorqueNm * dt) / I;
+      const bd = (w.brakeTorqueNm * dt) / I;
+      const held = Math.abs(om) <= bd; // the brake can hold the wheel still
+      om = held ? 0 : om - Math.sign(om) * bd;
+      const mLong = effectiveMass(rr.x, rr.y, rr.z, F.x, F.y, F.z) * share;
+      const lockedByBrake = held && w.brakeTorqueNm >= fMax * longScale * R;
+      const fCap = fMax * longScale;
+      const kRef = Math.max(Math.abs(vLong), opts.slipRefMs);
+      if (lockedByBrake) {
+        // The brake holds the wheel: the tyre slides (or sticks at a standstill).
+        const Jstar = (om * R - vLong) * mLong;
+        const Fc = fCap * Math.abs(longitudinalForceCoefficient((om * R - vLong) / kRef, longB, longC, opts.slideRatio));
+        Jlong = Math.max(-Fc * dt, Math.min(Fc * dt, Jstar));
+      } else {
+        // Implicit wheel spin: find the end-of-step wheel speed ω where
+        //   ω = ω_free − J(ω)·R / I,  J(ω) = μ·Fz·f(κ(ω))·dt
+        // between zero slip and the torque-only speed (bisection, monotone
+        // bracket), so a torque the tyre can carry settles below the peak
+        // instead of overshooting it within one 60 Hz step.
+        const omFree = om;
+        const omZero = vLong / R;
+        let lo = Math.min(omFree, omZero);
+        let hi = Math.max(omFree, omZero);
+        const sgn = omFree >= omZero ? 1 : -1;
+        for (let it = 0; it < 14; it++) {
+          const mid = 0.5 * (lo + hi);
+          const J = fCap * longitudinalForceCoefficient((mid * R - vLong) / kRef, longB, longC, opts.slideRatio) * dt;
+          const g = mid - omFree + (J * R) / I; // increasing toward the root from omZero's side
+          if (g * sgn > 0) { if (sgn > 0) hi = mid; else lo = mid; }
+          else if (sgn > 0) lo = mid;
+          else hi = mid;
+        }
+        const omEq = 0.5 * (lo + hi);
+        Jlong = fCap * longitudinalForceCoefficient((omEq * R - vLong) / kRef, longB, longC, opts.slideRatio) * dt;
+        // Never past the impulse that matches wheel and ground this step
+        // (wheel and chassis both respond).
+        const Jstar = (omFree * R - vLong) / ((R * R) / I + 1 / mLong);
+        if (Math.abs(Jlong) > Math.abs(Jstar)) Jlong = Jstar;
+        om = omFree - (Jlong * R) / I;
+      }
+      if (w.omegaLimit != null) {
+        // Slipping clutch: the wheel cannot overtake the engine (drive) or be
+        // dragged past it (engine braking); the clutch would lock there.
+        // (A wheel already past the limit keeps its speed rather than snapping back.)
+        if (w.omegaLimitDir > 0 && om > w.omegaLimit) om = Math.max(w.omegaLimit, Math.min(om, w.omega));
+        else if (w.omegaLimitDir < 0 && om < w.omegaLimit) om = Math.min(w.omegaLimit, Math.max(om, w.omega));
+      }
+      omNew = om;
+    } else if (w.driveN !== 0) {
       Jlong = w.driveN * dt;
     } else if (w.brakeN > 0) {
       const mLong = effectiveMass(rr.x, rr.y, rr.z, F.x, F.y, F.z);
@@ -525,6 +635,7 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
     // Lateral capacity left by the longitudinal force (friction ellipse; the
     // longitudinal axis may be longer: tyre.muLongScale).
     const fMaxLong = fMax * longScale;
+    w.fMaxLongN = fMaxLong; // PH.3: longitudinal capacity (traction control reads it next step)
     const u = fMaxLong > 1e-9 ? longN / fMaxLong : 1;
     const latCap = fMax * Math.sqrt(Math.max(0, 1 - u * u));
     const alpha = slow ? 0 : Math.atan2(vLat, Math.abs(vLong));
@@ -544,6 +655,13 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
     w.longitudinalN = longN;
     w.lateralN = latN;
     w.frictionUse = fMax > 1e-6 ? Math.hypot(longN / longScale, latN) / fMax : 0;
+    if (w.torqueMode) {
+      w.omega = omNew;
+      w.spinRate = omNew;
+      w.slipRatio = slipRatio(omNew, w.radius, vLong, opts.slipRefMs);
+      w.rotation += omNew * dt;
+      return;
+    }
     w.spinRate = vLong / w.radius;
     if (!w.front && w.driveN === 0 && w.brakeN >= fMaxLong * 0.98 && Math.abs(Jlong) >= w.brakeN * dt * 0.999) {
       w.spinRate = 0; // locked by the handbrake
@@ -588,6 +706,10 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
       w.spinRate = 0;
       w.driveN = 0;
       w.brakeN = 0;
+      w.omega = 0;
+      w.driveTorqueNm = 0;
+      w.brakeTorqueNm = 0;
+      w.slipRatio = 0;
     }
   }
 
@@ -613,6 +735,8 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
     contactPoint(i, out) { const p = wheels[i].contactPoint; out.x = p.x; out.y = p.y; out.z = p.z; return out; },
     frictionUse(i) { return wheels[i].frictionUse; },
     slipAngle(i) { return wheels[i].slipAngle; },
+    omega(i) { return wheels[i].omega; },
+    slipRatioOf(i) { return wheels[i].slipRatio; },
     dispose() {
       for (const w of wheels) w.shape = null;
     },
