@@ -155,6 +155,25 @@ under 0.7 ms.
   own Legacy engine sound under NVDE.
 - The NVDE panel now reads `PH.4` and names the selected car.
 
+## Desktop sharpness (founder report, 24 Dec)
+
+The car looked sharp on a phone and blurry on a laptop. Cause: the desktop
+quality presets capped the renderer at 1.05x (HIGH) or 1.35x (ULTRA) pixel
+ratio while laptop screens are 2x (Retina MacBook) or 1.25–1.5x (Windows
+scaling), so the browser stretched a lower-resolution picture to the screen;
+and the post-processing chain had no MSAA (the composer's targets had 0
+samples), with ULTRA's SMAA softening textures. Phones use LOW, which draws
+straight to the screen with the canvas's own anti-aliasing, so they looked
+fine.
+
+Fix (`src/config/graphics.js`, `src/core/renderer.js`): MEDIUM, HIGH, ULTRA
+and EXTREME now follow the screen's pixel ratio (up to 1.5x on MEDIUM, 2x on
+the others) and use 4x MSAA on both composer targets instead of SMAA. LOW
+(phones and tablets) is unchanged. The quality governor still lowers the
+resolution under load, to at most 0.8–0.85 of native. Tests:
+`test/desktop-sharpness.test.js`. Not measured on a real laptop here: a slower
+laptop may now drop a quality tier sooner.
+
 ## Payload (Brotli quality 11)
 
 | Group | Raw | Brotli |

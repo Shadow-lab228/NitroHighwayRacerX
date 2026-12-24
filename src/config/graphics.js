@@ -31,12 +31,12 @@ export const GRAPHICS_PRESETS = {
     id: 'MEDIUM',
     label: 'MEDIUM',
     targetFps: 60,
-    maxPixelRatio: 1.05,
+    maxPixelRatio: 1.5,
     minAdaptiveRatio: 0.75,
     shadowMapSize: 1024,
     shadowsEnabled: true,
     useComposer: true,
-    msaaSamples: 0,
+    msaaSamples: 4,
     useSMAA: false,
     useBloom: false,
     useColorGrade: true,
@@ -54,12 +54,12 @@ export const GRAPHICS_PRESETS = {
     id: 'HIGH',
     label: 'HIGH',
     targetFps: 55,
-    maxPixelRatio: 1.05,
+    maxPixelRatio: 2.0,
     minAdaptiveRatio: 0.8,
     shadowMapSize: 1024,
     shadowsEnabled: true,
     useComposer: true,
-    msaaSamples: 0,
+    msaaSamples: 4,
     useSMAA: false,
     useBloom: true,
     useColorGrade: true,
@@ -77,13 +77,13 @@ export const GRAPHICS_PRESETS = {
     id: 'ULTRA',
     label: 'ULTRA',
     targetFps: 45,
-    maxPixelRatio: 1.35,
+    maxPixelRatio: 2.0,
     minAdaptiveRatio: 0.82,
     shadowMapSize: 2048,
     shadowsEnabled: true,
     useComposer: true,
-    msaaSamples: 0,
-    useSMAA: true,
+    msaaSamples: 4,
+    useSMAA: false,
     useBloom: true,
     useColorGrade: true,
     bloomStrengthScale: 1.0,
@@ -100,13 +100,13 @@ export const GRAPHICS_PRESETS = {
     id: 'EXTREME',
     label: 'EXTREME',
     targetFps: 30,
-    maxPixelRatio: 1.75,
+    maxPixelRatio: 2.0,
     minAdaptiveRatio: 0.85,
     shadowMapSize: 4096,
     shadowsEnabled: true,
     useComposer: true,
-    msaaSamples: 0,
-    useSMAA: true,
+    msaaSamples: 4,
+    useSMAA: false,
     useBloom: true,
     useColorGrade: true,
     bloomStrengthScale: 1.1,
@@ -120,6 +120,20 @@ export const GRAPHICS_PRESETS = {
     anisotropyCap: 16,
   },
 };
+
+/**
+ * Pixel ratio the renderer draws at. Desktop presets (everything above LOW)
+ * follow the screen's own pixel ratio up to their cap, so a Retina MacBook
+ * (devicePixelRatio 2) or a Windows laptop at 125-150 % scaling renders at the
+ * screen's resolution instead of being stretched up from ~1x, which looked
+ * blurry. `adaptiveScale` is the quality governor's load-shedding factor; the
+ * result never drops below the preset's `minAdaptiveRatio`.
+ */
+export function pixelRatioFor(preset, devicePixelRatio = 1, adaptiveScale = 1) {
+  const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
+  const target = Math.min(dpr, preset.maxPixelRatio) * (Number.isFinite(adaptiveScale) && adaptiveScale > 0 ? adaptiveScale : 1);
+  return Math.max(preset.minAdaptiveRatio || 0.85, Math.min(preset.maxPixelRatio, target));
+}
 
 export function detectRecommendedQuality(renderer = null) {
   const saved = localStorage.getItem('nitrox_quality');

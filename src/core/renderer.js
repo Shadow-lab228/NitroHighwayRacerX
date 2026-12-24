@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
-import { GRAPHICS_PRESETS, detectRecommendedQuality } from '../config/graphics.js';
+import { GRAPHICS_PRESETS, detectRecommendedQuality, pixelRatioFor } from '../config/graphics.js';
 import {
   createQualityGovernor,
   buildGovernorLadder,
@@ -176,8 +176,7 @@ export function createRenderPipeline(scene, camera, options = {}) {
   }
 
   function syncPixelRatio() {
-    const targetPr = Math.min(window.devicePixelRatio || 1, activePreset.maxPixelRatio) * adaptiveScale;
-    const clampedPr = Math.max(activePreset.minAdaptiveRatio || 0.85, Math.min(activePreset.maxPixelRatio, targetPr));
+    const clampedPr = pixelRatioFor(activePreset, window.devicePixelRatio || 1, adaptiveScale);
     if (Math.abs(clampedPr - lastPr) < 0.04) return;
     lastPr = clampedPr;
     renderer.setPixelRatio(clampedPr);
@@ -203,7 +202,17 @@ export function createRenderPipeline(scene, camera, options = {}) {
     // player choice: they must not overwrite the saved preset.
     if (persist) localStorage.setItem('nitrox_quality', preset.id);
 
-    renderTarget.samples = preset.msaaSamples ?? (preset.useSMAA ? 0 : 4);
+    // MSAA for the post-processing chain. Both of the composer's ping-pong
+    // targets need it, and a target only picks up a new sample count when it
+    // is re-allocated (dispose); otherwise the scene was drawn with no
+    // anti-aliasing at all on the desktop presets.
+    const samples = preset.msaaSamples ?? (preset.useSMAA ? 0 : 4);
+    for (const rt of [composer.renderTarget1, composer.renderTarget2]) {
+      if (rt && rt.samples !== samples) {
+        rt.samples = samples;
+        rt.dispose();
+      }
+    }
     renderer.shadowMap.enabled = preset.shadowsEnabled;
 
     bloomPass.enabled = preset.useBloom && bloomUserEnabled;
