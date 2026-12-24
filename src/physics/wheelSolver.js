@@ -620,8 +620,16 @@ export function createWheelSolver(physics, body, spec, layout, corners, options 
         // Slipping clutch: the wheel cannot overtake the engine (drive) or be
         // dragged past it (engine braking); the clutch would lock there.
         // (A wheel already past the limit keeps its speed rather than snapping back.)
+        const om0 = om;
         if (w.omegaLimitDir > 0 && om > w.omegaLimit) om = Math.max(w.omegaLimit, Math.min(om, w.omega));
         else if (w.omegaLimitDir < 0 && om < w.omegaLimit) om = Math.min(w.omegaLimit, Math.max(om, w.omega));
+        if (om !== om0 && !lockedByBrake) {
+          // PH.4: the wheel stopped at the limit, so the tyre only carries
+          // the force of the slip it actually reached (the drive torque that
+          // would have spun it further was cut), never more than before.
+          const Jc = fCap * longitudinalForceCoefficient((om * R - vLong) / kRef, longB, longC, opts.slideRatio) * dt;
+          if (Math.sign(Jc) === Math.sign(Jlong) && Math.abs(Jc) < Math.abs(Jlong)) Jlong = Jc;
+        }
       }
       omNew = om;
     } else if (w.driveN !== 0) {

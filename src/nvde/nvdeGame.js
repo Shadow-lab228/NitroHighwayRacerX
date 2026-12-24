@@ -22,7 +22,7 @@ import { LEGACY } from '../physics/units.js';
 import { quatFromEulerXYZ } from '../physics/highway.js';
 import { specForHandling, describeHandling } from '../physics/handlingProfiles.js';
 import { createAudioFrame, fillAudioFrame } from '../physics/audioTelemetry.js';
-import { PH2_PHYSICS_VERSION, PH3_PHYSICS_VERSION } from '../game/physicsMode.js';
+import { PH2_PHYSICS_VERSION, PH4_PHYSICS_VERSION } from '../game/physicsMode.js';
 import { chaseHeading, chaseRoll, rotateVec, isDiscontinuity } from './cameraMath.js';
 
 export const VISUAL_SCALE = LEGACY.CAR_VISUAL_SCALE; // game models are drawn 1.28x real
@@ -49,9 +49,10 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
   const steerAssistG = Number.isFinite(tuning.steerAssistG) && tuning.steerAssistG > 0 ? tuning.steerAssistG : null;
   // PH.3: &drivetrain=ph2 keeps the PH.2 force drivetrain for A/B comparison.
   const drivetrain = tuning.drivetrain === 'ph2' ? 'ph2' : 'ph3';
-  const spec = specForHandling(tuning.handling, tuning.steering, { steerAssistG, drivetrain });
-  const physicsVersion = drivetrain === 'ph3' ? PH3_PHYSICS_VERSION : PH2_PHYSICS_VERSION;
-  const handling = describeHandling(spec);
+  // PH.4: every car has an NVDE setup; the spec follows the selected car.
+  let spec = specForHandling(tuning.handling, tuning.steering, { steerAssistG, drivetrain, car: car?.id ?? null });
+  const physicsVersion = drivetrain === 'ph3' ? PH4_PHYSICS_VERSION : PH2_PHYSICS_VERSION;
+  let handling = describeHandling(spec);
   const tLoad0 = performance.now();
   const { RAPIER, stats: rapierStats } = await loadRapier();
   const tLoaded = performance.now();
@@ -64,7 +65,7 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
   let aoPlanes = [];
   let runActive = false;
   let longAccelG = 0;
-  const boostPowerScale = boostPowerScaleFor(car);
+  let boostPowerScale = boostPowerScaleFor(car);
   const controls = {};
   const obstacleList = [];
   const trafficEntries = [];
@@ -117,6 +118,24 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
     } else {
       sim.restart(startS, laneX);
     }
+  }
+
+  /**
+   * PH.4: switch the simulated car (lobby car selection). Rebuilds the
+   * vehicle on the next run; refused while a run is active.
+   */
+  function setCar(nextCar) {
+    if (runActive || !nextCar) return false;
+    if (nextCar.id === car?.id && sim) return true;
+    car = nextCar;
+    spec = specForHandling(tuning.handling, tuning.steering, { steerAssistG, drivetrain, car: car.id });
+    handling = describeHandling(spec);
+    boostPowerScale = boostPowerScaleFor(car);
+    if (sim) {
+      sim.dispose();
+      sim = null;
+    }
+    return true;
   }
 
   /** Begin an NVDE run at road distance 0, lane `laneX`. */
@@ -567,11 +586,21 @@ export async function createNvdeGame({ THREE, evalRoadInto, playerCar, camera, c
       return runActive;
     },
     loadInfo,
-    handling,
-    spec,
+    get handling() {
+      return handling;
+    },
+    get spec() {
+      return spec;
+    },
+    get car() {
+      return car;
+    },
+    setCar,
     dynamics,
     rapierStats: getRapierLoadStats(),
-    boostPowerScale,
+    get boostPowerScale() {
+      return boostPowerScale;
+    },
     beginRun,
     endRun,
     restoreVisuals,

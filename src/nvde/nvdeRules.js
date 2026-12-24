@@ -13,7 +13,7 @@
  * Results are saved under NVDE-only localStorage keys and never touch the
  * legacy best score.
  */
-import { storageKeys, nvdeStorageKeys, PHYSICS_MODES, RULESETS, PH2_PHYSICS_VERSION, PH3_PHYSICS_VERSION } from '../game/physicsMode.js';
+import { storageKeys, nvdeStorageKeys, isNvdeCar, PHYSICS_MODES, RULESETS, PH2_PHYSICS_VERSION, PH3_PHYSICS_VERSION, PH4_PHYSICS_VERSION } from '../game/physicsMode.js';
 
 export const NVDE_SCORE = Object.freeze({
   perMetre: 1,
@@ -83,8 +83,8 @@ export function createNvdeScore() {
 
 const KEYS = storageKeys(PHYSICS_MODES.NVDE);
 
-export function readNvdeBest(storage = globalThis.localStorage, handling = null, drivetrain = 'ph2') {
-  const keys = handling ? nvdeStorageKeys(handling, drivetrain) : KEYS;
+export function readNvdeBest(storage = globalThis.localStorage, handling = null, drivetrain = 'ph2', car = null) {
+  const keys = handling ? nvdeStorageKeys(handling, drivetrain, car) : KEYS;
   try {
     return Number(storage?.getItem(keys.bestScore)) || 0;
   } catch {
@@ -96,13 +96,15 @@ export function readNvdeBest(storage = globalThis.localStorage, handling = null,
  * Save one experimental result (technical, non-personal). Keeps the last 20.
  * Returns the stored record.
  */
-export function saveNvdeResult(result, storage = globalThis.localStorage, handling = null, drivetrain = 'ph2') {
+export function saveNvdeResult(result, storage = globalThis.localStorage, handling = null, drivetrain = 'ph2', car = null) {
   // PH.2: with a handling profile, results go to that profile's own keys and
   // record the PH.2 physics version, so profiles are never compared.
-  const keys = handling ? nvdeStorageKeys(handling, drivetrain) : KEYS;
+  // PH.4: with a car as well (PH.3 drivetrain), keys and version are PH.4's.
+  const perCar = !!(handling && car && drivetrain === 'ph3' && isNvdeCar(car));
+  const keys = handling ? nvdeStorageKeys(handling, drivetrain, car) : KEYS;
   const record = {
     rulesetId: RULESETS.nvde.id,
-    physicsVersion: handling ? (drivetrain === 'ph3' ? PH3_PHYSICS_VERSION : PH2_PHYSICS_VERSION) : RULESETS.nvde.physicsVersion,
+    physicsVersion: handling ? (perCar ? PH4_PHYSICS_VERSION : drivetrain === 'ph3' ? PH3_PHYSICS_VERSION : PH2_PHYSICS_VERSION) : RULESETS.nvde.physicsVersion,
     ...(handling ? { drivetrain: drivetrain === 'ph3' ? 'ph3' : 'ph2' } : {}),
     ...(handling ? { handling } : {}),
     finishedAt: new Date().toISOString(),
@@ -114,15 +116,15 @@ export function saveNvdeResult(result, storage = globalThis.localStorage, handli
     arr.push(record);
     while (arr.length > 20) arr.shift();
     storage?.setItem(keys.results, JSON.stringify(arr));
-    if ((Number(result.score) || 0) > readNvdeBest(storage, handling, drivetrain)) storage?.setItem(keys.bestScore, String(Math.floor(result.score)));
+    if ((Number(result.score) || 0) > readNvdeBest(storage, handling, drivetrain, car)) storage?.setItem(keys.bestScore, String(Math.floor(result.score)));
   } catch {
     /* storage unavailable: results are not essential */
   }
   return record;
 }
 
-export function readNvdeResults(storage = globalThis.localStorage, handling = null, drivetrain = 'ph2') {
-  const keys = handling ? nvdeStorageKeys(handling, drivetrain) : KEYS;
+export function readNvdeResults(storage = globalThis.localStorage, handling = null, drivetrain = 'ph2', car = null) {
+  const keys = handling ? nvdeStorageKeys(handling, drivetrain, car) : KEYS;
   try {
     const list = JSON.parse(storage?.getItem(keys.results) || '[]');
     return Array.isArray(list) ? list : [];

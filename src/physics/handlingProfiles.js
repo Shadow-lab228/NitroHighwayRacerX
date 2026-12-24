@@ -25,6 +25,8 @@ import { AVENTADOR_SPEC } from './vehicleSpec.js';
 import { WHEEL_MODELS } from './wheelSolver.js';
 import { powertrainForProfile, AVENTADOR_WHEEL_INERTIA } from './powertrainSpec.js';
 import { POWERTRAIN_MODELS } from './powertrain.js';
+import { enginePeaks } from './engine.js';
+import { PH4_CARS } from './vehicleCatalog.js';
 
 import { HANDLING_IDS, STEERING_MODES, DEFAULT_HANDLING } from '../game/physicsMode.js';
 
@@ -187,6 +189,85 @@ export const HANDLING_PROFILES = freezeDeep({
   },
 });
 
+// ---- PH.4: the other four cars -------------------------------------------
+
+/** Clutch capacity margin: holds the tuned peak torque × the largest nitro scale (≈1.76) with ~30 % to spare. */
+const CLUTCH_MARGIN = 1.3 * 1.8;
+
+/** Build the three handling profiles of a vehicleCatalog.js entry. */
+function buildCarProfiles(car) {
+  const base = car.spec;
+  const pt = car.powertrain;
+  const out = {};
+  for (const id of HANDLING_IDS) {
+    const p = car.profiles[id];
+    const pp = p.powertrain || {};
+    const engine = Object.freeze({
+      ...pt.engine,
+      torqueScale: pp.torqueScale ?? 1,
+      throttleTauSec: pp.throttleTauSec ?? pt.engine.throttleTauSec,
+      inertiaKgM2: pp.inertiaKgM2 ?? pt.engine.inertiaKgM2,
+    });
+    const peaks = enginePeaks(engine);
+    const tBase = pp.transmission ? { ...pt.transmission, ...pp.transmission } : pt.transmission;
+    const clutchNm = Math.max(tBase.clutch.maxTorqueNm * (pp.clutchScale ?? 1), Math.round(peaks.peakTorqueNm * CLUTCH_MARGIN));
+    const transmission = Object.freeze({
+      ...tBase,
+      shift: Object.freeze({ ...tBase.shift, ...(pp.shift || {}) }),
+      clutch: Object.freeze({ ...tBase.clutch, ...(pp.launch || {}), maxTorqueNm: clutchNm }),
+    });
+    const steeringBase = { ...(base.steering || {}), ...(p.steering || {}) };
+    delete steeringBase.lateralLimitG;
+    const mode = p.steeringDefault;
+    out[id] = {
+      id,
+      label: LABELS[id],
+      summary: p.summary,
+      steeringDefault: mode,
+      steeringBase,
+      carId: car.id,
+      character: car.character,
+      spec: {
+        ...base,
+        wheelModel: WHEEL_MODELS.PH2,
+        powertrainModel: POWERTRAIN_MODELS.PH3,
+        profile: id,
+        wheels: { ...base.wheels, inertiaFront: pt.wheelInertia.front, inertiaRear: pt.wheelInertia.rear },
+        engine,
+        transmission,
+        comHeight: p.comHeight ?? base.comHeight,
+        suspension: { ...PH2_SUSPENSION, ...(p.suspension || {}) },
+        tyre: { ...p.tyre },
+        aero: { ...base.aero, ...(p.aero || {}) },
+        drivetrain: {
+          ...base.drivetrain,
+          ...(p.drivetrain || {}),
+          peakPowerW: Math.round(peaks.peakPowerW), // the profile's engine (tuning for Sport / NitroX)
+          tractionControl: { ...pt.tractionControl, ...(pp.tractionControl || {}) },
+          abs: { ...pt.abs, ...(pp.abs || {}) },
+        },
+        steering: { ...STEERING[mode], ...steeringBase, ...(p.steering?.lateralLimitG != null ? { lateralLimitG: p.steering.lateralLimitG } : {}) },
+      },
+    };
+  }
+  return freezeDeep(out);
+}
+const LABELS = Object.freeze({ authentic: 'Authentic', sport: 'Sport', nitrox: 'NitroX' });
+
+/** Every NVDE car's three profiles, by game car id (PH.4: all five cars). */
+export const HANDLING_PROFILES_BY_CAR = Object.freeze({
+  'nitro-xgt': HANDLING_PROFILES,
+  ...Object.fromEntries(Object.entries(PH4_CARS).map(([id, car]) => [id, buildCarProfiles(car)])),
+});
+
+/** Game car ids with an NVDE physics configuration. */
+export const NVDE_SUPPORTED_CAR_IDS = Object.freeze(Object.keys(HANDLING_PROFILES_BY_CAR));
+export const NVDE_DEFAULT_CAR_ID = 'nitro-xgt';
+
+export function isNvdeCarSupported(carId) {
+  return Object.prototype.hasOwnProperty.call(HANDLING_PROFILES_BY_CAR, carId);
+}
+
 /** The PH.1H car (Rapier ray-cast wheels, PH.1 steering) kept as the A/B reference. */
 export const PH1H_REFERENCE_SPEC = Object.freeze({ ...BASE, wheelModel: WHEEL_MODELS.RAPIER_PH1, profile: 'ph1h-reference' });
 
@@ -194,10 +275,12 @@ export const PH1H_REFERENCE_SPEC = Object.freeze({ ...BASE, wheelModel: WHEEL_MO
  * Vehicle spec for a profile and steering mode, with an optional PH.1H
  * &steerAssist=<g> override (assisted lateral limit).
  */
-export function specForHandling(id = DEFAULT_HANDLING_PROFILE, steering = null, { steerAssistG = null, drivetrain = null } = {}) {
-  const profile = HANDLING_PROFILES[HANDLING_IDS.includes(id) ? id : DEFAULT_HANDLING_PROFILE];
+export function specForHandling(id = DEFAULT_HANDLING_PROFILE, steering = null, { steerAssistG = null, drivetrain = null, car = null } = {}) {
+  // PH.4: `car` picks the vehicle (game car id); unknown or missing → the Aventador.
+  const set = (car && HANDLING_PROFILES_BY_CAR[car]) || HANDLING_PROFILES;
+  const profile = set[HANDLING_IDS.includes(id) ? id : DEFAULT_HANDLING_PROFILE];
   const mode = STEERING_MODES.includes(steering) ? steering : profile.steeringDefault;
-  let steer = mode === profile.spec.steering.mode ? profile.spec.steering : { ...STEERING[mode] };
+  let steer = mode === profile.spec.steering.mode ? profile.spec.steering : { ...STEERING[mode], ...(profile.steeringBase || {}) };
   if (Number.isFinite(steerAssistG) && steerAssistG > 0) steer = { ...steer, mode: 'assisted', lateralLimitG: steerAssistG };
   // PH.3: `drivetrain: 'ph2'` keeps the PH.2 force drivetrain for A/B runs.
   const ptModel = drivetrain === 'ph2' ? POWERTRAIN_MODELS.PH2 : POWERTRAIN_MODELS.PH3;
@@ -209,6 +292,10 @@ export function specForHandling(id = DEFAULT_HANDLING_PROFILE, steering = null, 
 export function describeHandling(spec) {
   const d = spec.drivetrain;
   return {
+    car: spec.id ?? null,
+    carName: spec.name ?? null,
+    layout: d.layout ?? null,
+    massKg: spec.massKg ?? null,
     profile: spec.profile ?? 'ph1h-reference',
     wheelModel: spec.wheelModel ?? WHEEL_MODELS.RAPIER_PH1,
     steering: spec.steering?.mode ?? 'ph1',
@@ -227,6 +314,11 @@ export function describeHandling(spec) {
     powertrain: spec.engine && spec.powertrainModel !== POWERTRAIN_MODELS.PH2 ? POWERTRAIN_MODELS.PH3 : POWERTRAIN_MODELS.PH2,
     engineTorqueScale: spec.engine?.torqueScale ?? null,
     gearCount: spec.transmission?.ratios.length ?? null,
+    limiterRpm: spec.engine?.limiterRpm ?? null,
+    transmission: spec.transmission?.name ?? null,
+    lsd: d.lsd ? { ...d.lsd } : null,
+    tractionControl: d.tractionControl ? d.tractionControl.enabled !== false : null,
+    abs: d.abs ? d.abs.enabled !== false : null,
     antiRollFrontNm: spec.suspension.antiRollFrontNm ?? null,
     antiRollRearNm: spec.suspension.antiRollRearNm ?? null,
   };

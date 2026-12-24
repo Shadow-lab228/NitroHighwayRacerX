@@ -150,7 +150,7 @@ export function createVehicle(physics, {
   const input = { throttle: 0, brake: 0, steer: 0 };
   // PH.1 auxiliary controls kept apart from the PH.0 input contract.
   const aux = { handbrake: 0, powerScale: 1 };
-  const driveIn = { throttle: 0, brake: 0, handbrake: 0, powerScale: 1 };
+  const driveIn = { throttle: 0, brake: 0, handbrake: 0, powerScale: 1, yawRate: 0, steerAngle: 0 };
   const forces = { drive: new Float64Array(4), brake: new Float64Array(4) };
   const wheelIn = layout.map((w) => ({ front: w.front, load: 0, gripMu: spec.tyre.mu, inContact: false }));
   const wheelAngles = new Float64Array(2);
@@ -158,6 +158,7 @@ export function createVehicle(physics, {
   const q = { x: 0, y: 0, z: 0, w: 1 };
   const v = { x: 0, y: 0, z: 0 };
   const w = { x: 0, y: 0, z: 0 };
+  const upTmp = { x: 0, y: 0, z: 0 };
   const tmp = { x: 0, y: 0, z: 0 };
   const fwd = { x: 0, y: 0, z: 0 };
   const right = { x: 0, y: 0, z: 0 };
@@ -325,6 +326,12 @@ export function createVehicle(physics, {
     driveIn.handbrake = aux.handbrake;
     driveIn.powerScale = aux.powerScale;
     if (powertrain) {
+      // PH.4: yaw rate about the chassis up axis and the mean road-wheel
+      // angle, for the stability control's yaw-rate check.
+      body.angvel(w);
+      rotate(q, 0, 1, 0, upTmp);
+      driveIn.yawRate = w.x * upTmp.x + w.y * upTmp.y + w.z * upTmp.z;
+      driveIn.steerAngle = 0.5 * (wheelAngles[0] + wheelAngles[1]);
       powertrain.preSolve(driveIn, speedFwd, wheelIn, wheels.wheels, dt);
     } else {
       drivetrain.update(driveIn, speedFwd, wheelIn, forces);

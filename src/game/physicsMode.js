@@ -31,8 +31,18 @@ export const RULESETS = Object.freeze({
   }),
 });
 
-/** Car with an approved NVDE physics configuration (PH.1 is Aventador-only). */
+/** Default NVDE car (PH.1–PH.3 were Aventador-only). */
 export const NVDE_CAR_ID = 'nitro-xgt';
+/**
+ * PH.4: every car in the roster has an NVDE physics configuration
+ * (src/physics/handlingProfiles.js HANDLING_PROFILES_BY_CAR; a test keeps the
+ * two lists equal). Kept here as plain data so the default game never imports
+ * physics code.
+ */
+export const NVDE_CAR_IDS = Object.freeze(['nitro-xgt', 'apex-rs', 'viper-gtr', 'solaris-v10', 'hyperion-450']);
+export function isNvdeCar(id) {
+  return NVDE_CAR_IDS.includes(id);
+}
 
 /** Resolve the mode from a query string. Anything unknown → legacy. */
 export function resolvePhysicsMode(search = '') {
@@ -119,6 +129,9 @@ export const PH2_PHYSICS_VERSION = 'nvde-0.3.0-ph2';
 // PH.3: simulated engine, automatic gearbox and wheel spin change lap times, so
 // PH.3 results get their own version and storage keys (PH.2 ones stay untouched).
 export const PH3_PHYSICS_VERSION = 'nvde-0.4.0-ph3';
+// PH.4: rev limiter that holds, stability control and all five cars. Results
+// are kept per car and profile under their own keys and version.
+export const PH4_PHYSICS_VERSION = 'nvde-0.5.0-ph4';
 export const DRIVETRAIN_IDS = Object.freeze(['ph3', 'ph2']);
 export const ENGINE_AUDIO_IDS = Object.freeze(['recorded', 'legacy']);
 
@@ -178,8 +191,11 @@ export function buildHandlingUrl(href, handlingId, { steering = null, car = null
  * Per-profile NVDE storage keys, so an Authentic best never competes with a
  * NitroX best. Without a profile this is the PH.1 key set.
  */
-export function nvdeStorageKeys(handlingId = null, drivetrain = 'ph2') {
+export function nvdeStorageKeys(handlingId = null, drivetrain = 'ph2', car = null) {
   if (!HANDLING_IDS.includes(handlingId)) return storageKeys(PHYSICS_MODES.NVDE);
+  // PH.4: with a car, PH.3-drivetrain results are per car (an Authentic
+  // Chevelle best never competes with an Authentic P1 GTR best).
+  if (car && drivetrain === 'ph3' && isNvdeCar(car)) return { bestScore: `nhrx_nvde_ph4_${handlingId}_${car}_best`, results: `nhrx_nvde_ph4_${handlingId}_${car}_results` };
   const tag = drivetrain === 'ph3' ? 'ph3' : 'ph2';
   return { bestScore: `nhrx_nvde_${tag}_${handlingId}_best`, results: `nhrx_nvde_${tag}_${handlingId}_results` };
 }

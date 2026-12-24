@@ -47,6 +47,7 @@ import { ENDLESS_HIGHWAY } from './src/config/tracks.js';
 import {
   PHYSICS_MODES,
   NVDE_CAR_ID,
+  isNvdeCar,
   resolvePhysicsMode,
   isExplicitModeRequest,
   readComparisonParams,
@@ -226,7 +227,8 @@ const recordedEngine = engineBankInfo.bank
 let recordedEngineLoadStarted = false;
 function recordedEngineWanted() {
   const choice = NVDE_HANDLING?.engineAudio ?? audioPrefs.engineAudio;
-  return IS_NVDE && choice === 'recorded' && !!recordedEngine && engineBankInfo.playable;
+  // PH.4: the recorded bank is the Aventador's; the other cars keep their own legacy engine sound.
+  return IS_NVDE && choice === 'recorded' && !!recordedEngine && engineBankInfo.playable && selectedCar?.id === 'nitro-xgt';
 }
 function syncRecordedEngine() {
   const want = recordedEngineWanted();
@@ -1390,12 +1392,16 @@ function syncHostSettings() {
 }
 
 function selectCar(carId, notifyPeer = true) {
-  if (IS_NVDE && carId !== NVDE_CAR_ID) {
-    // PH.1: only the Aventador has an approved NVDE physics configuration.
-    if (typeof showStuntBanner === 'function') showStuntBanner('NVDE PH.1 · AVENTADOR ONLY (OTHER CARS: LEGACY MODE)', 2.0);
+  if (IS_NVDE && !isNvdeCar(carId)) {
+    // PH.4: every roster car has an NVDE setup; anything else falls back to the default car.
     carId = NVDE_CAR_ID;
   }
   selectedCar = getCarById(carId);
+  // PH.4: the NVDE vehicle follows the lobby selection (rebuilt for the next run).
+  if (IS_NVDE && typeof nvdeGame !== 'undefined' && nvdeGame) {
+    nvdeGame.setCar(selectedCar);
+    if (typeof refreshNvdePanel === 'function') refreshNvdePanel();
+  }
   playerCar.applyCarConfig(selectedCar);
   playerCar.setPlateName(getLocalName(), '#38bdf8');
   sound.setCarProfile(selectedCar);
@@ -4278,7 +4284,7 @@ function bootNvde() {
         evalRoadInto: evaluateRoadAtDistanceInto,
         playerCar,
         camera,
-        car: getCarById(NVDE_CAR_ID),
+        car: getCarById(isNvdeCar(selectedCar?.id) ? selectedCar.id : NVDE_CAR_ID),
         tuning: { steerAssistG: Number(PAGE_QUERY.get('steerAssist')) || null, handling: NVDE_HANDLING.id, steering: NVDE_HANDLING.steering, ramps: NVDE_RAMPS, drivetrain: NVDE_HANDLING.drivetrain },
       });
       game.loadInfo.moduleLoadMs = performance.now() - t0;
@@ -4375,7 +4381,7 @@ function beginNvdeRun() {
   nvdeRunRecorded = false;
   nvdeRunStartMs = performance.now();
   nvdeCollisionCooldown = 0;
-  bestScore = nvdeRules ? nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain) : bestScore;
+  bestScore = nvdeRules ? nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain, selectedCar.id) : bestScore;
   bestScoreUI.innerText = `Best (NVDE ${HANDLING_LABELS[NVDE_HANDLING.id]}) : ` + bestScore;
   gearBadgeUI.innerText = 'D';
   refreshNvdePanel();
@@ -4391,7 +4397,7 @@ function recordNvdeRun() {
   }
   const st = nvdeGame.sim.state;
   nvdeRules.saveNvdeResult({
-    car: NVDE_CAR_ID,
+    car: selectedCar.id,
     weather: ENVIRONMENT_MODES[envModeIdx]?.name ?? null,
     quality: getActivePreset()?.id ?? null,
     score: Math.floor(score),
@@ -4402,8 +4408,8 @@ function recordNvdeRun() {
     recoveries: st.recoveries,
     steering: NVDE_HANDLING.steering,
     durationSec: +((performance.now() - nvdeRunStartMs) / 1000).toFixed(1),
-  }, undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain);
-  bestScore = nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain);
+  }, undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain, selectedCar.id);
+  bestScore = nvdeRules.readNvdeBest(undefined, NVDE_HANDLING.id, NVDE_HANDLING.drivetrain, selectedCar.id);
   bestScoreUI.innerText = `Best (NVDE ${HANDLING_LABELS[NVDE_HANDLING.id]}) : ` + bestScore;
   nvdeGame.endRun();
 }
@@ -4765,7 +4771,7 @@ function refreshNvdePanel() {
   const status = nvdePanelEl.querySelector('[data-nvde-status]');
   if (status) {
     status.textContent = IS_NVDE
-      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · ${HANDLING_LABELS[NVDE_HANDLING.id]} · ${NVDE_HANDLING.steering} steering · ramps ${NVDE_RAMPS} · Aventador${NVDE_HANDLING.invalid.length ? ` · ignored ${NVDE_HANDLING.invalid.map((x) => x.param).join(', ')}` : ''}` : 'loading Rapier…')
+      ? (nvdeLoadError ? 'physics failed to load' : nvdeGame ? `${ACTIVE_RULESET.id} · ${HANDLING_LABELS[NVDE_HANDLING.id]} · ${NVDE_HANDLING.steering} steering · ramps ${NVDE_RAMPS} · ${selectedCar?.name ?? 'Aventador'}${NVDE_HANDLING.invalid.length ? ` · ignored ${NVDE_HANDLING.invalid.map((x) => x.param).join(', ')}` : ''}` : 'loading Rapier…')
       : `${ACTIVE_RULESET.id}`;
   }
 }
@@ -4783,7 +4789,7 @@ function createPhysicsModePanel() {
   ].join(';');
   const label = document.createElement('button');
   label.type = 'button';
-  label.textContent = IS_NVDE ? `PHYSICS: NVDE ${HANDLING_LABELS[NVDE_HANDLING.id].toUpperCase()} (PH.2) ▾` : 'PHYSICS: LEGACY ▾';
+  label.textContent = IS_NVDE ? `PHYSICS: NVDE ${HANDLING_LABELS[NVDE_HANDLING.id].toUpperCase()} (PH.4) ▾` : 'PHYSICS: LEGACY ▾';
   label.dataset.nvdeProfile = IS_NVDE ? NVDE_HANDLING.id : 'legacy';
   label.style.cssText = 'font:700 11px system-ui;background:none;border:0;color:#e0f2fe;cursor:pointer;padding:2px';
   const status = document.createElement('span');
@@ -4818,25 +4824,25 @@ function createPhysicsModePanel() {
   };
   const switchBtn = mkBtn(IS_NVDE ? 'Switch to Legacy' : 'Switch to NVDE', () => {
     window.location.href = buildModeSwitchUrl(window.location.href, IS_NVDE ? PHYSICS_MODES.LEGACY : PHYSICS_MODES.NVDE, {
-      car: NVDE_CAR_ID,
+      car: isNvdeCar(selectedCar?.id) ? selectedCar.id : NVDE_CAR_ID,
       weather: envModeIdx,
       quality: getActivePreset()?.id ?? null,
     });
   });
   switchBtn.dataset.nvdeSwitch = IS_NVDE ? PHYSICS_MODES.LEGACY : PHYSICS_MODES.NVDE;
   // PH.2: one-tap A/B/C/D comparison (development only; every NVDE profile is leaderboard-ineligible).
-  const compare = { car: NVDE_CAR_ID, weather: envModeIdx, quality: getActivePreset()?.id ?? null };
   for (const id of HANDLING_IDS) {
     if (IS_NVDE && id === NVDE_HANDLING.id) continue;
     const b = mkBtn(`NVDE ${HANDLING_LABELS[id]}`, () => {
-      window.location.href = buildHandlingUrl(window.location.href, id, { ...compare, weather: envModeIdx, quality: getActivePreset()?.id ?? null });
+      const car = isNvdeCar(selectedCar?.id) ? selectedCar.id : NVDE_CAR_ID;
+      window.location.href = buildHandlingUrl(window.location.href, id, { car, weather: envModeIdx, quality: getActivePreset()?.id ?? null });
     });
     b.dataset.nvdeHandling = id;
   }
   if (IS_NVDE) {
     const other = NVDE_HANDLING.steering === 'assisted' ? 'direct' : 'assisted';
     const b = mkBtn(`Steering: ${other}`, () => {
-      window.location.href = buildHandlingUrl(window.location.href, NVDE_HANDLING.id, { steering: other, car: NVDE_CAR_ID, weather: envModeIdx, quality: getActivePreset()?.id ?? null });
+      window.location.href = buildHandlingUrl(window.location.href, NVDE_HANDLING.id, { steering: other, car: isNvdeCar(selectedCar?.id) ? selectedCar.id : NVDE_CAR_ID, weather: envModeIdx, quality: getActivePreset()?.id ?? null });
     });
     b.dataset.nvdeSteering = other;
   }
@@ -4868,7 +4874,8 @@ if (EXPLICIT_PHYSICS_MODE || IS_NVDE) {
     envModeIdx = COMPARE_PARAMS.weather;
     setEnvironmentMode(envModeIdx);
   }
-  if (IS_NVDE || COMPARE_PARAMS.car) selectCar(IS_NVDE ? NVDE_CAR_ID : COMPARE_PARAMS.car, false);
+  // PH.4: NVDE keeps the car from the URL (or the lobby's current car) when it has an NVDE setup.
+  if (IS_NVDE || COMPARE_PARAMS.car) selectCar(IS_NVDE ? (isNvdeCar(COMPARE_PARAMS.car) ? COMPARE_PARAMS.car : isNvdeCar(selectedCar?.id) ? selectedCar.id : NVDE_CAR_ID) : COMPARE_PARAMS.car, false);
   createPhysicsModePanel();
 }
 

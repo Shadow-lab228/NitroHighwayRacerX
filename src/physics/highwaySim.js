@@ -302,7 +302,7 @@ export function createHighwaySim(RAPIER, {
   /** Put the car back on the highway at its current road distance, upright. */
   function recover(reason = 'manual') {
     const s = state.carS;
-    const lane = Math.max(-15, Math.min(15, Number.isFinite(state.laneX) ? state.laneX : 0));
+    const lane = Math.max(-12.5, Math.min(12.5, Number.isFinite(state.laneX) ? state.laneX : 0));
     const pose = spawnPose(s, lane, 0.25);
     vehicle.reset({ position: pose.p, quaternion: pose.q });
     state.offHighwayFor = 0;
