@@ -18,6 +18,17 @@
  * free-revs quickly in neutral or with the clutch open and is held by the
  * drivetrain when the clutch is locked. RPM is never derived from road speed.
  *
+ * PH.4 optional engine features (absent = the PH.3 naturally aspirated
+ * engine, unchanged):
+ *   turbo     `{ boostShare, spoolTauSec, bleedTauSec, spoolStartRpm,
+ *             fullBoostRpm }`: `boostShare` of the full-throttle curve needs
+ *             boost, which builds with a first-order lag toward a target set
+ *             by the throttle and the engine speed (turbo lag) and bleeds off
+ *             faster when the throttle closes.
+ *   electric  `{ torqueNm, powerW }`: a motor on the crank (hybrid) adding
+ *             min(torqueNm, powerW / ω) times the driver's throttle, with no
+ *             lag (it fills the turbo lag, as on the McLaren P1).
+ *
  * Rev limiter: fuel cut at `limiterRpm`, restored below
  * `limiterRpm − limiterHysteresisRpm` (a hard-cut limiter, as on most
  * performance engines).
@@ -62,7 +73,8 @@ export function enginePeaks(e, scale = e.torqueScale ?? 1) {
   let peakP = 0;
   let peakPRpm = 0;
   for (let rpm = e.idleRpm; rpm <= e.limiterRpm; rpm += 10) {
-    const t = interpTable(e.torqueCurve, rpm) * scale;
+    const m = e.electric ? Math.min(e.electric.torqueNm, e.electric.powerW / (rpm * RAD_PER_RPM)) : 0;
+    const t = (interpTable(e.torqueCurve, rpm) + m) * scale;
     const p = t * rpm * RAD_PER_RPM;
     if (t > peakT) { peakT = t; peakTRpm = rpm; }
     if (p > peakP) { peakP = p; peakPRpm = rpm; }
@@ -80,13 +92,25 @@ export function createEngine(def) {
   const inertia = e.inertiaKgM2;
   const idleOmega = e.idleRpm * RAD_PER_RPM;
   const minOmega = 0.5 * idleOmega; // the clutch opens long before this; floor for safety only
+  const limiterOmega = e.limiterRpm * RAD_PER_RPM;
 
   function dragTorque(rpm) {
     const r = Math.max(0, rpm);
     return drag.c0 + drag.c1 * r + (drag.c2 || 0) * r * r;
   }
+  const turbo = e.turbo || null;
+  const motor = e.electric || null;
+  let boost = turbo ? 0 : 1; // 0..1 turbo boost level (1 for an engine without a turbo)
+  function boostFactor() {
+    return turbo ? 1 - turbo.boostShare + turbo.boostShare * boost : 1;
+  }
+  function motorTorque(rpm) {
+    if (!motor) return 0;
+    const w = Math.max(1, rpm * RAD_PER_RPM);
+    return Math.min(motor.torqueNm, motor.powerW / w);
+  }
   function wotTorque(rpm) {
-    return interpTable(e.torqueCurve, Math.max(0, rpm)) * scale;
+    return interpTable(e.torqueCurve, Math.max(0, rpm)) * boostFactor() * scale;
   }
   // Throttle that exactly holds idle with no load: plate·T_wot = (1 − plate)·T_drag.
   const idlePlate = dragTorque(e.idleRpm) / (wotTorque(e.idleRpm) + dragTorque(e.idleRpm));
@@ -104,6 +128,7 @@ export function createEngine(def) {
     fuelCut: false, // rev limiter (hard cut)
     limiterScale: 1, // soft look-ahead below the limit (1 = no effect)
     idleActive: false,
+    boost, // PH.4 turbo boost 0..1 (1 without a turbo)
   };
 
   /**
@@ -129,6 +154,14 @@ export function createEngine(def) {
   function updateControls(dt, riseHintRpm = 0) {
     const k = 1 - Math.exp(-dt / tau);
     state.driverPlate += (demand - state.driverPlate) * k;
+    if (turbo) {
+      // Boost target: throttle × how far the engine is into its boost band.
+      const band = Math.max(0, Math.min(1, (state.rpm - turbo.spoolStartRpm) / (turbo.fullBoostRpm - turbo.spoolStartRpm)));
+      const target = state.driverPlate * (1 - cut) * band;
+      const t = target > boost ? turbo.spoolTauSec : turbo.bleedTauSec ?? turbo.spoolTauSec * 0.5;
+      boost += (target - boost) * (1 - Math.exp(-dt / t));
+      state.boost = boost;
+    }
     // Hard cut at the limit; just below it the look-ahead scales the throttle
     // so the next step lands at the limit instead of past it.
     if (state.rpm >= e.limiterRpm) state.fuelCut = true;
@@ -147,7 +180,11 @@ export function createEngine(def) {
   /** Net crank torque at rpm with the current plate (N·m). */
   function torqueAt(rpm) {
     const p = state.plate;
-    return p * wotTorque(rpm) * powerScale - (1 - p) * dragTorque(rpm);
+    let t = p * wotTorque(rpm) * powerScale - (1 - p) * dragTorque(rpm);
+    // Hybrid motor: follows the driver's (lagged) throttle and the same cuts
+    // as the engine (shift, traction control, limiter), never the idle air.
+    if (motor && p > 0) t += Math.min(p, state.driverPlate) * motorTorque(rpm) * scale * powerScale;
+    return t;
   }
 
   /** Integrate the crank with an external load torque (clutch) for dt. */
@@ -158,7 +195,20 @@ export function createEngine(def) {
       state.plate = 0;
     }
     const t = torqueAt(state.rpm);
-    state.omega += ((t - loadTorqueNm) / inertia) * dt;
+    const w0 = state.omega;
+    let w1 = w0 + ((t - loadTorqueNm) / inertia) * dt;
+    // PH.4: the fuel cut also acts inside the step. The engine's own
+    // combustion torque never carries it past the limiter: when this step
+    // would cross it, the cut lands at the limit (or wherever the shut
+    // throttle alone would leave it, if that is higher because a load is
+    // dragging it up; the powertrain bounds that case).
+    if (w1 > limiterOmega && w1 > w0 && state.plate > 0) {
+      const wShut = w0 + ((-dragTorque(state.rpm) - loadTorqueNm) / inertia) * dt;
+      w1 = Math.max(Math.min(w1, Math.max(limiterOmega, w0)), wShut);
+      state.fuelCut = true;
+      state.plate = 0;
+    }
+    state.omega = w1;
     if (state.omega < minOmega) state.omega = minOmega;
     state.rpm = state.omega * RPM_PER_RAD;
   }
@@ -172,7 +222,7 @@ export function createEngine(def) {
   /** Refresh the reported torque / power / load after the step. */
   function report() {
     const rpm = state.rpm;
-    const wot = wotTorque(rpm) * powerScale;
+    const wot = wotTorque(rpm) * powerScale + motorTorque(rpm) * scale * powerScale;
     const t = torqueAt(rpm);
     state.wotTorqueNm = wot;
     state.torqueNm = t;
@@ -189,6 +239,8 @@ export function createEngine(def) {
     state.fuelCut = false;
     state.limiterScale = 1;
     state.idleActive = false;
+    boost = turbo ? 0 : 1;
+    state.boost = boost;
     demand = 0;
     cut = 0;
     powerScale = 1;
@@ -205,9 +257,11 @@ export function createEngine(def) {
     updateControls,
     torqueAt,
     wotTorque,
+    motorTorque,
     dragTorque,
     integrate,
     setOmega,
+    limiterOmega,
     report,
     reset,
   };

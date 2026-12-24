@@ -88,6 +88,8 @@ export function createPowertrain(spec) {
   const eff = Number.isFinite(spec.transmission.efficiency) ? spec.transmission.efficiency : d.drivelineEfficiency;
   const idleOmega = engine.def.idleRpm * RAD_PER_RPM;
   const lockTol = (clutchDef.lockToleranceRpm ?? 25) * RAD_PER_RPM;
+  const limitOmega = engine.def.limiterRpm * RAD_PER_RPM;
+  const overspeedTol = 5 * RAD_PER_RPM;
   const wheelInertia = [spec.wheels.inertiaFront, spec.wheels.inertiaFront, spec.wheels.inertiaRear, spec.wheels.inertiaRear];
   const baseShare = [d.frontTorqueShare / 2, d.frontTorqueShare / 2, (1 - d.frontTorqueShare) / 2, (1 - d.frontTorqueShare) / 2];
   const share = new Float64Array(baseShare);
@@ -99,6 +101,11 @@ export function createPowertrain(spec) {
   const splitRate = Number.isFinite(d.splitRatePerSec) ? d.splitRatePerSec : 12;
   let frontShare = d.frontTorqueShare;
   const absFactor = new Float64Array([1, 1, 1, 1]);
+  const axleTq = new Float64Array(4);
+  const lsd = d.lsd && d.lsd.lockFraction > 0 ? d.lsd : null;
+  const esc = d.stability && d.stability.enabled !== false ? d.stability : null;
+  const wheelbase = spec.dimensions?.wheelbase || 2.6;
+  const gripRef = (spec.tyre?.mu || 1) * 1.1;
   const radius = new Float64Array(4);
   // Axle-ratio compensation: the front and rear tyres have different rolling
   // radii (0.33 / 0.355 m), and the front drive ratio is matched so both axles
@@ -140,13 +147,19 @@ export function createPowertrain(spec) {
     revLimiter: false,
     tcCut: 0,
     tcTorqueCut: 0,
+    escCut: 0, // PH.4 stability-control torque cut 0..1
+    yawRateError: 0, // PH.4 oversteer yaw-rate excess (rad/s)
+    drivenSlipAngle: 0, // PH.4 driven axle slip angle (rad)
     frontShare: d.frontTorqueShare,
     absActive: false,
     wheelTorqueNm: new Float64Array(4),
+    lsdTransferNm: new Float64Array(2), // PH.4: torque moved left→right per axle (front, rear)
     // Counters for tests and diagnostics.
     shifts: 0,
     locks: 0,
     unlocks: 0,
+    overspeedUnlocks: 0,
+    limiterClamps: 0,
     maxRpm: engine.state.rpm,
   };
 
@@ -243,6 +256,12 @@ export function createPowertrain(spec) {
       if (Math.abs(wA) < Math.abs(axleOmega)) axleOmega = wA;
     }
     if (!Number.isFinite(axleOmega)) axleOmega = drivenOmega(wheels);
+    // PH.4: a rear-drive car has no second axle to compare with, so the road
+    // speed caps the reference (a spinning axle must not trigger an upshift).
+    if (radius[2] > 0 && Math.abs(forwardSpeedMs) > 1) {
+      const roadOmega = (Math.abs(forwardSpeedMs) / radius[2]) * 1.15;
+      if (Math.abs(axleOmega) > roadOmega) axleOmega = Math.sign(axleOmega) * roadOmega;
+    }
     // With the clutch locked and the tyres gripping, the engine speed itself
     // is the shift reference (so a little tyre slip cannot delay an upshift
     // into the limiter).
@@ -299,6 +318,18 @@ export function createPowertrain(spec) {
     //                 the target (smoothed attack / release)
     let tcTorqueCut = 0;
     let tcAllowNm = Infinity;
+    let tcTractionNm = Infinity;
+    // Driven axle slip angle (PH.4): stability control and the cornering
+    // reserve of traction control read it.
+    let betaSum = 0;
+    let betaN = 0;
+    for (let i = 0; i < 4; i++) {
+      if (share[i] <= 0 || !wheelIn[i].inContact) continue;
+      betaSum += wheels[i].slipAngle || 0;
+      betaN += 1;
+    }
+    const drivenBeta = betaN > 0 ? Math.abs(betaSum / betaN) : 0;
+    state.drivenSlipAngle = drivenBeta;
     if (tc && tc.enabled !== false && grounded > 0 && demandPlate > 0 && ratioNow !== 0) {
       // Engine torque the driven axles can put down together (the active
       // coupling distributes it; a mismatch shows as slip and moves the split).
@@ -315,9 +346,13 @@ export function createPowertrain(spec) {
         if (wi.inContact && k > kMax) kMax = k;
       }
       const allowNm = tractionNm / (Math.abs(ratioNow) * eff);
-      tcAllowNm = allowNm * (1 + tc.torqueMargin);
-      const full = engine.wotTorque(engine.state.rpm) * powerScale * demandPlate;
-      if (full > 1e-6) tcTorqueCut = clamp01(1 - (allowNm * (1 + tc.torqueMargin)) / full);
+      tcTractionNm = allowNm;
+      // Cornering reserve (PH.4, optional): while the driven tyres also carry
+      // side force, the torque limit leaves part of their grip for it.
+      const margin = tc.torqueMargin - (tc.cornerReserve || 0) * clamp01(drivenBeta / (tc.cornerReserveAngleRad || 0.05));
+      tcAllowNm = allowNm * (1 + margin);
+      const full = (engine.wotTorque(engine.state.rpm) + engine.motorTorque(engine.state.rpm) * (engine.def.torqueScale ?? 1)) * powerScale * demandPlate;
+      if (full > 1e-6) tcTorqueCut = clamp01(1 - (allowNm * (1 + margin)) / full);
       const target = clamp01((kMax - tc.slipTarget) / tc.slipWindow) * tc.maxCut;
       state.tcCut += (target - state.tcCut) * (target > state.tcCut ? tc.attack : tc.release);
     } else {
@@ -325,6 +360,29 @@ export function createPowertrain(spec) {
     }
     state.tcTorqueCut = tcTorqueCut;
     const tcTotal = 1 - (1 - tcTorqueCut) * (1 - state.tcCut);
+    // PH.4 stability control (optional): with a rear-drive car at the
+    // traction limit the driven tyres have almost no side grip left (friction
+    // ellipse), so a small yaw grows into a spin. When the driven axle's slip
+    // angle passes the threshold, engine torque is cut to give the tyres their
+    // side grip back (what ESC / PSM / CST do on the real cars).
+    let escTarget = 0;
+    if (esc && grounded > 0 && demandPlate > 0 && Math.abs(forwardSpeedMs) > 4) {
+      const beta = drivenBeta;
+      escTarget = clamp01((beta - esc.slipAngleRad) / esc.windowRad) * esc.maxCut;
+      // Yaw-rate check: the car turning faster than the steering asks for
+      // (oversteer) is caught before the slip angle builds.
+      if (Number.isFinite(input.yawRate) && esc.yawRateThreshold > 0) {
+        const v = Math.abs(forwardSpeedMs);
+        const rMax = (gripRef * 9.81) / Math.max(v, 1);
+        let rExp = (forwardSpeedMs * (input.steerAngle || 0)) / wheelbase;
+        rExp = Math.max(-rMax, Math.min(rMax, rExp));
+        const r = input.yawRate;
+        const excess = Math.abs(r) > Math.abs(rExp) ? Math.abs(r - rExp) : 0;
+        state.yawRateError = excess;
+        escTarget = Math.max(escTarget, clamp01((excess - esc.yawRateThreshold) / esc.yawRateWindow) * esc.maxCut);
+      }
+    }
+    state.escCut += (escTarget - state.escCut) * (escTarget > state.escCut ? (esc ? esc.attack : 1) : esc ? esc.release : 1);
     // Launch rpm hold: while the clutch slips in first or reverse, the engine
     // is held near the launch speed instead of running to the limiter.
     // During a launch the slipping clutch sets the drive torque, so traction
@@ -333,12 +391,12 @@ export function createPowertrain(spec) {
     let holdCut = 0;
     const launching = !locked && (ts.gear === 1 || ts.gear === -1) && ts.phase === SHIFT_PHASES.NONE;
     if (launching) holdCut = clamp01((engine.state.rpm - clutchDef.launchRpm) / 800);
-    const cut = 1 - (1 - shiftCut) * (1 - govCut) * (1 - (launching ? 0 : tcTotal)) * (1 - holdCut);
+    const cut = 1 - (1 - shiftCut) * (1 - govCut) * (1 - (launching ? 0 : tcTotal)) * (1 - holdCut) * (1 - state.escCut);
     engine.setDemand(demandPlate, cut, powerScale);
     // Limiter look-ahead: last step's rise, or in the air (wheels free, engine
     // nearly unloaded) the full-throttle rise of the crank alone.
     let rise = engine.state.rpm - lastRpm;
-    if (grounded === 0 && locked) rise = Math.max(rise, ((engine.wotTorque(engine.state.rpm) * powerScale * dt) / engine.inertia) * RPM_PER_RAD);
+    if (grounded === 0 && locked) rise = Math.max(rise, (((engine.wotTorque(engine.state.rpm) + engine.motorTorque(engine.state.rpm) * (engine.def.torqueScale ?? 1)) * powerScale * dt) / engine.inertia) * RPM_PER_RAD);
     engine.updateControls(dt, rise);
     lastRpm = engine.state.rpm;
 
@@ -361,8 +419,15 @@ export function createPowertrain(spec) {
     // it passes (otherwise a slipping clutch would bypass the torque limit).
     // A slipping clutch has no engine inertia behind the wheels, so the limit
     // is the traction itself (small margin) reduced by the slip feedback.
+    // (PH.4: just after a gear change, with the engine faster than the
+    // gearbox, the cap never drops below 1.25 × the engine's own
+    // torque, so after an upshift the clutch can always pull the engine down
+    // to the new gear's speed; a cap below the engine's torque left a
+    // rear-drive car slipping at the limiter. Traction control acts on the
+    // engine torque then, as it does with the clutch locked.)
     if (!locked && Number.isFinite(tcAllowNm)) {
-      const launchCap = (tcAllowNm / (1 + tc.torqueMargin)) * (tc.launchFraction ?? 0.97) * (1 - 0.5 * state.tcCut);
+      let launchCap = tcTractionNm * (tc.launchFraction ?? 0.97) * (1 - 0.5 * state.tcCut);
+      if (!launching && ts.timeInGear < 1.0 && engine.state.omega > inputOmega + 300 * RAD_PER_RPM) launchCap = Math.max(launchCap, 1.25 * Math.abs(engine.torqueAt(eRpm)));
       if (capacity > launchCap) capacity = launchCap;
     }
     state.clutchCapacityNm = capacity;
@@ -371,9 +436,11 @@ export function createPowertrain(spec) {
 
     // Clutch torque.
     const te = engine.torqueAt(eRpm);
-    if (locked && (Math.abs(te) > hardCapacity || inputOmega < idleOmega * 0.95 || inputOmega > (engine.def.limiterRpm + 600) * RAD_PER_RPM || ts.gear === 0)) {
+    const overspeed = Math.abs(inputOmega) > limitOmega + overspeedTol;
+    if (locked && (Math.abs(te) > hardCapacity || inputOmega < idleOmega * 0.95 || overspeed || ts.gear === 0)) {
       locked = false;
       state.unlocks += 1;
+      if (overspeed) state.overspeedUnlocks += 1;
     }
     if (locked) {
       clutchTorque = te;
@@ -393,11 +460,45 @@ export function createPowertrain(spec) {
     // drag them below it): the wheel solver stops a driven wheel at the
     // engine speed / G, where a real clutch would lock.
     const engineWheelOmega = ratioNow !== 0 ? engine.state.omega / ratioNow : 0;
+    // PH.4 rev limiter at the wheels: with the clutch locked, a driven wheel
+    // cannot be spun past the speed that puts the engine at the limiter (the
+    // fuel cut would stop the drive there).
+    const limiterWheelOmega = ratioNow !== 0 ? limitOmega / ratioNow : 0;
+    for (let i = 0; i < 4; i++) axleTq[i] = clutchTorque * ratioNow * eff * share[i] * kAxle[i];
+    // PH.4 limited-slip differential (optional, per driven axle): a
+    // clutch-type LSD moves torque from the faster wheel to the slower one,
+    // up to `preloadNm + lockFraction × |axle torque|` (drive) or
+    // `coastFraction` (overrun). The transfer conserves the axle's torque and
+    // never more than halves the speed difference in one step.
+    state.lsdTransferNm[0] = 0;
+    state.lsdTransferNm[1] = 0;
+    if (lsd) {
+      for (let a = 0; a < 2; a++) {
+        const l = a * 2;
+        const r = l + 1;
+        if (share[l] <= 0 || share[r] <= 0) continue;
+        const tAxle = axleTq[l] + axleTq[r];
+        const dOm = wheels[l].omega - wheels[r].omega;
+        const frac = tAxle * Math.sign(ratioNow || 1) >= 0 ? lsd.lockFraction : lsd.coastFraction ?? lsd.lockFraction;
+        const cap = (lsd.preloadNm || 0) + frac * Math.abs(tAxle);
+        const iMin = Math.min(wheels[l].inertiaEff || wheelInertia[l], wheels[r].inertiaEff || wheelInertia[r]);
+        const want = (0.25 * dOm * iMin) / dt; // each wheel moves by a quarter: the gap halves
+        const xfer = Math.max(-cap, Math.min(cap, want));
+        axleTq[l] -= xfer;
+        axleTq[r] += xfer;
+        state.lsdTransferNm[a] = xfer;
+      }
+    }
     for (let i = 0; i < 4; i++) {
       const w = wheels[i];
       const wi = wheelIn[i];
-      const tq = clutchTorque * ratioNow * eff * share[i] * kAxle[i];
-      w.omegaLimit = !locked && share[i] > 0 && clutchTorque !== 0 && ratioNow !== 0 ? engineWheelOmega / kAxle[i] : null;
+      const tq = axleTq[i];
+      if (share[i] > 0 && clutchTorque !== 0 && ratioNow !== 0) {
+        if (!locked) w.omegaLimit = engineWheelOmega / kAxle[i];
+        else w.omegaLimit = tq * ratioNow > 0 ? limiterWheelOmega / kAxle[i] : null;
+      } else {
+        w.omegaLimit = null;
+      }
       w.omegaLimitDir = Math.sign(tq);
       w.torqueMode = true;
       w.driveTorqueNm = tq;
@@ -428,7 +529,16 @@ export function createPowertrain(spec) {
   function postSolve(wheels, dt) {
     const ts = trans.state;
     const inputOmega = ratioNow * drivenOmega(wheels);
-    if (locked) {
+    if (locked && Math.abs(inputOmega) > limitOmega + overspeedTol) {
+      // PH.4: the wheels were driven past the limiter speed by the road
+      // (a landing, a wheel spun up by a kerb or a collision), not by the
+      // engine: the clutch slips instead of dragging the engine over the
+      // limit, and the slipping clutch then brakes those wheels back down.
+      locked = false;
+      state.unlocks += 1;
+      state.overspeedUnlocks += 1;
+      engine.setOmega(limitOmega);
+    } else if (locked) {
       engine.setOmega(inputOmega);
     } else if (ts.gear === 0 || capacity <= 0) {
       for (let k = 0; k < ENGINE_SUBSTEPS; k++) engine.integrate(0, dt / ENGINE_SUBSTEPS);
@@ -439,7 +549,6 @@ export function createPowertrain(spec) {
       const w0 = engine.state.omega;
       const pullUp = clutchTorque < 0; // engine slower than the gearbox: dragged up
       // Never dragged past the limiter either (an over-speed gearbox slips the clutch).
-      const limitOmega = engine.def.limiterRpm * RAD_PER_RPM;
       const bound = pullUp ? Math.min(Math.max(inputOmega, w0), Math.max(w0, limitOmega)) : Math.min(inputOmega, w0);
       let crossed = false;
       for (let k = 0; k < ENGINE_SUBSTEPS; k++) {
@@ -463,7 +572,7 @@ export function createPowertrain(spec) {
         // wheels ran up to the engine, not because the car got there.
         let spin = 0;
         for (let i = 0; i < 4; i++) if (share[i] > 0 && wheels[i].inContact) spin = Math.max(spin, Math.abs(wheels[i].slipRatio));
-        if (Math.abs(te) <= hardCapacity && inputOmega >= idleOmega * 1.1 && inputOmega <= limitOmega + 300 * RAD_PER_RPM && spin < 0.3) {
+        if (Math.abs(te) <= hardCapacity && inputOmega >= idleOmega * 1.1 && inputOmega <= limitOmega && spin < 0.3) {
           engine.setOmega(inputOmega);
           locked = true;
           state.locks += 1;
@@ -474,6 +583,12 @@ export function createPowertrain(spec) {
           engine.setOmega(Math.min(Math.max(inputOmega, Math.min(engine.state.omega, idleOmega * 0.9)), Math.max(engine.state.omega, limitOmega)));
         }
       }
+    }
+    // Last guard: whatever the path above, the engine never reads above the
+    // limiter (counted, so tests and benchmarks show if it is ever needed).
+    if (engine.state.omega > limitOmega) {
+      engine.setOmega(limitOmega);
+      state.limiterClamps += 1;
     }
     engine.report();
     const es = engine.state;
@@ -533,6 +648,7 @@ export function createPowertrain(spec) {
     state.rpm = engine.state.rpm;
     state.reversing = false;
     state.tcCut = 0;
+    state.escCut = 0;
     absFactor.fill(1);
   }
 
@@ -554,6 +670,7 @@ export function createPowertrain(spec) {
     state.limiter = 0;
     state.tcCut = 0;
     state.tcTorqueCut = 0;
+    state.escCut = 0;
     frontShare = d.frontTorqueShare;
     state.gear = 1;
     state.targetGear = 1;

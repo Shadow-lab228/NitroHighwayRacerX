@@ -10,7 +10,7 @@
  * simulation's 3,600-step rolling window, i.e. the last minute only), every
  * step of the run is recorded here.
  *
- *   node --expose-gc scripts/ph1h-cpu-bench.mjs [minutes=10] [out.json]
+ *   node --expose-gc scripts/ph1h-cpu-bench.mjs [minutes=10] [out.json] [profile] [car]
  *
  * CPU only: says nothing about rendering or real-device frame rates.
  */
@@ -31,10 +31,12 @@ const { RAPIER, stats: loadStats } = await loadRapier();
 // PH.2: optional handling profile (3rd argument: authentic | sport | nitrox | ph1h).
 const profileArg = process.argv[4] || 'ph1h';
 const { specForHandling, PH1H_REFERENCE_SPEC } = await import('../src/physics/handlingProfiles.js');
-const benchSpec = profileArg === 'ph1h' ? PH1H_REFERENCE_SPEC : specForHandling(profileArg);
+// PH.4: optional car (4th argument: a game car id; default the Aventador).
+const carArg = process.argv[5] || 'nitro-xgt';
+const benchSpec = profileArg === 'ph1h' ? PH1H_REFERENCE_SPEC : specForHandling(profileArg, null, { car: carArg });
 const sim = createHighwaySim(RAPIER, { evalRoadInto: road, spec: benchSpec, rampProfile: profileArg === 'ph1h' ? null : 'smooth' });
 const createMs = performance.now() - t0;
-const nitroScale = boostPowerScaleFor(getCarById('nitro-xgt'));
+const nitroScale = boostPowerScaleFor(getCarById(carArg));
 
 const CYCLE = 2640;
 // Ramps of the game's cycle. Barricades are left out of this CPU run: a
@@ -117,6 +119,7 @@ for (let i = 0; i < steps; i++) {
     const tel = sim.vehicle.telemetry;
     if (!Number.isFinite(tel.engineRpm)) pt.nonFinite += 1;
     if (tel.engineRpm > pt.maxRpm) pt.maxRpm = tel.engineRpm;
+    if (tel.engineRpm > tel.limiterRpm + 0.5) pt.aboveLimiter = (pt.aboveLimiter || 0) + 1;
     if (tel.engineRpm > tel.limiterRpm + 200) {
       pt.rpmOverLimiter += 1;
       if ((pt.overEvents ||= []).length < 12) pt.overEvents.push({ step: i, rpm: Math.round(tel.engineRpm), gear: tel.gear, shift: tel.shiftPhase, locked: tel.clutchLocked, airborne: tel.airborne, kmh: Math.round(sim.state.speedKmh), phase: ph?.name ?? null, slip: Array.from(tel.wheelSlipRatio).map((x) => +x.toFixed(2)), collision: Math.round(tel.collisionIntensity) });
@@ -152,6 +155,8 @@ for (let r = 0; r < 30; r++) {
 const round = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(4) : v]));
 const report = {
   kind: 'nvde-ph1h-cpu-benchmark',
+  car: profileArg === 'ph1h' ? 'nitro-xgt' : carArg,
+  profile: profileArg,
   createdAt: new Date().toISOString(),
   environment: { node: process.version, cpu: os.cpus()[0]?.model, cores: os.cpus().length, platform: process.platform, note: 'shared cloud VM; numbers vary run to run by roughly ±20 %' },
   rapier: { version: RAPIER_VERSION, loadStats },
@@ -163,7 +168,7 @@ const report = {
     ...driveEnd,
     stepMsAllSteps: round(all.summary()),
     stepsOver2ms: over2ms,
-    powertrain: sim.vehicle.powertrain ? { model: sim.vehicle.powertrainModel, maxRpm: Math.round(pt.maxRpm), stepsMoreThan200RpmOverLimiter: pt.rpmOverLimiter, overLimiterEvents: pt.overEvents ?? [], nonFiniteRpmSteps: pt.nonFinite, shifts: sim.vehicle.powertrain.state.shifts, stepsPerGear: pt.gearSteps, audioFrameFillMs: round(pt.audioFrame.summary()) } : null,
+    powertrain: sim.vehicle.powertrain ? { model: sim.vehicle.powertrainModel, maxRpm: Math.round(pt.maxRpm), stepsMoreThan200RpmOverLimiter: pt.rpmOverLimiter, overLimiterEvents: pt.overEvents ?? [], nonFiniteRpmSteps: pt.nonFinite, shifts: sim.vehicle.powertrain.state.shifts, limiterRpm: sim.vehicle.powertrain.state.limiterRpm, stepsAboveLimiter: pt.aboveLimiter ?? 0, limiterGuardClamps: sim.vehicle.powertrain.state.limiterClamps ?? null, overspeedUnlocks: sim.vehicle.powertrain.state.overspeedUnlocks ?? null, stepsPerGear: pt.gearSteps, audioFrameFillMs: round(pt.audioFrame.summary()) } : null,
     stepsOver5ms: over5ms,
     stepMsByPhase: Object.fromEntries(Object.entries(perPhase).map(([k, r]) => [k, round(r.summary())])),
     counters,

@@ -1,0 +1,262 @@
+{
+  "kind": "nvde-ph1h-cpu-benchmark",
+  "car": "solaris-v10",
+  "profile": "sport",
+  "createdAt": "2026-12-24T00:19:57.349Z",
+  "environment": {
+    "node": "v22.24.0",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "platform": "linux",
+    "note": "shared cloud VM; numbers vary run to run by roughly ±20 %"
+  },
+  "rapier": {
+    "version": "0.21.0",
+    "loadStats": {
+      "version": "0.21.0",
+      "importMs": 28.417764000000005,
+      "initMs": 80.19172899999998,
+      "totalMs": 108.60949299999999
+    }
+  },
+  "simCreateMs": 195.1,
+  "drive": {
+    "simulatedMinutes": 10,
+    "steps": 36000,
+    "wallSec": 5.01,
+    "distanceKm": 30.44,
+    "maxSpeedKmh": 387.1,
+    "recoveries": 5,
+    "autoRecoveries": 4,
+    "stepMsAllSteps": {
+      "n": 36000,
+      "mean": 0.1274,
+      "p50": 0.1034,
+      "p95": 0.2641,
+      "p99": 0.5872,
+      "max": 7.6942,
+      "min": 0.0405
+    },
+    "stepsOver2ms": 13,
+    "powertrain": {
+      "model": "nvde-ph3",
+      "maxRpm": 9000,
+      "stepsMoreThan200RpmOverLimiter": 0,
+      "overLimiterEvents": [],
+      "nonFiniteRpmSteps": 0,
+      "shifts": 337,
+      "limiterRpm": 9000,
+      "stepsAboveLimiter": 0,
+      "limiterGuardClamps": 0,
+      "overspeedUnlocks": 1,
+      "stepsPerGear": {
+        "1": 4977,
+        "2": 2368,
+        "3": 2875,
+        "4": 4364,
+        "5": 6407,
+        "6": 4665,
+        "7": 8963,
+        "-1": 1381
+      },
+      "audioFrameFillMs": {
+        "n": 36000,
+        "mean": 0.0009,
+        "p50": 0.0006,
+        "p95": 0.0023,
+        "p99": 0.0037,
+        "max": 0.1469,
+        "min": 0.0001
+      }
+    },
+    "stepsOver5ms": 1,
+    "stepMsByPhase": {
+      "normal-driving": {
+        "n": 6431,
+        "mean": 0.1445,
+        "p50": 0.1048,
+        "p95": 0.3464,
+        "p99": 0.7307,
+        "max": 7.6942,
+        "min": 0.0415
+      },
+      "high-speed-nitro": {
+        "n": 6424,
+        "mean": 0.1319,
+        "p50": 0.1081,
+        "p95": 0.2874,
+        "p99": 0.5773,
+        "max": 1.1376,
+        "min": 0.0419
+      },
+      "steering-slalom": {
+        "n": 6428,
+        "mean": 0.1274,
+        "p50": 0.1074,
+        "p95": 0.2429,
+        "p99": 0.579,
+        "max": 1.7642,
+        "min": 0.0431
+      },
+      "braking": {
+        "n": 3277,
+        "mean": 0.1164,
+        "p50": 0.0991,
+        "p95": 0.2095,
+        "p99": 0.5139,
+        "max": 1.1887,
+        "min": 0.0444
+      },
+      "ramp-approach": {
+        "n": 13440,
+        "mean": 0.1198,
+        "p50": 0.0999,
+        "p95": 0.235,
+        "p99": 0.5087,
+        "max": 3.4553,
+        "min": 0.0405
+      }
+    },
+    "counters": {
+      "manualRecoveries": 1,
+      "maxColliders": 85,
+      "maxBodies": 11,
+      "rampContactSteps": 413,
+      "takeoffs": 90,
+      "landings": 34,
+      "collisionStepsByKind": {
+        "launch": 67,
+        "road": 896,
+        "traffic": 77,
+        "mega": 25,
+        "rail": 63,
+        "apron": 13
+      },
+      "recoveries": 4
+    },
+    "highway": {
+      "segmentsCreated": 949,
+      "segmentsRemoved": 941,
+      "obstaclesCreated": 73,
+      "obstaclesRemoved": 49,
+      "rebases": 124,
+      "maxSegments": 10,
+      "maxColliders": 71,
+      "lastBuildMs": 0.23383599999942817,
+      "maxBuildMs": 2.600272000000018
+    },
+    "nanRecoveries": 0,
+    "memory": [
+      {
+        "minute": 0,
+        "heapMB": 17,
+        "wasmMB": 1.38,
+        "colliders": 71
+      },
+      {
+        "minute": 1,
+        "heapMB": 18,
+        "wasmMB": 1.44,
+        "colliders": 70
+      },
+      {
+        "minute": 2,
+        "heapMB": 18.5,
+        "wasmMB": 1.44,
+        "colliders": 71
+      },
+      {
+        "minute": 3,
+        "heapMB": 18.6,
+        "wasmMB": 1.44,
+        "colliders": 71
+      },
+      {
+        "minute": 4,
+        "heapMB": 18.5,
+        "wasmMB": 1.44,
+        "colliders": 71
+      },
+      {
+        "minute": 5,
+        "heapMB": 18.7,
+        "wasmMB": 1.44,
+        "colliders": 71
+      },
+      {
+        "minute": 6,
+        "heapMB": 18.6,
+        "wasmMB": 1.44,
+        "colliders": 71
+      },
+      {
+        "minute": 7,
+        "heapMB": 18.7,
+        "wasmMB": 1.44,
+        "colliders": 71
+      },
+      {
+        "minute": 8,
+        "heapMB": 18.7,
+        "wasmMB": 1.44,
+        "colliders": 70
+      },
+      {
+        "minute": 9,
+        "heapMB": 18.8,
+        "wasmMB": 1.44,
+        "colliders": 71
+      }
+    ]
+  },
+  "restart": [
+    {
+      "restart": 10,
+      "counts": {
+        "bodies": 11,
+        "colliders": 70,
+        "activeBodies": 1,
+        "surfaceTags": 56,
+        "roadSegments": 8,
+        "obstacleColliders": 0,
+        "highwayColliders": 56,
+        "trafficBodiesActive": 0,
+        "trafficPool": 10
+      },
+      "heapMB": 18.6,
+      "wasmMB": 1.44
+    },
+    {
+      "restart": 20,
+      "counts": {
+        "bodies": 11,
+        "colliders": 71,
+        "activeBodies": 1,
+        "surfaceTags": 57,
+        "roadSegments": 8,
+        "obstacleColliders": 1,
+        "highwayColliders": 57,
+        "trafficBodiesActive": 0,
+        "trafficPool": 10
+      },
+      "heapMB": 18.6,
+      "wasmMB": 1.44
+    },
+    {
+      "restart": 30,
+      "counts": {
+        "bodies": 11,
+        "colliders": 71,
+        "activeBodies": 1,
+        "surfaceTags": 57,
+        "roadSegments": 8,
+        "obstacleColliders": 1,
+        "highwayColliders": 57,
+        "trafficBodiesActive": 0,
+        "trafficPool": 10
+      },
+      "heapMB": 18.7,
+      "wasmMB": 1.44
+    }
+  ]
+}
